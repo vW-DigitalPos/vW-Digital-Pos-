@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>vW Digital Pos — Kasir Desktop & Tablet</title>
+  <meta name="theme-color" content="#16a34a" />
+  <title>vW Digital Pos — Kasir Desktop, Tablet & HP</title>
   <style>
     :root {
       --bg-app: #f3f5f4;
@@ -32,6 +33,7 @@
       background: var(--bg-app);
       color: var(--text-main);
       overflow-x: hidden;
+      scroll-behavior: smooth;
     }
 
     .pos-shell {
@@ -324,6 +326,10 @@
       gap: 10px;
     }
 
+    .mobile-jump-bar {
+      display: none;
+    }
+
     .order-top-amount {
       text-align: center;
       font-size: 22px;
@@ -474,6 +480,10 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    .mobile-cart-banner {
+      display: none;
     }
 
     .search-wrap {
@@ -871,6 +881,16 @@
     }
 
     @media (max-width: 767px) {
+      .topbar {
+        padding: 0 8px 0 0;
+      }
+      .brand-box {
+        width: auto;
+        padding: 0 10px;
+      }
+      .brand-title {
+        font-size: 14px;
+      }
       .workspace {
         grid-template-columns: 1fr;
       }
@@ -879,15 +899,96 @@
         overflow-x: auto;
         border-right: none;
         border-bottom: 1px solid var(--border);
+        padding: 8px;
+        gap: 6px;
       }
       .nav-item {
         width: auto;
+        padding: 8px 10px;
+        min-height: 38px;
+        flex-shrink: 0;
+      }
+      /* Di HP, taruh katalog produk di atas agar kasir langsung pilih menu tanpa scroll panjang */
+      .catalog-column {
+        order: 1;
+        padding: 12px;
+      }
+      .order-column {
+        order: 2;
+        border-right: none;
+        border-top: 2px solid #e5e7eb;
+        padding: 14px 12px 20px;
+        scroll-margin-top: 64px;
+      }
+      .mobile-cart-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 10px;
+        padding: 9px 12px;
+        margin-bottom: 10px;
+      }
+      .mobile-cart-info {
+        font-size: 11.5px;
+        color: #14532d;
+        font-weight: 700;
+      }
+      .mobile-cart-btn {
+        background: var(--green);
+        color: #ffffff;
+        border: none;
+        border-radius: 7px;
+        padding: 7px 11px;
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .mobile-jump-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 4px;
+      }
+      .btn-back-menu {
+        background: #ffffff;
+        border: 1px solid #d1d5db;
+        color: #16a34a;
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .search-input {
+        padding: 10px 14px 10px 36px;
+        font-size: 13px;
+      }
+      .cat-pill {
+        padding: 7px 11px;
+        font-size: 11.5px;
       }
       .product-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
       }
-      .account-meta, .db-badge {
+      .product-card {
+        min-height: 126px;
+        padding: 10px 8px;
+      }
+      .order-actions button {
+        min-height: 42px;
+        font-size: 12.5px;
+      }
+      .account-meta {
         display: none;
+      }
+      .db-badge {
+        font-size: 10px;
+        padding: 3px 7px;
       }
     }
   </style>
@@ -974,8 +1075,13 @@
       </aside>
 
       <!-- Middle Order Ticket Column -->
-      <section class="order-column">
+      <section class="order-column" id="orderColumnSection">
         <div>
+          <div class="mobile-jump-bar">
+            <span style="font-size:11.5px;font-weight:800;color:#111827;">Tiket Pesanan</span>
+            <button type="button" class="btn-back-menu" onclick="scrollToCatalogMobile()">← Kembali ke Menu</button>
+          </div>
+
           <div class="order-top-amount" id="topTotalDisplay">Rp 0</div>
 
           <div class="customer-row">
@@ -1023,8 +1129,13 @@
       </section>
 
       <!-- Right Product Catalog Column -->
-      <section class="catalog-column">
+      <section class="catalog-column" id="catalogColumnSection">
         <div id="posCatalogView">
+          <div class="mobile-cart-banner">
+            <span class="mobile-cart-info" id="mobileCartSummary">0 Item • Rp 0</span>
+            <button type="button" class="mobile-cart-btn" onclick="scrollToOrderMobile()">Lihat Keranjang ↓</button>
+          </div>
+
           <div class="search-wrap">
             <span class="search-icon">🔍</span>
             <input type="text" class="search-input" id="searchInput" placeholder="Cari produk di sini" oninput="renderProducts()" />
@@ -1492,6 +1603,16 @@
       return "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID");
     }
 
+    function scrollToOrderMobile() {
+      const el = document.getElementById("orderColumnSection");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function scrollToCatalogMobile() {
+      const el = document.getElementById("catalogColumnSection");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     function setDbBadge(connected, text) {
       const badge = document.getElementById("dbStatusBadge");
       if (!badge) return;
@@ -1806,6 +1927,7 @@
         return sum + Math.max(0, (item.unitPrice + addonSum) * item.qty - item.discount);
       }, 0);
 
+      const totalQty = orderItems.reduce((s, item) => s + Number(item.qty || 1), 0);
       const pb1 = Math.round(totalHarga * (taxRate / 100));
       const pembulatan = 0;
       const grandTotal = totalHarga + pb1 + pembulatan;
@@ -1816,6 +1938,11 @@
       document.getElementById("summaryPb1").textContent = rupiah(pb1);
       document.getElementById("summaryPembulatan").textContent = rupiah(pembulatan);
       document.getElementById("summaryGrandTotal").textContent = rupiah(grandTotal);
+
+      const mobileBannerSummary = document.getElementById("mobileCartSummary");
+      if (mobileBannerSummary) {
+        mobileBannerSummary.textContent = `${totalQty} Item • ${rupiah(grandTotal)}`;
+      }
 
       return { totalHarga, pb1, pembulatan, grandTotal };
     }
