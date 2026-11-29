@@ -1221,7 +1221,7 @@
       </div>
 
       <div class="topbar-right">
-        <button type="button" class="icon-action" onclick="openRefreshPinModal()" title="Refresh Aman (Pakai PIN)">🔄</button>
+        <button type="button" class="icon-action" onclick="openRefreshPinModal()" title="Refresh Aman (PIN 2630)">🔄</button>
         <button type="button" class="icon-action" onclick="openModal('outletModal')" title="Pengaturan Outlet">🏪</button>
         <div class="account-profile" onclick="openModal('accountModal')">
           <span class="avatar-circle" id="accountAvatar">V</span>
@@ -1268,7 +1268,7 @@
           <span class="nav-caret">⌄</span>
         </button>
         <div class="sub-menu" id="sub-laporan">
-          <button type="button" class="sub-btn" onclick="switchModule('laporan')">Rekap Omzet & Laba</button>
+          <button type="button" class="sub-btn" onclick="switchModule('laporan')">Rekap Omzet & Kas (30 Hari)</button>
         </div>
 
         <button type="button" class="nav-item" id="nav-pengaturan" onclick="toggleSubMenu('sub-pengaturan', 'pengaturan')">
@@ -1360,7 +1360,7 @@
         <!-- Secondary Module Views -->
         <div class="secondary-panel" id="panel-riwayat">
           <div class="panel-head">
-            <span class="panel-title">Riwayat Penjualan (Retensi 30 Hari)</span>
+            <span class="panel-title">Riwayat Penjualan & QR (Retensi 30 Hari)</span>
             <button type="button" class="btn-back-pos" onclick="switchModule('kasir')">← Kembali ke Kasir</button>
           </div>
           <table class="data-table">
@@ -1396,7 +1396,7 @@
           </div>
 
           <div class="form-group">
-            <label>Modal Kas Awal Shift (Rp) — Wajib PIN Saat Jam Masuk</label>
+            <label>Modal Kas Awal Shift (Rp) — PIN Kas Awal: 8021</label>
             <input type="number" id="inputOpeningCash" value="0" min="0" />
           </div>
 
@@ -1425,10 +1425,13 @@
 
         <div class="secondary-panel" id="panel-keuangan">
           <div class="panel-head">
-            <span class="panel-title">Keuangan & Kas Booth</span>
+            <span class="panel-title">Keuangan & Kas Booth (30 Hari)</span>
             <button type="button" class="btn-back-pos" onclick="switchModule('kasir')">← Kembali ke Kasir</button>
           </div>
           <p style="font-size:12px;">Kas Awal Shift Terkunci: <strong id="keuanganOpeningCash">Rp 0</strong></p>
+          <p style="font-size:12px;">Tunai Masuk (Uang Diterima Tunai): <strong id="keuanganTunaiMasuk" style="color:#16a34a;">Rp 0</strong></p>
+          <p style="font-size:12px;">Total Kembalian Diberikan: <strong id="keuanganKembalian" style="color:#ef4444;">Rp 0</strong></p>
+          <p style="font-size:12px;">Kas Akhir Shift (Estimasi): <strong id="keuanganKasAkhir" style="color:#111827;">Rp 0</strong></p>
           <p style="font-size:12px;">Total Omzet Tercatat (30 Hari): <strong id="keuanganOmzet" style="color:#16a34a;">Rp 0</strong></p>
           <p style="font-size:12px;">Jumlah Transaksi Selesai: <strong id="keuanganCount">0</strong></p>
           <div class="shift-omzet-box">
@@ -1480,7 +1483,7 @@
 
         <div class="secondary-panel" id="panel-laporan">
           <div class="panel-head">
-            <span class="panel-title">Laporan Penjualan</span>
+            <span class="panel-title">Laporan Penjualan & Rekapan Kas (30 Hari)</span>
             <button type="button" class="btn-back-pos" onclick="switchModule('kasir')">← Kembali ke Kasir</button>
           </div>
           <p style="font-size:12px;">Outlet: <strong id="lapOutletName">vW Digital Pos Klien</strong></p>
@@ -1499,13 +1502,13 @@
     </div>
   </div>
 
-  <!-- Modal PIN Keamanan (Refresh Darurat & Kas Awal Shift) -->
+  <!-- Modal PIN Keamanan (Refresh Darurat 2630 & Kas Awal Shift 8021) -->
   <div class="modal-backdrop" id="pinAuthModal">
     <div class="modal-box">
       <h3 class="modal-title" id="pinAuthTitle">Verifikasi PIN Keamanan</h3>
       <p id="pinAuthDesc" style="font-size:12px;color:#4b5563;margin-top:0;">Masukkan PIN untuk melanjutkan aksi ini.</p>
       <div class="form-group">
-        <label>Kode PIN (Default: 1234)</label>
+        <label id="pinAuthLabel">Kode PIN</label>
         <input type="password" id="pinAuthInput" maxlength="8" placeholder="Masukkan PIN" />
       </div>
       <div class="modal-footer">
@@ -1758,7 +1761,11 @@
     const vwSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
     const STORAGE_KEY = "vw_digital_pos_state_v1";
     const RETENTION_30_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
-    const SECURITY_PIN = "1234";
+
+    /* PIN Khusus & Cadangan */
+    const REFRESH_PIN = "2630";
+    const REFRESH_PIN_BACKUP = "2630";
+    const OPENING_CASH_PIN = "8021";
 
     let activeBoothId = null;
     let activeBoothCode = "BOOTH-01";
@@ -1768,7 +1775,7 @@
     let dbRecipes = [];
     let pendingVariantProduct = null;
     let latestReceiptTrx = null;
-    let pendingPinAction = null;
+    let pendingPinConfig = null;
     let isPaying = false;
 
     function brandLogoSvgMarkup(sizePx = 22) {
@@ -1923,6 +1930,7 @@
     let kasirFotoUrl = kasirAvatarDefault("vW Digital Pos Klien");
     let kasirShift = "Pagi";
     let lockedOpeningCash = 0;
+    let shiftCashHistory = [];
     let attendanceRecords = [];
     let activeReportPeriod = "hari";
 
@@ -1945,6 +1953,7 @@
       const cutoff = Date.now() - RETENTION_30_DAYS_MS;
       salesHistory = salesHistory.filter(h => (h.timestamp || Date.now()) >= cutoff);
       attendanceRecords = attendanceRecords.filter(r => (r.timestamp || Date.now()) >= cutoff);
+      shiftCashHistory = shiftCashHistory.filter(s => (s.timestamp || Date.now()) >= cutoff);
       products = products.filter(p => {
         if (!p.isCustomAdded) return true;
         return (p.createdAt || Date.now()) >= cutoff;
@@ -1967,8 +1976,9 @@
           diningIndex,
           products,
           orderItems,
-          salesHistory: salesHistory.slice(0, 500),
-          attendanceRecords: attendanceRecords.slice(0, 200)
+          salesHistory: salesHistory.slice(0, 600),
+          shiftCashHistory: shiftCashHistory.slice(0, 200),
+          attendanceRecords: attendanceRecords.slice(0, 300)
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       } catch (e) {
@@ -1994,6 +2004,7 @@
         if (Array.isArray(data.products) && data.products.length > 0) products = data.products;
         if (Array.isArray(data.orderItems)) orderItems = data.orderItems;
         if (Array.isArray(data.salesHistory)) salesHistory = data.salesHistory;
+        if (Array.isArray(data.shiftCashHistory)) shiftCashHistory = data.shiftCashHistory;
         if (Array.isArray(data.attendanceRecords)) attendanceRecords = data.attendanceRecords;
         pruneOldRecords30Days();
       } catch (e) {
@@ -2001,10 +2012,11 @@
       }
     }
 
-    function openPinModal(title, desc, onSuccess) {
-      pendingPinAction = onSuccess;
+    function openPinModal(title, desc, labelText, allowedPins, onSuccess) {
+      pendingPinConfig = { allowedPins, onSuccess };
       document.getElementById("pinAuthTitle").textContent = title;
       document.getElementById("pinAuthDesc").textContent = desc;
+      document.getElementById("pinAuthLabel").textContent = labelText || "Kode PIN";
       document.getElementById("pinAuthInput").value = "";
       openModal("pinAuthModal");
       setTimeout(() => {
@@ -2014,13 +2026,15 @@
     }
 
     function submitPinAuth() {
+      if (!pendingPinConfig) return;
       const entered = (document.getElementById("pinAuthInput").value || "").trim();
-      if (entered !== SECURITY_PIN) {
-        alert("PIN salah! Hubungi admin/owner untuk verifikasi PIN.");
+      const validSet = pendingPinConfig.allowedPins || [];
+      if (!validSet.includes(entered)) {
+        alert("PIN salah! Periksa kembali PIN yang dimasukkan.");
         return;
       }
-      const action = pendingPinAction;
-      pendingPinAction = null;
+      const action = pendingPinConfig.onSuccess;
+      pendingPinConfig = null;
       closeModal("pinAuthModal");
       if (typeof action === "function") action();
     }
@@ -2028,7 +2042,9 @@
     function openRefreshPinModal() {
       openPinModal(
         "PIN Refresh Aman (Darurat Server)",
-        "Gunakan PIN saat server/koneksi sedang berat atau perlu muat ulang halaman. Data 30 hari tetap tersimpan di perangkat.",
+        "Masukkan PIN Refresh saat server mulai berat atau perlu muat ulang halaman. Seluruh rekapan 30 hari tetap tersimpan.",
+        "PIN Refresh & Cadangan",
+        [REFRESH_PIN, REFRESH_PIN_BACKUP],
         () => {
           saveLocalBackup();
           window.location.reload();
@@ -2040,11 +2056,22 @@
       const openingCash = Math.max(0, Number(document.getElementById("inputOpeningCash").value || 0));
       openPinModal(
         "PIN Kas Awal Shift",
-        "Konfirmasi PIN untuk mengunci Modal Kas Awal Shift sebesar " + rupiah(openingCash) + " agar terhindar dari kas bocor.",
+        "Masukkan PIN Kas Awal Shift untuk mengunci kas awal sebesar " + rupiah(openingCash) + " agar aman dari kas bocor.",
+        "PIN Kas Awal Shift",
+        [OPENING_CASH_PIN],
         () => {
           executeJamMasukWithLockedCash(openingCash);
         }
       );
+    }
+
+    function computeCashSummary30Days() {
+      const cashTransactions = salesHistory.filter(h => (h.paymentMethod || "").toLowerCase().includes("tunai") || (h.paymentMethod || "").toLowerCase().includes("cash"));
+      const tunaiMasuk = cashTransactions.reduce((sum, h) => sum + Number(h.paid ?? h.total ?? 0), 0);
+      const kembalian = cashTransactions.reduce((sum, h) => sum + Number(h.change ?? 0), 0);
+      const kasAwal = Number(lockedOpeningCash || 0);
+      const kasAkhir = kasAwal + tunaiMasuk - kembalian;
+      return { kasAwal, tunaiMasuk, kembalian, kasAkhir };
     }
 
     function applyHeaderAndInputsFromState() {
@@ -2064,7 +2091,6 @@
       document.getElementById("activeShiftDisplay").textContent = kasirShift;
       document.getElementById("inputOpeningCash").value = lockedOpeningCash;
       document.getElementById("lockedOpeningCashLabel").textContent = rupiah(lockedOpeningCash);
-      document.getElementById("keuanganOpeningCash").textContent = rupiah(lockedOpeningCash);
       document.getElementById("lapOutletName").textContent = clientName;
       kasirFotoUrl = kasirAvatarDefault(kasirNama);
       renderKasirPhoto();
@@ -2171,14 +2197,17 @@
 
         const { data: recentOrders } = await vwSupabase
           .from("orders")
-          .select("id, total_amount, tax_amount, payment_method, created_at")
+          .select("id, total_amount, tax_amount, payment_method, paid_amount, change_amount, created_at")
           .eq("booth_id", activeBoothId)
           .order("created_at", { ascending: false })
-          .limit(60);
+          .limit(80);
 
         if (recentOrders && recentOrders.length > 0) {
           const remoteMapped = recentOrders.map((o, idx) => {
             const dt = new Date(o.created_at || Date.now());
+            const totalAmt = Number(o.total_amount || 0);
+            const paidAmt = o.paid_amount != null ? Number(o.paid_amount) : totalAmt;
+            const chgAmt = o.change_amount != null ? Number(o.change_amount) : Math.max(0, paidAmt - totalAmt);
             return {
               orderDbId: o.id,
               receiptNo: "VW-" + String(o.id).slice(0, 5).toUpperCase(),
@@ -2191,11 +2220,11 @@
               boothCode: activeBoothCode,
               outletName: clientName,
               items: [],
-              subtotal: Math.max(0, Number(o.total_amount || 0) - Number(o.tax_amount || 0)),
-              total: Number(o.total_amount || 0),
+              subtotal: Math.max(0, totalAmt - Number(o.tax_amount || 0)),
+              total: totalAmt,
               tax: Number(o.tax_amount || 0),
-              paid: Number(o.total_amount || 0),
-              change: 0,
+              paid: paidAmt,
+              change: chgAmt,
               shift: kasirShift,
               timestamp: dt.getTime() || (Date.now() - idx * 1000)
             };
@@ -2869,12 +2898,24 @@
     }
 
     function confirmCloseOutlet() {
+      const cashSum = computeCashSummary30Days();
+      shiftCashHistory.unshift({
+        tanggal: new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" }),
+        waktu: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+        kasir: kasirNama,
+        shift: kasirShift,
+        kasAwal: cashSum.kasAwal,
+        tunaiMasuk: cashSum.tunaiMasuk,
+        kembalian: cashSum.kembalian,
+        kasAkhir: cashSum.kasAkhir,
+        timestamp: Date.now()
+      });
       orderItems = [];
       activeShiftDbId = null;
       saveLocalBackup();
       renderOrderTicket();
       closeModal("closeOutletModal");
-      alert("Shift outlet ditutup oleh " + clientName + ".");
+      alert("Shift outlet ditutup oleh " + clientName + ". Rekapan kas & shift tersimpan 30 hari.");
     }
 
     function syncKasirNama() {
@@ -2922,10 +2963,10 @@
     }
 
     async function executeJamMasukWithLockedCash(openingCash) {
-      const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const nowObj = new Date();
+      const now = nowObj.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       lockedOpeningCash = openingCash;
       document.getElementById("lockedOpeningCashLabel").textContent = rupiah(lockedOpeningCash);
-      document.getElementById("keuanganOpeningCash").textContent = rupiah(lockedOpeningCash);
 
       attendanceRecords.unshift({
         nama: kasirNama,
@@ -2933,10 +2974,11 @@
         jenis: "Jam Masuk",
         openingCash: lockedOpeningCash,
         jam: now,
-        timestamp: Date.now()
+        timestamp: nowObj.getTime()
       });
       renderAttendanceLog();
       saveLocalBackup();
+      refreshSecondaryTables();
 
       if (activeBoothId) {
         const { data } = await vwSupabase
@@ -2955,10 +2997,24 @@
     }
 
     async function catatJamPulang() {
-      const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      attendanceRecords.unshift({ nama: kasirNama, shift: kasirShift, jenis: "Jam Pulang", jam: now, timestamp: Date.now() });
+      const nowObj = new Date();
+      const now = nowObj.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const cashSum = computeCashSummary30Days();
+      shiftCashHistory.unshift({
+        tanggal: nowObj.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" }),
+        waktu: now,
+        kasir: kasirNama,
+        shift: kasirShift,
+        kasAwal: cashSum.kasAwal,
+        tunaiMasuk: cashSum.tunaiMasuk,
+        kembalian: cashSum.kembalian,
+        kasAkhir: cashSum.kasAkhir,
+        timestamp: nowObj.getTime()
+      });
+      attendanceRecords.unshift({ nama: kasirNama, shift: kasirShift, jenis: "Jam Pulang", jam: now, timestamp: nowObj.getTime() });
       renderAttendanceLog();
       saveLocalBackup();
+      refreshSecondaryTables();
 
       if (activeShiftDbId) {
         await vwSupabase
@@ -2970,8 +3026,9 @@
     }
 
     function catatAbsensi() {
-      const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      attendanceRecords.unshift({ nama: kasirNama, shift: kasirShift, jenis: "Clock-In / Clock-Out", jam: now, timestamp: Date.now() });
+      const nowObj = new Date();
+      const now = nowObj.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      attendanceRecords.unshift({ nama: kasirNama, shift: kasirShift, jenis: "Clock-In / Clock-Out", jam: now, timestamp: nowObj.getTime() });
       renderAttendanceLog();
       saveLocalBackup();
     }
@@ -2989,6 +3046,7 @@
       const box = document.getElementById("laporanDetailBox");
       if (!box) return;
 
+      pruneOldRecords30Days();
       const now = Date.now();
       const oneDay = 24 * 60 * 60 * 1000;
       const filtered = salesHistory.filter(h => {
@@ -3000,22 +3058,56 @@
 
       const periodOmzet = filtered.reduce((s, h) => s + h.total, 0);
       const periodTax = filtered.reduce((s, h) => s + h.tax, 0);
+      const cashTx = filtered.filter(h => (h.paymentMethod || "").toLowerCase().includes("tunai") || (h.paymentMethod || "").toLowerCase().includes("cash"));
+      const tunaiMasukPeriode = cashTx.reduce((s, h) => s + Number(h.paid ?? h.total ?? 0), 0);
+      const kembalianPeriode = cashTx.reduce((s, h) => s + Number(h.change ?? 0), 0);
+      const kasAwalVal = Number(lockedOpeningCash || 0);
+      const kasAkhirPeriode = kasAwalVal + tunaiMasukPeriode - kembalianPeriode;
+
       const periodLabel = activeReportPeriod === "hari"
         ? "Laporan Penjualan per Hari"
         : activeReportPeriod === "minggu"
           ? "Laporan Penjualan per Minggu"
-          : "Laporan Penjualan per Bulan (30 Hari)";
+          : "Laporan Penjualan per Bulan (Retensi 30 Hari)";
 
       const evalNote = periodOmzet === 0
         ? "Belum ada omzet tercatat pada periode ini—owner dapat mengecek kedisiplinan jam buka shift, stok bahan/cup, dan promo booth."
         : "Omzet periode ini " + rupiah(periodOmzet) + " dari " + filtered.length + " transaksi—owner dapat membandingkan performa antar shift agar target tetap disiplin.";
 
+      const shiftRekapRows = shiftCashHistory.length
+        ? shiftCashHistory.slice(0, 15).map(sc => `
+            <tr>
+              <td>${sc.tanggal || "-"} ${sc.waktu || ""}</td>
+              <td>${sc.shift} (${sc.kasir})</td>
+              <td>${rupiah(sc.kasAwal)}</td>
+              <td>${rupiah(sc.tunaiMasuk)}</td>
+              <td>${rupiah(sc.kembalian)}</td>
+              <td><strong>${rupiah(sc.kasAkhir)}</strong></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="6" style="text-align:center;color:#9ca3af;">Belum ada rekapan tutup/pulang shift tersimpan (aktif 30 hari).</td></tr>`;
+
       box.innerHTML = `
         <div class="report-card-box">
           <div><strong>${periodLabel}</strong></div>
           <div style="margin-top:4px;">Omzet Periode: <strong>${rupiah(periodOmzet)}</strong> • Pajak PB1: <strong>${rupiah(periodTax)}</strong> • Transaksi: <strong>${filtered.length}</strong></div>
+          <div style="margin-top:4px;">Kas Awal: <strong>${rupiah(kasAwalVal)}</strong> • Tunai Masuk: <strong>${rupiah(tunaiMasukPeriode)}</strong> • Kembalian: <strong>${rupiah(kembalianPeriode)}</strong> • Kas Akhir: <strong>${rupiah(kasAkhirPeriode)}</strong></div>
           <div style="margin-top:6px;color:#4b5563;font-size:11px;">Evaluasi Owner: ${evalNote}</div>
         </div>
+        <div style="margin-top:10px;font-size:12px;font-weight:800;">Rekapan Kas & Shift (Bertahan 30 Hari)</div>
+        <table class="data-table" style="margin-top:6px;">
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Shift / Kasir</th>
+              <th>Kas Awal</th>
+              <th>Tunai Masuk</th>
+              <th>Kembalian</th>
+              <th>Kas Akhir</th>
+            </tr>
+          </thead>
+          <tbody>${shiftRekapRows}</tbody>
+        </table>
       `;
     }
 
@@ -3054,11 +3146,15 @@
 
       const gross = salesHistory.reduce((s, h) => s + h.total, 0);
       const taxSum = salesHistory.reduce((s, h) => s + h.tax, 0);
+      const cashSum = computeCashSummary30Days();
       const pagiOmzet = salesHistory.filter(h => h.shift === "Pagi").reduce((s, h) => s + h.total, 0);
       const siangOmzet = salesHistory.filter(h => h.shift === "Siang").reduce((s, h) => s + h.total, 0);
       const malamOmzet = salesHistory.filter(h => h.shift === "Malam").reduce((s, h) => s + h.total, 0);
 
-      document.getElementById("keuanganOpeningCash").textContent = rupiah(lockedOpeningCash);
+      document.getElementById("keuanganOpeningCash").textContent = rupiah(cashSum.kasAwal);
+      document.getElementById("keuanganTunaiMasuk").textContent = rupiah(cashSum.tunaiMasuk);
+      document.getElementById("keuanganKembalian").textContent = rupiah(cashSum.kembalian);
+      document.getElementById("keuanganKasAkhir").textContent = rupiah(cashSum.kasAkhir);
       document.getElementById("keuanganOmzet").textContent = rupiah(gross);
       document.getElementById("keuanganCount").textContent = salesHistory.length + " Transaksi";
       document.getElementById("omzetShiftPagi").textContent = rupiah(pagiOmzet);
