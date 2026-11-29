@@ -57,7 +57,8 @@
     .topbar-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      min-width: 0;
     }
 
     .brand-box {
@@ -98,18 +99,20 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .online-pill {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--green-dark);
       font-weight: 600;
       padding: 4px 8px;
       border-radius: 999px;
       background: #f0fdf4;
+      white-space: nowrap;
     }
 
     .online-dot {
@@ -119,10 +122,26 @@
       background: var(--green);
     }
 
+    .db-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #374151;
+      background: #f3f4f6;
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .db-badge.connected {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
     .topbar-right {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      flex-shrink: 0;
     }
 
     .icon-action {
@@ -376,22 +395,11 @@
       color: var(--red);
     }
 
-    .order-line-sub.addon-line {
-      color: var(--text-light);
-    }
-
     .order-note-line {
       padding-left: 10px;
       margin-top: 2px;
       font-size: 10.5px;
       color: #9ca3af;
-    }
-
-    .batch-tag {
-      font-size: 10.5px;
-      color: var(--green-dark);
-      font-weight: 600;
-      margin: 4px 0 2px;
     }
 
     .dining-mode-bar {
@@ -571,6 +579,13 @@
       margin-top: 3px;
     }
 
+    .product-stock-tag {
+      font-size: 9.5px;
+      color: #16a34a;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
     .add-product-card {
       border: 1px dashed #d1d5db;
       background: #ffffff;
@@ -590,7 +605,7 @@
       background: #f0fdf4;
     }
 
-    /* Secondary Views (Riwayat, Stok, Laporan, dll.) */
+    /* Secondary Views */
     .secondary-panel {
       display: none;
       background: #ffffff;
@@ -765,46 +780,6 @@
       background: #dcfce7;
     }
 
-    /* Tablet Landscape & Horizontal Optimization */
-    @media (min-width: 768px) and (max-width: 1180px) {
-      .workspace {
-        grid-template-columns: 176px minmax(260px, 1fr) minmax(340px, 1.35fr);
-      }
-      .product-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-    }
-
-    /* Mobile Portrait Fallback */
-    @media (max-width: 767px) {
-      .workspace {
-        grid-template-columns: 1fr;
-      }
-      .sidebar {
-        flex-direction: row;
-        overflow-x: auto;
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-      }
-      .nav-item {
-        width: auto;
-      }
-      .product-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .account-meta {
-        display: none;
-      }
-    }
-      .cash-plus {
-      color: #16a34a;
-      font-weight: 700;
-    }
-
-    .cash-minus {
-      color: #ef4444;
-      font-weight: 700;
-    }
     .cash-controls-row {
       display: flex;
       align-items: stretch;
@@ -853,7 +828,37 @@
       font-size: 13px;
       line-height: 1;
     }
-</style>
+
+    @media (min-width: 768px) and (max-width: 1180px) {
+      .workspace {
+        grid-template-columns: 176px minmax(260px, 1fr) minmax(340px, 1.35fr);
+      }
+      .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 767px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .nav-item {
+        width: auto;
+      }
+      .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .account-meta, .db-badge {
+        display: none;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="pos-shell">
@@ -869,6 +874,7 @@
         </div>
         <button type="button" class="menu-toggle-btn" onclick="toggleSidebar()" title="Toggle Menu">☰</button>
         <span class="online-pill"><span class="online-dot"></span> Online</span>
+        <span class="db-badge" id="dbStatusBadge">DB: Menghubungkan...</span>
       </div>
 
       <div class="topbar-right">
@@ -877,7 +883,7 @@
           <span class="avatar-circle" id="accountAvatar">V</span>
           <div class="account-meta">
             <span class="account-name" id="accountClientName">vW Digital Pos Klien</span>
-            <span class="account-role" id="accountRoleLabel">Admin • Booth Aktif</span>
+            <span class="account-role" id="accountRoleLabel">Admin • BOOTH-01</span>
           </div>
           <span style="font-size:10px;color:#6b7280;">⌄</span>
         </div>
@@ -1035,6 +1041,11 @@
           </div>
 
           <div class="form-group">
+            <label>Modal Kas Awal Shift (Rp)</label>
+            <input type="number" id="inputOpeningCash" value="0" min="0" />
+          </div>
+
+          <div class="form-group">
             <label>Foto Kasir</label>
             <input type="file" id="inputKasirFoto" accept="image/*" onchange="handleKasirPhotoChange(event)" />
           </div>
@@ -1082,19 +1093,31 @@
 
         <div class="secondary-panel" id="panel-stok">
           <div class="panel-head">
-            <span class="panel-title">Stok Bahan & Produk</span>
+            <span class="panel-title">Stok Produk & Bahan Baku (Mix)</span>
             <button type="button" class="btn-back-pos" onclick="switchModule('kasir')">← Kembali ke Kasir</button>
           </div>
           <table class="data-table">
             <thead>
               <tr>
-                <th>Produk / Bahan</th>
+                <th>Produk</th>
                 <th>Kategori</th>
                 <th>Harga</th>
                 <th>Stok</th>
               </tr>
             </thead>
             <tbody id="stockTableBody"></tbody>
+          </table>
+
+          <div style="margin-top:14px;font-size:12.5px;font-weight:800;">Bahan Baku Booth (Supabase)</div>
+          <table class="data-table" style="margin-top:6px;">
+            <thead>
+              <tr>
+                <th>Bahan</th>
+                <th>Sisa Stok</th>
+                <th>Batas Min</th>
+              </tr>
+            </thead>
+            <tbody id="ingredientStockBody"></tbody>
           </table>
         </div>
 
@@ -1119,6 +1142,30 @@
     </div>
   </div>
 
+  <!-- Modal Varian / Mix Produk -->
+  <div class="modal-backdrop" id="variantModal">
+    <div class="modal-box">
+      <h3 class="modal-title" id="variantModalTitle">Pilih Varian / Mix</h3>
+      <div class="form-group">
+        <label>Varian / Racikan</label>
+        <select id="variantOptionSelect">
+          <option value="Reguler · Normal Es & Gula|0">Reguler · Normal Es & Gula (+Rp 0)</option>
+          <option value="Less Ice / Less Sugar|0">Less Ice / Less Sugar (+Rp 0)</option>
+          <option value="Extra Mix / Topping|+3000">Extra Mix / Topping (+Rp 3.000)</option>
+          <option value="Large Cup|+4000">Large Cup (+Rp 4.000)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Catatan Racikan (Opsional)</label>
+        <input type="text" id="variantNoteInput" placeholder="Contoh: Es sedikit, manis pas" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="closeModal('variantModal')">Batal</button>
+        <button type="button" class="btn-confirm" onclick="confirmAddVariantItem()">Tambah ke Pesanan</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Pembayaran -->
   <div class="modal-backdrop" id="paymentModal">
     <div class="modal-box">
@@ -1130,7 +1177,7 @@
       <div class="form-group">
         <label>Metode Pembayaran</label>
         <select id="payMethodSelect">
-          <option value="Tunai">Tunai (Cash)</option>
+          <option value="Tunai (Cash)">Tunai (Cash)</option>
           <option value="QRIS">QRIS</option>
           <option value="Transfer">Transfer Bank</option>
         </select>
@@ -1162,7 +1209,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="closeModal('paymentModal')">Batal</button>
-        <button type="button" class="btn-confirm" onclick="confirmPayment()">Selesaikan Bayar</button>
+        <button type="button" class="btn-confirm" id="btnConfirmPay" onclick="confirmPayment()">Selesaikan Bayar</button>
       </div>
     </div>
   </div>
@@ -1177,7 +1224,7 @@
       </div>
       <div class="form-group">
         <label>Role / Cabang</label>
-        <input type="text" id="inputClientRole" value="Admin • Booth Aktif" />
+        <input type="text" id="inputClientRole" value="Admin • BOOTH-01" />
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="closeModal('accountModal')">Tutup</button>
@@ -1190,6 +1237,10 @@
   <div class="modal-backdrop" id="outletModal">
     <div class="modal-box">
       <h3 class="modal-title">Pengaturan Outlet & Pajak (PB1)</h3>
+      <div class="form-group">
+        <label>Kode Booth Aktif</label>
+        <input type="text" id="inputBoothCode" value="BOOTH-01" />
+      </div>
       <div class="form-group">
         <label>Tarif Pajak PB1 (%)</label>
         <input type="number" id="inputTaxRate" value="0" min="0" max="30" />
@@ -1239,6 +1290,10 @@
         <label>Harga (Rp)</label>
         <input type="number" id="newProdPrice" placeholder="Contoh: 18000" />
       </div>
+      <div class="form-group">
+        <label>Stok Awal Produk</label>
+        <input type="number" id="newProdStock" value="25" min="0" />
+      </div>
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="closeModal('productModal')">Batal</button>
         <button type="button" class="btn-confirm" onclick="addNewProduct()">Simpan Produk</button>
@@ -1258,7 +1313,19 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    const SUPABASE_URL = "https://hwwwxytadrjhgwmukbes.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Sl5jnrQ9hecAOo6ouNLuCg_zlCJ3AbH";
+    const vwSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    let activeBoothId = null;
+    let activeBoothCode = "BOOTH-01";
+    let activeShiftDbId = null;
+    let dbIngredients = [];
+    let dbRecipes = [];
+    let pendingVariantProduct = null;
+
     function svgThumb(bg, accent, label) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="90" height="72" viewBox="0 0 90 72"><rect width="90" height="72" rx="10" fill="${bg}"/><circle cx="45" cy="36" r="18" fill="${accent}" opacity="0.22"/><text x="45" y="40" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="${accent}">${label}</text></svg>`;
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
@@ -1294,7 +1361,7 @@
     let diningIndex = 0;
     let taxRate = 0;
     let clientName = "vW Digital Pos Klien";
-    let clientRole = "Admin • Booth Aktif";
+    let clientRole = "Admin • BOOTH-01";
     let customerName = "Pelanggan Walk-in";
 
     let kasirNama = "vW Digital Pos Klien";
@@ -1306,6 +1373,7 @@
     let orderItems = [
       {
         id: "oi-1",
+        productId: "p1",
         name: "Pure Matcha Latte",
         qty: 1,
         unitPrice: 18000,
@@ -1319,6 +1387,95 @@
 
     function rupiah(n) {
       return "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID");
+    }
+
+    function setDbBadge(connected, text) {
+      const badge = document.getElementById("dbStatusBadge");
+      if (!badge) return;
+      badge.textContent = text;
+      badge.classList.toggle("connected", Boolean(connected));
+    }
+
+    async function syncSupabaseInitial() {
+      try {
+        let { data: booth, error: boothErr } = await vwSupabase
+          .from("booths")
+          .select("id, code, name, is_active")
+          .eq("code", activeBoothCode)
+          .maybeSingle();
+
+        if (!booth && !boothErr) {
+          const { data: insertedBooth } = await vwSupabase
+            .from("booths")
+            .upsert({ code: activeBoothCode, name: "Booth Utama", is_active: true }, { onConflict: "code" })
+            .select()
+            .single();
+          booth = insertedBooth;
+        }
+
+        if (boothErr || !booth) {
+          setDbBadge(false, "DB: Lokal");
+          return;
+        }
+
+        activeBoothId = booth.id;
+        setDbBadge(true, "DB: " + booth.code);
+
+        const { data: remoteProducts } = await vwSupabase
+          .from("products")
+          .select("id, name, category, base_price, is_available")
+          .eq("booth_id", activeBoothId)
+          .order("created_at", { ascending: true });
+
+        if (remoteProducts && remoteProducts.length > 0) {
+          products = remoteProducts.map((rp, i) => ({
+            id: rp.id,
+            name: rp.name,
+            cat: rp.category || "Minuman",
+            price: Number(rp.base_price || 0),
+            stock: 50,
+            img: products[i % products.length]?.img || svgThumb("#ecfdf5", "#15803d", (rp.name || "MIX").slice(0, 5).toUpperCase())
+          }));
+          renderCategories();
+          renderProducts();
+        }
+
+        const { data: ings } = await vwSupabase
+          .from("ingredients")
+          .select("id, name, unit, stock_qty, min_stock_qty")
+          .eq("booth_id", activeBoothId);
+        if (ings) dbIngredients = ings;
+
+        const { data: recs } = await vwSupabase
+          .from("product_recipes")
+          .select("id, product_id, ingredient_id, qty_used");
+        if (recs) dbRecipes = recs;
+
+        const { data: recentOrders } = await vwSupabase
+          .from("orders")
+          .select("id, total_amount, tax_amount, payment_method, created_at")
+          .eq("booth_id", activeBoothId)
+          .order("created_at", { ascending: false })
+          .limit(30);
+
+        if (recentOrders && recentOrders.length > 0) {
+          salesHistory = recentOrders.map((o, idx) => {
+            const dt = new Date(o.created_at || Date.now());
+            return {
+              receiptNo: "VW-" + String(o.id).slice(0, 5).toUpperCase(),
+              timeStr: dt.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+              customerName: customerName,
+              total: Number(o.total_amount || 0),
+              tax: Number(o.tax_amount || 0),
+              shift: kasirShift,
+              timestamp: dt.getTime() || (Date.now() - idx * 1000)
+            };
+          });
+        }
+      } catch (e) {
+        console.warn("Sinkronisasi Supabase:", e);
+        setDbBadge(false, "DB: Lokal");
+      }
     }
 
     function toggleSidebar() {
@@ -1373,34 +1530,46 @@
 
       const grid = document.getElementById("productGrid");
       const cardsHtml = filtered.map(p => `
-        <div class="product-card" onclick="addProductToOrder('${p.id}')">
+        <div class="product-card" onclick="openVariantModal('${p.id}')">
           <img class="product-img" src="${p.img}" alt="${p.name}" />
           <div class="product-name">${p.name}</div>
           <div class="product-price">${rupiah(p.price)}</div>
+          <div class="product-stock-tag">Stok: ${p.stock}</div>
         </div>
       `).join("");
 
       grid.innerHTML = cardsHtml + `<div class="add-product-card" onclick="openModal('productModal')" title="Tambah Produk">+</div>`;
     }
 
-    function addProductToOrder(prodId) {
+    function openVariantModal(prodId) {
       const prod = products.find(p => p.id === prodId);
       if (!prod) return;
+      pendingVariantProduct = prod;
+      document.getElementById("variantModalTitle").textContent = prod.name + " (" + rupiah(prod.price) + ")";
+      document.getElementById("variantNoteInput").value = "";
+      openModal("variantModal");
+    }
 
-      const existing = orderItems.find(item => item.name === prod.name && item.discount === 0 && item.addons.length === 0 && !item.note);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        orderItems.push({
-          id: "oi-" + Date.now() + "-" + Math.random().toString(16).slice(2, 6),
-          name: prod.name,
-          qty: 1,
-          unitPrice: prod.price,
-          discount: 0,
-          addons: [],
-          note: ""
-        });
-      }
+    function confirmAddVariantItem() {
+      if (!pendingVariantProduct) return;
+      const rawSel = document.getElementById("variantOptionSelect").value;
+      const [label, deltaStr] = rawSel.split("|");
+      const delta = Number(deltaStr || 0);
+      const note = (document.getElementById("variantNoteInput").value || "").trim();
+
+      orderItems.push({
+        id: "oi-" + Date.now() + "-" + Math.random().toString(16).slice(2, 6),
+        productId: pendingVariantProduct.id,
+        name: pendingVariantProduct.name,
+        qty: 1,
+        unitPrice: pendingVariantProduct.price,
+        discount: 0,
+        addons: [{ label, price: delta }],
+        note
+      });
+
+      pendingVariantProduct = null;
+      closeModal("variantModal");
       renderOrderTicket();
     }
 
@@ -1425,7 +1594,7 @@
             : "";
 
           const addonsHtml = item.addons.map(ad =>
-            `<div class="order-line-sub addon-line"><span>${ad.label}</span><span>${ad.price > 0 ? rupiah(ad.price) : ""}</span></div>`
+            `<div class="order-line-sub"><span>${ad.label}</span><span>${ad.price > 0 ? "+" + rupiah(ad.price) : ""}</span></div>`
           ).join("");
 
           const noteHtml = item.note
@@ -1515,17 +1684,89 @@
       document.getElementById("payModalChange").value = rupiah(change);
     }
 
-    function confirmPayment() {
-      const { grandTotal, pb1 } = calculateOrderTotals();
+    async function applyInventoryDepletion(itemsSold) {
+      for (const item of itemsSold) {
+        const prod = products.find(p => p.id === item.productId || p.name === item.name);
+        if (prod) {
+          prod.stock = Math.max(0, Number(prod.stock || 0) - Number(item.qty || 1));
+        }
+
+        const matchedRecipes = dbRecipes.filter(r => r.product_id === item.productId);
+        for (const rec of matchedRecipes) {
+          const ing = dbIngredients.find(g => g.id === rec.ingredient_id);
+          if (!ing) continue;
+          const usedQty = Number(rec.qty_used || 0) * Number(item.qty || 1);
+          const nextStock = Math.max(0, Number(ing.stock_qty || 0) - usedQty);
+          ing.stock_qty = nextStock;
+
+          await vwSupabase
+            .from("ingredients")
+            .update({ stock_qty: nextStock, updated_at: new Date().toISOString() })
+            .eq("id", ing.id);
+        }
+      }
+      renderProducts();
+    }
+
+    async function confirmPayment() {
+      const { totalHarga, pb1, pembulatan, grandTotal } = calculateOrderTotals();
       const cash = Number(document.getElementById("payCashInput").value || 0);
+      const payMethod = document.getElementById("payMethodSelect").value;
       if (cash < grandTotal) {
         alert("Uang diterima kurang dari total tagihan.");
         return;
       }
+
+      const btnPay = document.getElementById("btnConfirmPay");
+      btnPay.disabled = true;
+
       const change = cash - grandTotal;
       const now = new Date();
       const timeStr = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-      const receiptNo = "VW-" + now.getTime().toString().slice(-5);
+      const itemsSnapshot = [...orderItems];
+      let receiptNo = "VW-" + now.getTime().toString().slice(-5);
+
+      try {
+        if (activeBoothId) {
+          const { data: createdOrder, error: orderErr } = await vwSupabase
+            .from("orders")
+            .insert({
+              booth_id: activeBoothId,
+              shift_id: activeShiftDbId,
+              payment_method: payMethod,
+              subtotal: totalHarga,
+              tax_amount: pb1,
+              rounding_amount: pembulatan,
+              total_amount: grandTotal,
+              paid_amount: cash,
+              change_amount: change
+            })
+            .select()
+            .single();
+
+          if (!orderErr && createdOrder) {
+            receiptNo = "VW-" + String(createdOrder.id).slice(0, 5).toUpperCase();
+            const orderRows = itemsSnapshot.map(it => {
+              const addonSum = it.addons.reduce((s, a) => s + a.price, 0);
+              const unitFinal = it.unitPrice + addonSum;
+              const lineTotal = Math.max(0, unitFinal * it.qty - it.discount);
+              return {
+                order_id: createdOrder.id,
+                product_id: /^[0-9a-f-]{36}$/i.test(it.productId || "") ? it.productId : null,
+                product_name_snapshot: it.name,
+                variant_label_snapshot: it.addons.map(a => a.label).join(", ") || null,
+                qty: it.qty,
+                unit_price: unitFinal,
+                line_total: lineTotal
+              };
+            });
+            await vwSupabase.from("order_items").insert(orderRows);
+          }
+        }
+        await applyInventoryDepletion(itemsSnapshot);
+      } catch (err) {
+        console.warn("Gagal simpan ke Supabase:", err);
+      }
 
       salesHistory.unshift({
         receiptNo,
@@ -1540,6 +1781,7 @@
       orderItems = [];
       renderOrderTicket();
       closeModal("paymentModal");
+      btnPay.disabled = false;
       alert("Pembayaran sukses! Struk " + receiptNo + " • Kembalian: " + rupiah(change));
     }
 
@@ -1553,7 +1795,7 @@
 
     function saveAccountSettings() {
       const nameVal = document.getElementById("inputClientName").value.trim() || "vW Digital Pos Klien";
-      const roleVal = document.getElementById("inputClientRole").value.trim() || "Admin • Booth Aktif";
+      const roleVal = document.getElementById("inputClientRole").value.trim() || "Admin • " + activeBoothCode;
       clientName = nameVal;
       clientRole = roleVal;
       document.getElementById("accountClientName").textContent = clientName;
@@ -1566,8 +1808,14 @@
       closeModal("accountModal");
     }
 
-    function saveOutletSettings() {
+    async function saveOutletSettings() {
       taxRate = Math.max(0, Number(document.getElementById("inputTaxRate").value || 0));
+      const newCode = (document.getElementById("inputBoothCode").value || "BOOTH-01").trim().toUpperCase();
+      if (newCode && newCode !== activeBoothCode) {
+        activeBoothCode = newCode;
+        document.getElementById("accountRoleLabel").textContent = "Admin • " + activeBoothCode;
+        await syncSupabaseInitial();
+      }
       calculateOrderTotals();
       closeModal("outletModal");
     }
@@ -1579,20 +1827,38 @@
       closeModal("customerModal");
     }
 
-    function addNewProduct() {
+    async function addNewProduct() {
       const name = document.getElementById("newProdName").value.trim();
       const cat = document.getElementById("newProdCat").value;
       const price = Number(document.getElementById("newProdPrice").value || 0);
+      const stock = Math.max(0, Number(document.getElementById("newProdStock").value || 20));
       if (!name || price <= 0) {
         alert("Isi nama produk dan harga dengan benar.");
         return;
       }
+
+      let prodId = "p-" + Date.now();
+      if (activeBoothId) {
+        const { data: createdProd } = await vwSupabase
+          .from("products")
+          .insert({
+            booth_id: activeBoothId,
+            name,
+            category: cat,
+            base_price: price,
+            is_available: true
+          })
+          .select()
+          .single();
+        if (createdProd?.id) prodId = createdProd.id;
+      }
+
       products.push({
-        id: "p-" + Date.now(),
+        id: prodId,
         name,
         cat,
         price,
-        stock: 20,
+        stock,
         img: svgThumb("#ecfdf5", "#059669", name.slice(0, 5).toUpperCase())
       });
       document.getElementById("newProdName").value = "";
@@ -1604,6 +1870,7 @@
 
     function confirmCloseOutlet() {
       orderItems = [];
+      activeShiftDbId = null;
       renderOrderTicket();
       closeModal("closeOutletModal");
       alert("Shift outlet ditutup oleh " + clientName + ".");
@@ -1650,16 +1917,40 @@
       ).join("");
     }
 
-    function catatJamMasuk() {
+    async function catatJamMasuk() {
       const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const openingCash = Math.max(0, Number(document.getElementById("inputOpeningCash").value || 0));
       attendanceRecords.unshift({ nama: kasirNama, shift: kasirShift, jenis: "Jam Masuk", jam: now });
       renderAttendanceLog();
+
+      if (activeBoothId) {
+        const { data } = await vwSupabase
+          .from("shift_attendances")
+          .insert({
+            booth_id: activeBoothId,
+            staff_name: kasirNama,
+            shift_name: kasirShift,
+            opening_cash: openingCash,
+            status: "OPEN"
+          })
+          .select()
+          .single();
+        if (data?.id) activeShiftDbId = data.id;
+      }
     }
 
-    function catatJamPulang() {
+    async function catatJamPulang() {
       const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       attendanceRecords.unshift({ nama: kasirNama, shift: kasirShift, jenis: "Jam Pulang", jam: now });
       renderAttendanceLog();
+
+      if (activeShiftDbId) {
+        await vwSupabase
+          .from("shift_attendances")
+          .update({ status: "CLOSED", closed_at: new Date().toISOString() })
+          .eq("id", activeShiftDbId);
+        activeShiftDbId = null;
+      }
     }
 
     function catatAbsensi() {
@@ -1720,6 +2011,13 @@
       const stockBody = document.getElementById("stockTableBody");
       stockBody.innerHTML = products.map(p => `<tr><td>${p.name}</td><td>${p.cat}</td><td>${rupiah(p.price)}</td><td>${p.stock}</td></tr>`).join("");
 
+      const ingBody = document.getElementById("ingredientStockBody");
+      if (ingBody) {
+        ingBody.innerHTML = dbIngredients.length
+          ? dbIngredients.map(g => `<tr><td>${g.name}</td><td>${g.stock_qty} ${g.unit}</td><td>${g.min_stock_qty} ${g.unit}</td></tr>`).join("")
+          : `<tr><td colspan="3" style="text-align:center;color:#9ca3af;">Belum ada bahan baku di tabel ingredients.</td></tr>`;
+      }
+
       const gross = salesHistory.reduce((s, h) => s + h.total, 0);
       const taxSum = salesHistory.reduce((s, h) => s + h.tax, 0);
       const pagiOmzet = salesHistory.filter(h => h.shift === "Pagi").reduce((s, h) => s + h.total, 0);
@@ -1740,6 +2038,7 @@
     renderCategories();
     renderProducts();
     renderOrderTicket();
+    syncSupabaseInitial();
   </script>
 </body>
 </html>
