@@ -538,6 +538,7 @@
     }
 
     .product-card {
+      position: relative;
       background: #ffffff;
       border: 1px solid #f1f5f9;
       border-radius: 10px;
@@ -556,6 +557,24 @@
     .product-card:hover {
       border-color: #86efac;
       transform: translateY(-1px);
+    }
+
+    .product-edit-btn {
+      margin-top: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: #374151;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .product-edit-btn:hover {
+      border-color: var(--green);
+      background: #f0fdf4;
+      color: var(--green-dark);
     }
 
     .product-img {
@@ -1103,6 +1122,7 @@
                 <th>Kategori</th>
                 <th>Harga</th>
                 <th>Stok</th>
+                <th>Aksi</th>
               </tr>
             </thead>
             <tbody id="stockTableBody"></tbody>
@@ -1297,6 +1317,41 @@
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="closeModal('productModal')">Batal</button>
         <button type="button" class="btn-confirm" onclick="addNewProduct()">Simpan Produk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Edit Produk -->
+  <div class="modal-backdrop" id="editProductModal">
+    <div class="modal-box">
+      <h3 class="modal-title">Edit Menu / Produk</h3>
+      <input type="hidden" id="editProdId" />
+      <div class="form-group">
+        <label>Nama Menu / Produk</label>
+        <input type="text" id="editProdName" />
+      </div>
+      <div class="form-group">
+        <label>Kategori</label>
+        <select id="editProdCat">
+          <option value="Minuman">Minuman</option>
+          <option value="Makanan">Makanan</option>
+          <option value="Snack">Snack</option>
+          <option value="Dessert">Dessert</option>
+          <option value="Alacarte">Alacarte</option>
+          <option value="Super Deal">Super Deal</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Harga (Rp)</label>
+        <input type="number" id="editProdPrice" />
+      </div>
+      <div class="form-group">
+        <label>Stok Produk</label>
+        <input type="number" id="editProdStock" min="0" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="closeModal('editProductModal')">Batal</button>
+        <button type="button" class="btn-confirm" onclick="saveEditedProduct()">Simpan Perubahan</button>
       </div>
     </div>
   </div>
@@ -1535,10 +1590,56 @@
           <div class="product-name">${p.name}</div>
           <div class="product-price">${rupiah(p.price)}</div>
           <div class="product-stock-tag">Stok: ${p.stock}</div>
+          <button type="button" class="product-edit-btn" onclick="openEditProductModal(event, '${p.id}')">Edit</button>
         </div>
       `).join("");
 
       grid.innerHTML = cardsHtml + `<div class="add-product-card" onclick="openModal('productModal')" title="Tambah Produk">+</div>`;
+    }
+
+    function openEditProductModal(event, prodId) {
+      if (event) event.stopPropagation();
+      const prod = products.find(p => p.id === prodId);
+      if (!prod) return;
+      document.getElementById("editProdId").value = prod.id;
+      document.getElementById("editProdName").value = prod.name;
+      document.getElementById("editProdCat").value = prod.cat;
+      document.getElementById("editProdPrice").value = prod.price;
+      document.getElementById("editProdStock").value = prod.stock;
+      openModal("editProductModal");
+    }
+
+    async function saveEditedProduct() {
+      const prodId = document.getElementById("editProdId").value;
+      const name = (document.getElementById("editProdName").value || "").trim();
+      const cat = document.getElementById("editProdCat").value;
+      const price = Number(document.getElementById("editProdPrice").value || 0);
+      const stock = Math.max(0, Number(document.getElementById("editProdStock").value || 0));
+
+      if (!name || price <= 0) {
+        alert("Isi nama produk dan harga dengan benar.");
+        return;
+      }
+
+      const prod = products.find(p => p.id === prodId);
+      if (prod) {
+        prod.name = name;
+        prod.cat = cat;
+        prod.price = price;
+        prod.stock = stock;
+      }
+
+      if (activeBoothId && /^[0-9a-f-]{36}$/i.test(prodId)) {
+        await vwSupabase
+          .from("products")
+          .update({ name, category: cat, base_price: price })
+          .eq("id", prodId);
+      }
+
+      closeModal("editProductModal");
+      renderCategories();
+      renderProducts();
+      refreshSecondaryTables();
     }
 
     function openVariantModal(prodId) {
@@ -2009,7 +2110,15 @@
         : `<tr><td colspan="4" style="text-align:center;color:#9ca3af;">Belum ada riwayat transaksi.</td></tr>`;
 
       const stockBody = document.getElementById("stockTableBody");
-      stockBody.innerHTML = products.map(p => `<tr><td>${p.name}</td><td>${p.cat}</td><td>${rupiah(p.price)}</td><td>${p.stock}</td></tr>`).join("");
+      stockBody.innerHTML = products.map(p => `
+        <tr>
+          <td>${p.name}</td>
+          <td>${p.cat}</td>
+          <td>${rupiah(p.price)}</td>
+          <td>${p.stock}</td>
+          <td><button type="button" class="product-edit-btn" onclick="openEditProductModal(event, '${p.id}')">Edit</button></td>
+        </tr>
+      `).join("");
 
       const ingBody = document.getElementById("ingredientStockBody");
       if (ingBody) {
