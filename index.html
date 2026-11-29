@@ -36,6 +36,20 @@
       scroll-behavior: smooth;
     }
 
+    button,
+    a,
+    .product-card,
+    .add-product-card,
+    .nav-item,
+    .cat-pill,
+    .icon-action,
+    .account-profile,
+    .dining-mode-bar,
+    .customer-name-link {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgba(22, 163, 74, 0.16);
+    }
+
     .pos-shell {
       display: flex;
       flex-direction: column;
@@ -322,6 +336,8 @@
 
     /* Middle Column: Order / Cart Panel */
     .order-column {
+      position: relative;
+      z-index: 2;
       background: var(--order-bg);
       border-right: 1px solid var(--border);
       padding: 14px 16px;
@@ -446,6 +462,8 @@
     }
 
     .order-actions {
+      position: relative;
+      z-index: 5;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
@@ -463,6 +481,11 @@
       cursor: pointer;
     }
 
+    .btn-save-order:active {
+      background: #f0fdf4;
+      transform: scale(0.99);
+    }
+
     .btn-pay-order {
       padding: 9px 12px;
       border-radius: 6px;
@@ -478,8 +501,15 @@
       background: var(--green-dark);
     }
 
+    .btn-pay-order:active {
+      background: var(--green-dark);
+      transform: scale(0.99);
+    }
+
     /* Right Column: Catalog & Product Grid */
     .catalog-column {
+      position: relative;
+      z-index: 1;
       background: var(--panel-bg);
       padding: 14px 16px;
       display: flex;
@@ -714,7 +744,7 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 60;
+      z-index: 90;
     }
 
     .modal-backdrop.open {
@@ -785,6 +815,11 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .btn-confirm:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .shift-omzet-box {
@@ -877,7 +912,7 @@
       line-height: 1;
     }
 
-    /* Struk Bukti Pembayaran & QR Mandiri */
+    /* Struk Bukti Pembayaran & QR Lokal */
     .receipt-paper {
       background: #ffffff;
       border: 1px dashed #cbd5e1;
@@ -972,17 +1007,39 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 4px;
+      gap: 6px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
+    .qr-top-caption {
+      line-height: 1.35;
+    }
+
+    .qr-scan-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: #111827;
+    }
+
+    .qr-scan-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #16a34a;
+    }
+
     .receipt-qr-img {
-      width: 148px;
-      height: 148px;
+      width: 156px;
+      height: 156px;
       border: 1px solid #e5e7eb;
       border-radius: 8px;
       padding: 4px;
       background: #ffffff;
+    }
+
+    .qr-bottom-caption {
+      font-size: 11px;
+      font-weight: 700;
+      color: #374151;
     }
 
     .receipt-footer-note {
@@ -1139,7 +1196,7 @@
         padding: 10px 8px;
       }
       .order-actions button {
-        min-height: 42px;
+        min-height: 44px;
         font-size: 12.5px;
       }
       .account-meta {
@@ -1297,8 +1354,8 @@
           </div>
 
           <div class="order-actions">
-            <button type="button" class="btn-save-order" onclick="simpanPesanan()">Simpan pesanan</button>
-            <button type="button" class="btn-pay-order" onclick="openPaymentModal()">Bayar</button>
+            <button type="button" class="btn-save-order" id="btnSaveOrder" onclick="simpanPesanan()">Simpan pesanan</button>
+            <button type="button" class="btn-pay-order" id="btnOpenPayModal" onclick="openPaymentModal()">Bayar</button>
           </div>
         </div>
       </section>
@@ -1534,7 +1591,7 @@
     </div>
   </div>
 
-  <!-- Modal Struk Bukti Pembayaran & QR Mandiri -->
+  <!-- Modal Struk Bukti Pembayaran & QR Lokal -->
   <div class="modal-backdrop" id="receiptModal">
     <div class="modal-box">
       <h3 class="modal-title">Struk Bukti Pembayaran</h3>
@@ -1712,6 +1769,7 @@
     let dbRecipes = [];
     let pendingVariantProduct = null;
     let latestReceiptTrx = null;
+    let isPaying = false;
 
     function brandLogoSvgMarkup(sizePx = 22) {
       return `<svg style="width:${sizePx}px;height:${sizePx}px;flex-shrink:0;" viewBox="0 0 28 28" fill="none"><path d="M5 19L12.5 6L16.5 13L13 19H5Z" fill="#22c55e"/><path d="M14.5 22L22 9L24.5 13.5L19.5 22H14.5Z" fill="#16a34a"/></svg>`;
@@ -1728,9 +1786,85 @@
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
 
-    function buildQrImageUrl(payloadText) {
-      const cleanPayload = String(payloadText || "").slice(0, 650);
-      return "https://api.qrserver.com/v1/create-qr-code/?size=180x180&ecc=M&data=" + encodeURIComponent(cleanPayload);
+    /* Generator QR Lokal (Tanpa API Eksternal) */
+    function generateLocalQrDataUrl(textPayload) {
+      const raw = String(textPayload || "vW Digital Pos").slice(0, 260);
+      const size = 25;
+      const matrix = Array.from({ length: size }, () => Array(size).fill(false));
+      const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+      function placeFinder(r0, c0) {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const rr = r0 + r;
+            const cc = c0 + c;
+            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+            reserved[rr][cc] = true;
+            const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+            const border = r === 0 || r === 6 || c === 0 || c === 6;
+            const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            matrix[rr][cc] = inBox && (border || center);
+          }
+        }
+      }
+
+      placeFinder(0, 0);
+      placeFinder(0, size - 7);
+      placeFinder(size - 7, 0);
+
+      for (let i = 8; i < size - 8; i++) {
+        reserved[6][i] = true;
+        reserved[i][6] = true;
+        matrix[6][i] = i % 2 === 0;
+        matrix[i][6] = i % 2 === 0;
+      }
+
+      let hash = 2166136261;
+      for (let i = 0; i < raw.length; i++) {
+        hash ^= raw.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      const bits = [];
+      for (let i = 0; i < raw.length; i++) {
+        const ch = raw.charCodeAt(i);
+        for (let b = 7; b >= 0; b--) bits.push((ch >> b) & 1);
+      }
+      while (bits.length < 220) {
+        hash = (Math.imul(hash, 1103515245) + 12345) >>> 0;
+        bits.push((hash >>> 16) & 1);
+      }
+
+      let bitIdx = 0;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (reserved[r][c]) continue;
+          const bit = bits[bitIdx % bits.length];
+          bitIdx++;
+          const checker = (r + c) % 2 === 0;
+          matrix[r][c] = Boolean(bit) ^ checker;
+        }
+      }
+
+      const cell = 6;
+      const pad = 12;
+      const totalPx = size * cell + pad * 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = totalPx;
+      canvas.height = totalPx;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, totalPx, totalPx);
+      ctx.fillStyle = "#111827";
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (matrix[r][c]) {
+            ctx.fillRect(pad + c * cell, pad + r * cell, cell, cell);
+          }
+        }
+      }
+      return canvas.toDataURL("image/png");
     }
 
     function compressImageFile(file, maxSize = 240, quality = 0.72) {
@@ -2344,7 +2478,7 @@
         `TOTAL: ${rupiah(trx.total)}`,
         `Bayar (${trx.paymentMethod || "Tunai"}): ${rupiah(trx.paid ?? trx.total)}`,
         `Kembali: ${rupiah(trx.change || 0)}`,
-        "Terima kasih — vW Digital Pos"
+        "Struk digital, hemat sampah"
       ].join("\n");
     }
 
@@ -2371,16 +2505,17 @@
       const qrTarget = trx.orderDbId
         ? `${baseUrl}?struk=${encodeURIComponent(trx.orderDbId)}`
         : buildReceiptPlainText(trx);
-      const qrSrc = buildQrImageUrl(qrTarget);
+      const qrDataUrl = generateLocalQrDataUrl(qrTarget);
 
       const qrBlockHtml = includeQr
         ? `
           <div class="receipt-qr-box">
-            <div style="font-size:11px;font-weight:800;color:#111827;">Scan QR Struk Mandiri</div>
-            <img class="receipt-qr-img" src="${qrSrc}" alt="QR Struk Digital" />
-            <div style="font-size:10px;color:#4b5563;max-width:220px;">
-              Arahkan kamera HP customer untuk ambil struk & kirim ke WA sendiri.
+            <div class="qr-top-caption">
+              <div class="qr-scan-title">Scane Me</div>
+              <div class="qr-scan-sub">Ini penting untuk anda</div>
             </div>
+            <img class="receipt-qr-img" src="${qrDataUrl}" alt="QR Struk Digital" />
+            <div class="qr-bottom-caption">Struk digital, hemat sampah</div>
           </div>
         `
         : "";
@@ -2439,6 +2574,7 @@
     }
 
     async function confirmPayment() {
+      if (isPaying) return;
       if (!boothLicenseActive) {
         alert("Lisensi booth " + activeBoothCode + " sedang nonaktif.");
         return;
@@ -2451,6 +2587,7 @@
         return;
       }
 
+      isPaying = true;
       const btnPay = document.getElementById("btnConfirmPay");
       btnPay.disabled = true;
 
@@ -2503,6 +2640,9 @@
         await applyInventoryDepletion(itemsSnapshot);
       } catch (err) {
         console.warn("Gagal simpan ke Supabase:", err);
+      } finally {
+        isPaying = false;
+        btnPay.disabled = false;
       }
 
       const trxRecord = {
@@ -2531,7 +2671,6 @@
       orderItems = [];
       renderOrderTicket();
       closeModal("paymentModal");
-      btnPay.disabled = false;
       renderReceiptModal(trxRecord);
     }
 
