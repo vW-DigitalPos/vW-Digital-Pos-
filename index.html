@@ -763,6 +763,7 @@
       justify-content: flex-end;
       gap: 8px;
       margin-top: 14px;
+      flex-wrap: wrap;
     }
 
     .btn-cancel {
@@ -876,7 +877,7 @@
       line-height: 1;
     }
 
-    /* Struk Bukti Pembayaran */
+    /* Struk Bukti Pembayaran & QR Mandiri */
     .receipt-paper {
       background: #ffffff;
       border: 1px dashed #cbd5e1;
@@ -892,6 +893,13 @@
       border-bottom: 1px dashed #9ca3af;
       padding-bottom: 10px;
       margin-bottom: 10px;
+    }
+
+    .receipt-brand-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
     .receipt-brand-name {
@@ -956,6 +964,27 @@
       margin-top: 6px;
     }
 
+    .receipt-qr-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #9ca3af;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .receipt-qr-img {
+      width: 148px;
+      height: 148px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 4px;
+      background: #ffffff;
+    }
+
     .receipt-footer-note {
       text-align: center;
       margin-top: 10px;
@@ -965,25 +994,40 @@
       color: #4b5563;
     }
 
+    .customer-self-view {
+      max-width: 440px;
+      margin: 20px auto;
+      padding: 0 14px 32px;
+    }
+
     @media print {
-      body * {
-        visibility: hidden;
+      body {
+        background: #ffffff !important;
       }
-      #receiptModal, #receiptModal * {
-        visibility: visible;
+      .pos-shell,
+      .modal-backdrop:not(#receiptModal) {
+        display: none !important;
       }
       #receiptModal {
-        position: static;
-        background: #ffffff;
-        padding: 0;
+        display: block !important;
+        position: static !important;
+        background: #ffffff !important;
+        padding: 0 !important;
       }
-      .modal-box {
-        box-shadow: none;
-        max-width: 100%;
-        padding: 0;
+      #receiptModal .modal-box {
+        box-shadow: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
       }
-      .modal-footer, .modal-title {
+      #receiptModal .modal-title,
+      #receiptModal .modal-footer {
         display: none !important;
+      }
+      #receiptModal .receipt-paper {
+        border: none !important;
+        padding: 4px !important;
       }
     }
 
@@ -1109,7 +1153,23 @@
   </style>
 </head>
 <body>
-  <div class="pos-shell">
+  <!-- Tampilan Struk Mandiri Saat Customer Scan QR -->
+  <div id="customerSelfReceiptScreen" style="display:none;" class="customer-self-view">
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;">
+      <svg style="width:26px;height:26px;" viewBox="0 0 28 28" fill="none">
+        <path d="M5 19L12.5 6L16.5 13L13 19H5Z" fill="#22c55e"/>
+        <path d="M14.5 22L22 9L24.5 13.5L19.5 22H14.5Z" fill="#16a34a"/>
+      </svg>
+      <span style="font-size:18px;font-weight:900;color:#16a34a;">vW Digital Pos</span>
+    </div>
+    <div class="receipt-paper" id="customerSelfReceiptBox">Memuat struk digital...</div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;">
+      <button type="button" class="btn-cancel" onclick="copyReceiptText()">Salin Teks Struk</button>
+      <a href="./" class="btn-confirm" style="text-decoration:none;display:inline-flex;align-items:center;">Buka Kasir</a>
+    </div>
+  </div>
+
+  <div class="pos-shell" id="mainPosShell">
     <!-- Header Bar -->
     <header class="topbar">
       <div class="topbar-left">
@@ -1474,12 +1534,13 @@
     </div>
   </div>
 
-  <!-- Modal Struk Bukti Pembayaran -->
+  <!-- Modal Struk Bukti Pembayaran & QR Mandiri -->
   <div class="modal-backdrop" id="receiptModal">
     <div class="modal-box">
       <h3 class="modal-title">Struk Bukti Pembayaran</h3>
       <div class="receipt-paper" id="receiptPaperContent"></div>
       <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="copyReceiptText()">Salin Teks</button>
         <button type="button" class="btn-cancel" onclick="closeModal('receiptModal')">Tutup</button>
         <button type="button" class="btn-confirm" onclick="window.print()">Cetak Struk</button>
       </div>
@@ -1650,6 +1711,11 @@
     let dbIngredients = [];
     let dbRecipes = [];
     let pendingVariantProduct = null;
+    let latestReceiptTrx = null;
+
+    function brandLogoSvgMarkup(sizePx = 22) {
+      return `<svg style="width:${sizePx}px;height:${sizePx}px;flex-shrink:0;" viewBox="0 0 28 28" fill="none"><path d="M5 19L12.5 6L16.5 13L13 19H5Z" fill="#22c55e"/><path d="M14.5 22L22 9L24.5 13.5L19.5 22H14.5Z" fill="#16a34a"/></svg>`;
+    }
 
     function svgThumb(bg, accent, label) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="90" height="72" viewBox="0 0 90 72"><rect width="90" height="72" rx="10" fill="${bg}"/><circle cx="45" cy="36" r="18" fill="${accent}" opacity="0.22"/><text x="45" y="40" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="${accent}">${label}</text></svg>`;
@@ -1660,6 +1726,11 @@
       const initial = (name || "K").trim().charAt(0).toUpperCase() || "K";
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#dcfce7"/><text x="32" y="39" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="800" fill="#16a34a">${initial}</text></svg>`;
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function buildQrImageUrl(payloadText) {
+      const cleanPayload = String(payloadText || "").slice(0, 650);
+      return "https://api.qrserver.com/v1/create-qr-code/?size=180x180&ecc=M&data=" + encodeURIComponent(cleanPayload);
     }
 
     function compressImageFile(file, maxSize = 240, quality = 0.72) {
@@ -1836,7 +1907,9 @@
           salesHistory = recentOrders.map((o, idx) => {
             const dt = new Date(o.created_at || Date.now());
             return {
+              orderDbId: o.id,
               receiptNo: "VW-" + String(o.id).slice(0, 5).toUpperCase(),
+              dateStr: dt.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" }),
               timeStr: dt.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
               customerName: customerName,
               paymentMethod: o.payment_method || "Tunai (Cash)",
@@ -1859,6 +1932,77 @@
         console.warn("Sinkronisasi Supabase:", e);
         setDbBadge(false, "DB: Lokal", !boothLicenseActive);
       }
+    }
+
+    async function checkCustomerSelfReceiptQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const strukCode = (params.get("struk") || "").trim();
+      if (!strukCode) return false;
+
+      document.getElementById("mainPosShell").style.display = "none";
+      const screen = document.getElementById("customerSelfReceiptScreen");
+      const box = document.getElementById("customerSelfReceiptBox");
+      screen.style.display = "block";
+
+      try {
+        const { data: ordersList } = await vwSupabase
+          .from("orders")
+          .select("id, subtotal, tax_amount, total_amount, paid_amount, change_amount, payment_method, created_at")
+          .order("created_at", { ascending: false })
+          .limit(30);
+
+        const matched = (ordersList || []).find(o => {
+          const code = "VW-" + String(o.id).slice(0, 5).toUpperCase();
+          return String(o.id).toLowerCase() === strukCode.toLowerCase() || code.toLowerCase() === strukCode.toLowerCase();
+        });
+
+        if (matched) {
+          const { data: itemRows } = await vwSupabase
+            .from("order_items")
+            .select("product_name_snapshot, variant_label_snapshot, qty, line_total")
+            .eq("order_id", matched.id);
+
+          const dt = new Date(matched.created_at || Date.now());
+          const builtTrx = {
+            receiptNo: "VW-" + String(matched.id).slice(0, 5).toUpperCase(),
+            dateStr: dt.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" }),
+            timeStr: dt.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+            customerName: "Pelanggan",
+            paymentMethod: matched.payment_method || "Tunai (Cash)",
+            diningMode: "Makan ditempat",
+            cashierName: "Kasir Booth",
+            boothCode: activeBoothCode,
+            outletName: clientName,
+            items: (itemRows || []).map(r => ({
+              name: r.product_name_snapshot,
+              qty: r.qty,
+              unitPrice: Number(r.line_total || 0) / Math.max(1, Number(r.qty || 1)),
+              discount: 0,
+              addons: r.variant_label_snapshot ? [{ label: r.variant_label_snapshot, price: 0 }] : [],
+              note: ""
+            })),
+            subtotal: Number(matched.subtotal || matched.total_amount || 0),
+            tax: Number(matched.tax_amount || 0),
+            total: Number(matched.total_amount || 0),
+            paid: Number(matched.paid_amount || matched.total_amount || 0),
+            change: Number(matched.change_amount || 0)
+          };
+          latestReceiptTrx = builtTrx;
+          box.innerHTML = buildReceiptInnerHtml(builtTrx, false);
+          return true;
+        }
+      } catch (err) {
+        console.warn("Gagal memuat struk mandiri:", err);
+      }
+
+      box.innerHTML = `
+        <div class="receipt-brand-header">
+          <div class="receipt-brand-row">${brandLogoSvgMarkup(22)}<span class="receipt-brand-name">vW Digital Pos</span></div>
+          <div class="receipt-outlet-sub">Struk Kode: ${strukCode}</div>
+        </div>
+        <div style="text-align:center;color:#4b5563;padding:8px 0;">Struk tidak ditemukan atau sedang offline. Tanyakan struk langsung ke kasir.</div>
+      `;
+      return true;
     }
 
     function toggleSidebar() {
@@ -2180,10 +2324,31 @@
       renderProducts();
     }
 
-    function renderReceiptModal(trx) {
-      const box = document.getElementById("receiptPaperContent");
-      if (!box || !trx) return;
+    function buildReceiptPlainText(trx) {
+      if (!trx) return "";
+      const itemLines = (trx.items && trx.items.length)
+        ? trx.items.map(it => {
+            const addonSum = (it.addons || []).reduce((s, a) => s + Number(a.price || 0), 0);
+            const lineTotal = Math.max(0, (Number(it.unitPrice || 0) + addonSum) * Number(it.qty || 1) - Number(it.discount || 0));
+            return `${it.qty}x ${it.name} = ${rupiah(lineTotal)}`;
+          }).join("\n")
+        : `Total Belanja = ${rupiah(trx.total)}`;
 
+      return [
+        "vW Digital Pos",
+        `${trx.outletName || clientName} (${trx.boothCode || activeBoothCode})`,
+        `No: ${trx.receiptNo} | ${trx.dateStr || ""} ${trx.timeStr || ""}`,
+        "------------------------------",
+        itemLines,
+        "------------------------------",
+        `TOTAL: ${rupiah(trx.total)}`,
+        `Bayar (${trx.paymentMethod || "Tunai"}): ${rupiah(trx.paid ?? trx.total)}`,
+        `Kembali: ${rupiah(trx.change || 0)}`,
+        "Terima kasih — vW Digital Pos"
+      ].join("\n");
+    }
+
+    function buildReceiptInnerHtml(trx, includeQr = true) {
       const itemsHtml = (trx.items && trx.items.length)
         ? trx.items.map(it => {
             const addonSum = (it.addons || []).reduce((s, a) => s + Number(a.price || 0), 0);
@@ -2202,9 +2367,27 @@
           }).join("")
         : `<div class="receipt-item-line"><span>Transaksi POS</span><span>${rupiah(trx.total)}</span></div>`;
 
-      box.innerHTML = `
+      const baseUrl = window.location.origin + window.location.pathname;
+      const qrTarget = trx.orderDbId
+        ? `${baseUrl}?struk=${encodeURIComponent(trx.orderDbId)}`
+        : buildReceiptPlainText(trx);
+      const qrSrc = buildQrImageUrl(qrTarget);
+
+      const qrBlockHtml = includeQr
+        ? `
+          <div class="receipt-qr-box">
+            <div style="font-size:11px;font-weight:800;color:#111827;">Scan QR Struk Mandiri</div>
+            <img class="receipt-qr-img" src="${qrSrc}" alt="QR Struk Digital" />
+            <div style="font-size:10px;color:#4b5563;max-width:220px;">
+              Arahkan kamera HP customer untuk ambil struk & kirim ke WA sendiri.
+            </div>
+          </div>
+        `
+        : "";
+
+      return `
         <div class="receipt-brand-header">
-          <div class="receipt-brand-name">vW Digital Pos</div>
+          <div class="receipt-brand-row">${brandLogoSvgMarkup(22)}<span class="receipt-brand-name">vW Digital Pos</span></div>
           <div class="receipt-outlet-sub">${trx.outletName || clientName} • ${trx.boothCode || activeBoothCode}</div>
           <div style="font-size:10px;color:#6b7280;margin-top:2px;">BUKTI PEMBAYARAN RESMI</div>
         </div>
@@ -2220,12 +2403,33 @@
         <div class="receipt-total-row"><span>Metode</span><span>${trx.paymentMethod || "Tunai (Cash)"}</span></div>
         <div class="receipt-total-row"><span>Diterima</span><span>${rupiah(trx.paid ?? trx.total)}</span></div>
         <div class="receipt-total-row"><span>Kembalian</span><span>${rupiah(trx.change || 0)}</span></div>
+        ${qrBlockHtml}
         <div class="receipt-footer-note">
           Terima kasih telah berbelanja!<br/>
           Powered by <strong>vW Digital Pos</strong>
         </div>
       `;
+    }
+
+    function renderReceiptModal(trx) {
+      const box = document.getElementById("receiptPaperContent");
+      if (!box || !trx) return;
+      latestReceiptTrx = trx;
+      box.innerHTML = buildReceiptInnerHtml(trx, true);
       openModal("receiptModal");
+    }
+
+    async function copyReceiptText() {
+      const text = buildReceiptPlainText(latestReceiptTrx);
+      if (!text) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          alert("Teks struk berhasil disalin!");
+          return;
+        }
+      } catch (e) {}
+      alert("Salin teks manual:\n\n" + text);
     }
 
     function openReceiptByIndex(idx) {
@@ -2256,6 +2460,7 @@
       const timeStr = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
       const itemsSnapshot = JSON.parse(JSON.stringify(orderItems));
       let receiptNo = "VW-" + now.getTime().toString().slice(-5);
+      let orderDbId = null;
 
       try {
         if (activeBoothId) {
@@ -2276,6 +2481,7 @@
             .single();
 
           if (!orderErr && createdOrder) {
+            orderDbId = createdOrder.id;
             receiptNo = "VW-" + String(createdOrder.id).slice(0, 5).toUpperCase();
             const orderRows = itemsSnapshot.map(it => {
               const addonSum = it.addons.reduce((s, a) => s + a.price, 0);
@@ -2300,6 +2506,7 @@
       }
 
       const trxRecord = {
+        orderDbId,
         receiptNo,
         dateStr,
         timeStr,
@@ -2621,11 +2828,16 @@
       renderReportDetails();
     }
 
-    renderKasirPhoto();
-    renderCategories();
-    renderProducts();
-    renderOrderTicket();
-    syncSupabaseInitial();
+    (async function initApp() {
+      const isSelfReceipt = await checkCustomerSelfReceiptQuery();
+      if (isSelfReceipt) return;
+
+      renderKasirPhoto();
+      renderCategories();
+      renderProducts();
+      renderOrderTicket();
+      syncSupabaseInitial();
+    })();
   </script>
 </body>
 </html>
