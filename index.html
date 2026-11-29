@@ -139,6 +139,11 @@
       color: #15803d;
     }
 
+    .db-badge.locked {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
     .topbar-right {
       display: flex;
       align-items: center;
@@ -871,6 +876,117 @@
       line-height: 1;
     }
 
+    /* Struk Bukti Pembayaran */
+    .receipt-paper {
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 12px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11.5px;
+      color: #111827;
+    }
+
+    .receipt-brand-header {
+      text-align: center;
+      border-bottom: 1px dashed #9ca3af;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+
+    .receipt-brand-name {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--green-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .receipt-outlet-sub {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1f2937;
+      margin-top: 2px;
+    }
+
+    .receipt-meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+      font-size: 11px;
+    }
+
+    .receipt-items-box {
+      border-top: 1px dashed #9ca3af;
+      border-bottom: 1px dashed #9ca3af;
+      padding: 8px 0;
+      margin: 8px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .receipt-item-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+    }
+
+    .receipt-item-sub {
+      font-size: 10.5px;
+      color: #4b5563;
+      padding-left: 8px;
+    }
+
+    .receipt-total-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-size: 11.5px;
+    }
+
+    .receipt-total-row.grand {
+      font-weight: 800;
+      font-size: 13px;
+      border-top: 1px dashed #9ca3af;
+      padding-top: 6px;
+      margin-top: 6px;
+    }
+
+    .receipt-footer-note {
+      text-align: center;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 10.5px;
+      color: #4b5563;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #receiptModal, #receiptModal * {
+        visibility: visible;
+      }
+      #receiptModal {
+        position: static;
+        background: #ffffff;
+        padding: 0;
+      }
+      .modal-box {
+        box-shadow: none;
+        max-width: 100%;
+        padding: 0;
+      }
+      .modal-footer, .modal-title {
+        display: none !important;
+      }
+    }
+
     @media (min-width: 768px) and (max-width: 1180px) {
       .workspace {
         grid-template-columns: 176px minmax(260px, 1fr) minmax(340px, 1.35fr);
@@ -908,7 +1024,6 @@
         min-height: 38px;
         flex-shrink: 0;
       }
-      /* Di HP, taruh katalog produk di atas agar kasir langsung pilih menu tanpa scroll panjang */
       .catalog-column {
         order: 1;
         padding: 12px;
@@ -1159,6 +1274,7 @@
                 <th>Waktu</th>
                 <th>Pelanggan</th>
                 <th>Total</th>
+                <th>Struk</th>
               </tr>
             </thead>
             <tbody id="historyTableBody"></tbody>
@@ -1358,6 +1474,18 @@
     </div>
   </div>
 
+  <!-- Modal Struk Bukti Pembayaran -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal-box">
+      <h3 class="modal-title">Struk Bukti Pembayaran</h3>
+      <div class="receipt-paper" id="receiptPaperContent"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="closeModal('receiptModal')">Tutup</button>
+        <button type="button" class="btn-confirm" onclick="window.print()">Cetak Struk</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Akun vW Digital Pos Klien -->
   <div class="modal-backdrop" id="accountModal">
     <div class="modal-box">
@@ -1377,13 +1505,20 @@
     </div>
   </div>
 
-  <!-- Modal Outlet & PB1 -->
+  <!-- Modal Outlet, Lisensi Booth & PB1 -->
   <div class="modal-backdrop" id="outletModal">
     <div class="modal-box">
-      <h3 class="modal-title">Pengaturan Outlet & Pajak (PB1)</h3>
+      <h3 class="modal-title">Pengaturan Outlet, Lisensi & PB1</h3>
       <div class="form-group">
-        <label>Kode Booth Aktif</label>
+        <label>Kode Booth Aktif (Multi-Toko)</label>
         <input type="text" id="inputBoothCode" value="BOOTH-01" />
+      </div>
+      <div class="form-group">
+        <label>Status Lisensi Booth</label>
+        <select id="selectBoothLicense">
+          <option value="true">Aktif (Lisensi Valid)</option>
+          <option value="false">Nonaktif / Terkunci</option>
+        </select>
       </div>
       <div class="form-group">
         <label>Tarif Pajak PB1 (%)</label>
@@ -1510,6 +1645,7 @@
 
     let activeBoothId = null;
     let activeBoothCode = "BOOTH-01";
+    let boothLicenseActive = true;
     let activeShiftDbId = null;
     let dbIngredients = [];
     let dbRecipes = [];
@@ -1613,11 +1749,17 @@
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    function setDbBadge(connected, text) {
+    function setDbBadge(connected, text, locked = false) {
       const badge = document.getElementById("dbStatusBadge");
       if (!badge) return;
       badge.textContent = text;
-      badge.classList.toggle("connected", Boolean(connected));
+      badge.classList.toggle("connected", Boolean(connected) && !locked);
+      badge.classList.toggle("locked", Boolean(locked));
+    }
+
+    function updateLicenseSelectUI() {
+      const sel = document.getElementById("selectBoothLicense");
+      if (sel) sel.value = boothLicenseActive ? "true" : "false";
     }
 
     async function syncSupabaseInitial() {
@@ -1638,12 +1780,20 @@
         }
 
         if (boothErr || !booth) {
-          setDbBadge(false, "DB: Lokal");
+          setDbBadge(false, "DB: Lokal", !boothLicenseActive);
+          updateLicenseSelectUI();
           return;
         }
 
         activeBoothId = booth.id;
-        setDbBadge(true, "DB: " + booth.code);
+        boothLicenseActive = booth.is_active !== false;
+        updateLicenseSelectUI();
+
+        if (!boothLicenseActive) {
+          setDbBadge(true, "Lisensi Nonaktif (" + booth.code + ")", true);
+        } else {
+          setDbBadge(true, "DB: " + booth.code, false);
+        }
 
         const { data: remoteProducts } = await vwSupabase
           .from("products")
@@ -1689,8 +1839,17 @@
               receiptNo: "VW-" + String(o.id).slice(0, 5).toUpperCase(),
               timeStr: dt.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
               customerName: customerName,
+              paymentMethod: o.payment_method || "Tunai (Cash)",
+              diningMode: DINING_MODES[diningIndex],
+              cashierName: kasirNama,
+              boothCode: activeBoothCode,
+              outletName: clientName,
+              items: [],
+              subtotal: Math.max(0, Number(o.total_amount || 0) - Number(o.tax_amount || 0)),
               total: Number(o.total_amount || 0),
               tax: Number(o.tax_amount || 0),
+              paid: Number(o.total_amount || 0),
+              change: 0,
               shift: kasirShift,
               timestamp: dt.getTime() || (Date.now() - idx * 1000)
             };
@@ -1698,7 +1857,7 @@
         }
       } catch (e) {
         console.warn("Sinkronisasi Supabase:", e);
-        setDbBadge(false, "DB: Lokal");
+        setDbBadge(false, "DB: Lokal", !boothLicenseActive);
       }
     }
 
@@ -1962,6 +2121,10 @@
     }
 
     function openPaymentModal() {
+      if (!boothLicenseActive) {
+        alert("Lisensi booth " + activeBoothCode + " sedang nonaktif. Aktifkan di Pengaturan Outlet / Lisensi.");
+        return;
+      }
       const { grandTotal } = calculateOrderTotals();
       if (grandTotal <= 0) {
         alert("Keranjang pesanan masih kosong.");
@@ -2017,7 +2180,65 @@
       renderProducts();
     }
 
+    function renderReceiptModal(trx) {
+      const box = document.getElementById("receiptPaperContent");
+      if (!box || !trx) return;
+
+      const itemsHtml = (trx.items && trx.items.length)
+        ? trx.items.map(it => {
+            const addonSum = (it.addons || []).reduce((s, a) => s + Number(a.price || 0), 0);
+            const lineTotal = Math.max(0, (Number(it.unitPrice || 0) + addonSum) * Number(it.qty || 1) - Number(it.discount || 0));
+            const variantTxt = (it.addons || []).map(a => a.label).filter(Boolean).join(", ");
+            return `
+              <div>
+                <div class="receipt-item-line">
+                  <span>${it.qty}x ${it.name}</span>
+                  <span>${rupiah(lineTotal)}</span>
+                </div>
+                ${variantTxt ? `<div class="receipt-item-sub">${variantTxt}</div>` : ""}
+                ${it.note ? `<div class="receipt-item-sub">Catatan: ${it.note}</div>` : ""}
+              </div>
+            `;
+          }).join("")
+        : `<div class="receipt-item-line"><span>Transaksi POS</span><span>${rupiah(trx.total)}</span></div>`;
+
+      box.innerHTML = `
+        <div class="receipt-brand-header">
+          <div class="receipt-brand-name">vW Digital Pos</div>
+          <div class="receipt-outlet-sub">${trx.outletName || clientName} • ${trx.boothCode || activeBoothCode}</div>
+          <div style="font-size:10px;color:#6b7280;margin-top:2px;">BUKTI PEMBAYARAN RESMI</div>
+        </div>
+        <div class="receipt-meta-row"><span>No. Struk</span><strong>${trx.receiptNo}</strong></div>
+        <div class="receipt-meta-row"><span>Waktu</span><span>${trx.dateStr || ""} ${trx.timeStr || ""}</span></div>
+        <div class="receipt-meta-row"><span>Kasir / Shift</span><span>${trx.cashierName || kasirNama} (${trx.shift || kasirShift})</span></div>
+        <div class="receipt-meta-row"><span>Pelanggan</span><span>${trx.customerName || "Pelanggan Walk-in"}</span></div>
+        <div class="receipt-meta-row"><span>Layanan</span><span>${trx.diningMode || DINING_MODES[diningIndex]}</span></div>
+        <div class="receipt-items-box">${itemsHtml}</div>
+        <div class="receipt-total-row"><span>Subtotal</span><span>${rupiah(trx.subtotal ?? trx.total)}</span></div>
+        <div class="receipt-total-row"><span>PB1</span><span>${rupiah(trx.tax || 0)}</span></div>
+        <div class="receipt-total-row grand"><span>TOTAL BAYAR</span><span>${rupiah(trx.total)}</span></div>
+        <div class="receipt-total-row"><span>Metode</span><span>${trx.paymentMethod || "Tunai (Cash)"}</span></div>
+        <div class="receipt-total-row"><span>Diterima</span><span>${rupiah(trx.paid ?? trx.total)}</span></div>
+        <div class="receipt-total-row"><span>Kembalian</span><span>${rupiah(trx.change || 0)}</span></div>
+        <div class="receipt-footer-note">
+          Terima kasih telah berbelanja!<br/>
+          Powered by <strong>vW Digital Pos</strong>
+        </div>
+      `;
+      openModal("receiptModal");
+    }
+
+    function openReceiptByIndex(idx) {
+      const trx = salesHistory[idx];
+      if (!trx) return;
+      renderReceiptModal(trx);
+    }
+
     async function confirmPayment() {
+      if (!boothLicenseActive) {
+        alert("Lisensi booth " + activeBoothCode + " sedang nonaktif.");
+        return;
+      }
       const { totalHarga, pb1, pembulatan, grandTotal } = calculateOrderTotals();
       const cash = Number(document.getElementById("payCashInput").value || 0);
       const payMethod = document.getElementById("payMethodSelect").value;
@@ -2031,8 +2252,9 @@
 
       const change = cash - grandTotal;
       const now = new Date();
+      const dateStr = now.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" });
       const timeStr = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-      const itemsSnapshot = [...orderItems];
+      const itemsSnapshot = JSON.parse(JSON.stringify(orderItems));
       let receiptNo = "VW-" + now.getTime().toString().slice(-5);
 
       try {
@@ -2077,21 +2299,33 @@
         console.warn("Gagal simpan ke Supabase:", err);
       }
 
-      salesHistory.unshift({
+      const trxRecord = {
         receiptNo,
+        dateStr,
         timeStr,
         customerName,
+        paymentMethod: payMethod,
+        diningMode: DINING_MODES[diningIndex],
+        cashierName: kasirNama,
+        boothCode: activeBoothCode,
+        outletName: clientName,
+        items: itemsSnapshot,
+        subtotal: totalHarga,
         total: grandTotal,
         tax: pb1,
+        paid: cash,
+        change,
         shift: kasirShift,
         timestamp: now.getTime()
-      });
+      };
+
+      salesHistory.unshift(trxRecord);
 
       orderItems = [];
       renderOrderTicket();
       closeModal("paymentModal");
       btnPay.disabled = false;
-      alert("Pembayaran sukses! Struk " + receiptNo + " • Kembalian: " + rupiah(change));
+      renderReceiptModal(trxRecord);
     }
 
     function openModal(id) {
@@ -2120,11 +2354,25 @@
     async function saveOutletSettings() {
       taxRate = Math.max(0, Number(document.getElementById("inputTaxRate").value || 0));
       const newCode = (document.getElementById("inputBoothCode").value || "BOOTH-01").trim().toUpperCase();
+      const nextActive = document.getElementById("selectBoothLicense").value === "true";
+
       if (newCode && newCode !== activeBoothCode) {
         activeBoothCode = newCode;
         document.getElementById("accountRoleLabel").textContent = "Admin • " + activeBoothCode;
         await syncSupabaseInitial();
       }
+
+      boothLicenseActive = nextActive;
+      if (activeBoothId) {
+        await vwSupabase.from("booths").update({ is_active: boothLicenseActive }).eq("id", activeBoothId);
+      }
+
+      if (!boothLicenseActive) {
+        setDbBadge(true, "Lisensi Nonaktif (" + activeBoothCode + ")", true);
+      } else if (activeBoothId) {
+        setDbBadge(true, "DB: " + activeBoothCode, false);
+      }
+
       calculateOrderTotals();
       closeModal("outletModal");
     }
@@ -2328,8 +2576,16 @@
     function refreshSecondaryTables() {
       const histBody = document.getElementById("historyTableBody");
       histBody.innerHTML = salesHistory.length
-        ? salesHistory.map(h => `<tr><td>${h.receiptNo}</td><td>${h.timeStr}</td><td>${h.customerName}</td><td>${rupiah(h.total)}</td></tr>`).join("")
-        : `<tr><td colspan="4" style="text-align:center;color:#9ca3af;">Belum ada riwayat transaksi.</td></tr>`;
+        ? salesHistory.map((h, idx) => `
+            <tr>
+              <td>${h.receiptNo}</td>
+              <td>${h.timeStr}</td>
+              <td>${h.customerName}</td>
+              <td>${rupiah(h.total)}</td>
+              <td><button type="button" class="product-edit-btn" onclick="openReceiptByIndex(${idx})">Struk</button></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="5" style="text-align:center;color:#9ca3af;">Belum ada riwayat transaksi.</td></tr>`;
 
       const stockBody = document.getElementById("stockTableBody");
       stockBody.innerHTML = products.map(p => `
