@@ -357,7 +357,7 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      width: 100%; max-width: 420px; background: #ffffff; border-radius: 14px;
+      width: 100%; max-width: 440px; background: #ffffff; border-radius: 14px;
       padding: 18px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18); max-height: 90dvh; overflow-y: auto;
     }
     .modal-title { font-size: 15px; font-weight: 800; margin: 0 0 10px; }
@@ -372,19 +372,104 @@
     }
 
     .renew-license-box {
-      border: 1px dashed #cbd5e1;
+      border: 1px solid #dcfce7;
       background: #f8fafc;
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 10px;
       margin-top: 8px;
     }
 
-    .seabank-box {
+    /* Grid Paket 2x2 */
+    .pkg-grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .pkg-option-card {
+      border: 1.5px solid #e5e7eb;
+      background: #ffffff;
+      border-radius: 9px;
+      padding: 8px 9px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.12s ease;
+    }
+    .pkg-option-card:hover { border-color: #86efac; }
+    .pkg-option-card.selected {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .pkg-duration { font-size: 12px; font-weight: 800; color: #111827; }
+    .pkg-price-main { font-size: 11.5px; font-weight: 700; color: #15803d; }
+    .pkg-price-strike { font-size: 10px; color: #9ca3af; text-decoration: line-through; }
+    .pkg-discount-tag {
+      display: inline-block;
+      width: fit-content;
+      background: #fef3c7;
+      color: #b45309;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    /* Tombol Bank/E-Wallet dengan Logo SeaBank & DANA */
+    .wallet-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .wallet-channel-btn {
+      border: 1.5px solid #e5e7eb;
+      background: #ffffff;
+      border-radius: 9px;
+      padding: 7px 9px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .wallet-channel-btn.active {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      color: #15803d;
+    }
+    .wallet-logo-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .payment-detail-box {
       background: #ffffff;
       border: 1px solid #bbf7d0;
       border-radius: 8px;
       padding: 10px;
       font-size: 11.5px;
+      margin-top: 8px;
+    }
+
+    .master-approval-box {
+      margin-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 10px;
+    }
+    .pending-req-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 11px;
       margin-top: 6px;
     }
 
@@ -962,13 +1047,13 @@
 
       <div class="renew-license-box" id="renewalSectionBox">
         <label style="font-size:11.5px;font-weight:800;color:#111827;display:block;margin-bottom:6px;">
-          Perpanjang Masa Aktif (Otomatis Tanpa Kode)
+          Perpanjang Masa Aktif (Konfirmasi Akun Induk)
         </label>
 
         <div class="form-group" style="margin-bottom:8px;">
           <label>1. Pilihan Paket Perpanjangan</label>
-          <select id="renewalPackageSelect" onchange="updateRenewalCheckoutUI()"></select>
-          <div id="renewalPromoHint" style="font-size:10.5px;color:#15803d;font-weight:600;margin-top:4px;"></div>
+          <div class="pkg-grid-2x2" id="renewalPackageGrid2x2"></div>
+          <div id="renewalPromoHint" style="font-size:10.5px;color:#15803d;font-weight:600;margin-top:5px;"></div>
         </div>
 
         <div class="form-group" style="margin-bottom:8px;">
@@ -979,21 +1064,50 @@
         </div>
 
         <div class="form-group" style="margin-bottom:8px;">
-          <label>3. Pilih Bank</label>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="cat-pill active" id="btnBankSeaBank" onclick="selectRenewalBank('SeaBank')">SeaBank</button>
+          <label>3. Pilih Tujuan Pembayaran (SeaBank / DANA)</label>
+          <div class="wallet-grid-2">
+            <button type="button" class="wallet-channel-btn active" id="btnChannelSeaBank" onclick="selectRenewalChannel('SeaBank')">
+              <span class="wallet-logo-badge" style="background:#fff1eb;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <rect width="24" height="24" rx="5" fill="#ee4d2d"/>
+                  <path d="M6 12.5C8.5 9.5 15.5 9.5 18 12.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+                  <circle cx="12" cy="15.5" r="2" fill="#ffffff"/>
+                </svg>
+              </span>
+              <span>SeaBank</span>
+            </button>
+
+            <button type="button" class="wallet-channel-btn" id="btnChannelDana" onclick="selectRenewalChannel('DANA')">
+              <span class="wallet-logo-badge" style="background:#e0f2fe;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <rect width="24" height="24" rx="5" fill="#108ee9"/>
+                  <path d="M6.5 15.5V8.5H11.5C14 8.5 15.5 10 15.5 12C15.5 14 14 15.5 11.5 15.5H6.5Z" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+                  <circle cx="18" cy="12" r="1.6" fill="#ffffff"/>
+                </svg>
+              </span>
+              <span>DANA</span>
+            </button>
           </div>
         </div>
 
-        <div class="seabank-box" id="seabankTransferBox">
-          <div style="font-weight:800;color:#15803d;margin-bottom:4px;">Transfer Bank — SeaBank</div>
-          <div>Bank Tujuan: <strong>SeaBank</strong></div>
-          <div>No. Rekening: <strong id="seabankAccountNo">9010-XXXX-XXXX</strong></div>
-          <div>Atas Nama: <strong id="seabankAccountHolder">Pemilik vW Digital Pos</strong></div>
-          <div style="margin-top:4px;">Nominal Transfer: <strong id="renewalFinalPriceLabel" style="color:#16a34a;font-size:13px;">Rp 0</strong></div>
+        <div class="payment-detail-box" id="paymentChannelDetailBox">
+          <div style="display:flex;align-items:center;gap:6px;font-weight:800;color:#15803d;margin-bottom:4px;">
+            <span id="channelDetailTitle">Transfer — SeaBank</span>
+          </div>
+          <div>Tujuan: <strong id="channelAccountNo">9010-XXXX-XXXX</strong></div>
+          <div>Atas Nama: <strong id="channelAccountHolder">Pemilik vW Digital Pos</strong></div>
+          <div style="margin-top:4px;">Nominal Tagihan: <strong id="renewalFinalPriceLabel" style="color:#16a34a;font-size:13px;">Rp 0</strong></div>
           <button type="button" class="btn-confirm" style="width:100%;margin-top:8px;" onclick="submitTransferRenewal()">
             Saya Sudah Transfer
           </button>
+        </div>
+
+        <div class="master-approval-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span style="font-size:11px;font-weight:800;color:#111827;">Konfirmasi Akun Induk (Pemilik)</span>
+            <button type="button" class="btn-cancel" style="padding:4px 8px;font-size:10.5px;" onclick="openMasterApprovalPinModal()">Buka &amp; Setujui (PIN)</button>
+          </div>
+          <div id="pendingRenewalRequestsList"></div>
         </div>
       </div>
 
@@ -1119,10 +1233,17 @@
 
     // Harga dasar paket 1 tahun (silakan ubah sesuai kebutuhan lu)
     const ANNUAL_BASE_PRICE = 2199000;
-    const SEABANK_INFO = {
-      bank: "SeaBank",
-      accountNo: "9010-XXXX-XXXX", // ganti dengan nomor rekening SeaBank lu
-      accountHolder: "Pemilik vW Digital Pos" // ganti dengan nama pemilik rekening SeaBank lu
+    const PAYMENT_CHANNELS = {
+      SeaBank: {
+        title: "Transfer — SeaBank",
+        accountNo: "9010-XXXX-XXXX", // ganti nomor SeaBank lu
+        accountHolder: "Pemilik vW Digital Pos"
+      },
+      DANA: {
+        title: "Transfer / E-Wallet — DANA",
+        accountNo: "08XX-XXXX-XXXX", // ganti nomor DANA lu
+        accountHolder: "Pemilik vW Digital Pos"
+      }
     };
 
     let activeBoothId = null;
@@ -1138,8 +1259,10 @@
     let isPaying = false;
 
     let selectedRenewalPkgId = "5m";
-    let selectedRenewalBank = "SeaBank";
+    let selectedRenewalChannel = "SeaBank";
     let hasUsedFirstYearDiscount = false;
+    let renewalRequests = [];
+    let masterApprovalUnlocked = false;
 
     const CATEGORIES = ["Semua", "Makanan", "Minuman", "Snack", "Dessert", "Alacarte", "Super Deal"];
     const DINING_MODES = ["Makan di Tempat", "Bawa Pulang", "Pengantaran"];
@@ -1308,14 +1431,12 @@
       const annualFinal = Math.max(0, ANNUAL_BASE_PRICE - annualDiscount);
 
       return [
-        { id: "1m", label: "1 Bulan — Rp 199.000", days: 30, basePrice: 199000, discount: 0, finalPrice: 199000, isAnnual: false },
-        { id: "2m", label: "2 Bulan — Rp 399.000", days: 60, basePrice: 399000, discount: 0, finalPrice: 399000, isAnnual: false },
-        { id: "5m", label: "5 Bulan — Rp 999.000", days: 150, basePrice: 999000, discount: 0, finalPrice: 999000, isAnnual: false },
+        { id: "1m", title: "1 Bulan", days: 30, basePrice: 199000, discount: 0, finalPrice: 199000, isAnnual: false },
+        { id: "5m", title: "5 Bulan", days: 150, basePrice: 999000, discount: 0, finalPrice: 999000, isAnnual: false },
+        { id: "2m", title: "2 Bulan", days: 60, basePrice: 399000, discount: 0, finalPrice: 399000, isAnnual: false },
         {
           id: "1y",
-          label: firstYearDiscountActive
-            ? `1 Tahun — ${rupiah(annualFinal)} (Diskon 10% dari ${rupiah(ANNUAL_BASE_PRICE)})`
-            : `1 Tahun — ${rupiah(ANNUAL_BASE_PRICE)}`,
+          title: "1 Tahun",
           days: 365,
           basePrice: ANNUAL_BASE_PRICE,
           discount: annualDiscount,
@@ -1326,45 +1447,71 @@
     }
 
     function renderRenewalPackages() {
-      const sel = document.getElementById("renewalPackageSelect");
-      if (!sel) return;
+      const grid = document.getElementById("renewalPackageGrid2x2");
+      if (!grid) return;
       const pkgs = getRenewalPackages();
       if (!pkgs.some(p => p.id === selectedRenewalPkgId)) selectedRenewalPkgId = "5m";
-      sel.innerHTML = pkgs.map(p => `<option value="${p.id}">${p.label}</option>`).join("");
-      sel.value = selectedRenewalPkgId;
+
+      grid.innerHTML = pkgs.map(p => {
+        const isSelected = p.id === selectedRenewalPkgId;
+        const annualStrikeHtml = p.isAnnual
+          ? `<span class="pkg-price-strike">${rupiah(p.basePrice)}</span>`
+          : "";
+        const annualBadgeHtml = p.isAnnual && p.discount > 0
+          ? `<span class="pkg-discount-tag">Diskon 10%</span>`
+          : (p.isAnnual ? `<span class="pkg-discount-tag">Paket 1 Tahun</span>` : "");
+
+        return `
+          <button type="button" class="pkg-option-card ${isSelected ? "selected" : ""}" onclick="selectRenewalPackage('${p.id}')">
+            <div class="pkg-duration">${p.title}</div>
+            ${annualBadgeHtml}
+            ${annualStrikeHtml}
+            <div class="pkg-price-main">${rupiah(p.finalPrice)}</div>
+          </button>
+        `;
+      }).join("");
+
       updateRenewalCheckoutUI();
     }
 
-    function selectRenewalBank(bankName) {
-      selectedRenewalBank = bankName || "SeaBank";
-      document.getElementById("btnBankSeaBank")?.classList.toggle("active", selectedRenewalBank === "SeaBank");
+    function selectRenewalPackage(pkgId) {
+      selectedRenewalPkgId = pkgId;
+      renderRenewalPackages();
+    }
+
+    function selectRenewalChannel(channelName) {
+      selectedRenewalChannel = PAYMENT_CHANNELS[channelName] ? channelName : "SeaBank";
+      document.getElementById("btnChannelSeaBank")?.classList.toggle("active", selectedRenewalChannel === "SeaBank");
+      document.getElementById("btnChannelDana")?.classList.toggle("active", selectedRenewalChannel === "DANA");
       updateRenewalCheckoutUI();
     }
 
     function updateRenewalCheckoutUI() {
-      const sel = document.getElementById("renewalPackageSelect");
-      if (sel && sel.value) selectedRenewalPkgId = sel.value;
       const pkgs = getRenewalPackages();
-      const chosen = pkgs.find(p => p.id === selectedRenewalPkgId) || pkgs[2];
+      const chosen = pkgs.find(p => p.id === selectedRenewalPkgId) || pkgs[1];
+      const ch = PAYMENT_CHANNELS[selectedRenewalChannel] || PAYMENT_CHANNELS.SeaBank;
 
       const hintEl = document.getElementById("renewalPromoHint");
       const priceEl = document.getElementById("renewalFinalPriceLabel");
-      const accNoEl = document.getElementById("seabankAccountNo");
-      const accHolderEl = document.getElementById("seabankAccountHolder");
+      const titleEl = document.getElementById("channelDetailTitle");
+      const accNoEl = document.getElementById("channelAccountNo");
+      const accHolderEl = document.getElementById("channelAccountHolder");
 
-      if (accNoEl) accNoEl.textContent = SEABANK_INFO.accountNo;
-      if (accHolderEl) accHolderEl.textContent = SEABANK_INFO.accountHolder;
+      if (titleEl) titleEl.textContent = ch.title;
+      if (accNoEl) accNoEl.textContent = ch.accountNo;
+      if (accHolderEl) accHolderEl.textContent = ch.accountHolder;
       if (priceEl) priceEl.textContent = rupiah(chosen.finalPrice);
 
       if (hintEl) {
         if (chosen.isAnnual && chosen.discount > 0) {
-          hintEl.textContent = `Promo 1 Tahun Pertama: hemat ${rupiah(chosen.discount)} (diskon 10%).`;
+          hintEl.textContent = `Promo Tahun Pertama: hemat ${rupiah(chosen.discount)} (diskon 10% dari ${rupiah(chosen.basePrice)}).`;
         } else if (chosen.isAnnual) {
-          hintEl.textContent = "Paket 1 Tahun berlaku untuk 365 hari.";
+          hintEl.textContent = `Paket 1 Tahun (${chosen.days} hari) — ${rupiah(chosen.finalPrice)}.`;
         } else {
-          hintEl.textContent = `Masa aktif otomatis bertambah ${chosen.days} hari setelah transfer.`;
+          hintEl.textContent = `Paket ${chosen.title} (${chosen.days} hari) • Konfirmasi melalui akun induk.`;
         }
       }
+      renderPendingRenewalRequests();
     }
 
     function openOutletModalWithRenewal() {
@@ -1374,18 +1521,87 @@
 
     async function submitTransferRenewal() {
       const pkgs = getRenewalPackages();
-      const chosen = pkgs.find(p => p.id === selectedRenewalPkgId) || pkgs[2];
+      const chosen = pkgs.find(p => p.id === selectedRenewalPkgId) || pkgs[1];
       const payMethod = document.getElementById("renewalPayMethodSelect")?.value || "Transfer";
 
-      if (chosen.isAnnual && !hasUsedFirstYearDiscount) {
+      const reqItem = {
+        id: "ren-" + Date.now(),
+        booth_id: activeBoothId,
+        booth_code: activeBoothCode,
+        package_id: chosen.id,
+        package_title: chosen.title,
+        days_added: chosen.days,
+        amount_paid: chosen.finalPrice,
+        discount_amount: chosen.discount,
+        is_annual: chosen.isAnnual,
+        payment_method: payMethod,
+        channel: selectedRenewalChannel,
+        status: "PENDING_MASTER_CONFIRMATION",
+        created_at: new Date().toISOString()
+      };
+
+      renewalRequests.unshift(reqItem);
+
+      if (activeBoothId) {
+        try {
+          const { data } = await vwSupabase.from("renewal_requests").insert({
+            booth_id: activeBoothId,
+            booth_code: activeBoothCode,
+            package_id: chosen.id,
+            days_added: chosen.days,
+            amount_paid: chosen.finalPrice,
+            discount_amount: chosen.discount,
+            payment_method: payMethod,
+            bank_channel: selectedRenewalChannel,
+            status: "PENDING_MASTER_CONFIRMATION"
+          }).select().single();
+          if (data?.id) reqItem.dbId = data.id;
+        } catch (err) {
+          console.warn("Sinkronisasi pengajuan perpanjangan ke Supabase:", err);
+        }
+      }
+
+      saveLocalBackup();
+      renderPendingRenewalRequests();
+      alert(
+        `Konfirmasi pembayaran ${selectedRenewalChannel} (${rupiah(chosen.finalPrice)}) untuk paket ${chosen.title} telah dikirim ke akun induk (${activeBoothCode}). ` +
+        `Masa aktif akan otomatis bertambah setelah disetujui akun induk.`
+      );
+    }
+
+    function openMasterApprovalPinModal() {
+      openPinModal(
+        "Akun Induk • Konfirmasi Perpanjangan",
+        "Masukkan PIN pemilik akun induk untuk menyetujui pembayaran klien dan mengaktifkan masa aktif gerai.",
+        "PIN Akun Induk",
+        [REFRESH_PIN, OWNER_OPENING_CASH_PIN],
+        () => {
+          masterApprovalUnlocked = true;
+          renderPendingRenewalRequests();
+        }
+      );
+    }
+
+    async function approveRenewalRequest(reqId) {
+      if (!masterApprovalUnlocked) {
+        return openMasterApprovalPinModal();
+      }
+      const idx = renewalRequests.findIndex(r => r.id === reqId);
+      if (idx === -1) return;
+      const req = renewalRequests[idx];
+      if (req.status === "APPROVED") return;
+
+      if (req.is_annual && !hasUsedFirstYearDiscount) {
         hasUsedFirstYearDiscount = true;
       }
 
       const nowMs = Date.now();
       const currentExpMs = boothExpiresAt ? new Date(boothExpiresAt).getTime() : 0;
       const baseMs = (!Number.isNaN(currentExpMs) && currentExpMs > nowMs) ? currentExpMs : nowMs;
-      boothExpiresAt = new Date(baseMs + chosen.days * 24 * 60 * 60 * 1000).toISOString();
+      boothExpiresAt = new Date(baseMs + Number(req.days_added || 30) * 24 * 60 * 60 * 1000).toISOString();
       boothLicenseActive = true;
+      req.status = "APPROVED";
+      req.approved_at = new Date().toISOString();
 
       if (activeBoothId) {
         try {
@@ -1394,33 +1610,46 @@
             .update({ is_active: true, expires_at: boothExpiresAt })
             .eq("id", activeBoothId);
 
-          await vwSupabase.from("renewal_requests").insert({
-            booth_id: activeBoothId,
-            booth_code: activeBoothCode,
-            package_id: chosen.id,
-            days_added: chosen.days,
-            amount_paid: chosen.finalPrice,
-            discount_amount: chosen.discount,
-            payment_method: payMethod,
-            bank_channel: selectedRenewalBank,
-            status: "CONFIRMED"
-          });
+          if (req.dbId) {
+            await vwSupabase
+              .from("renewal_requests")
+              .update({ status: "APPROVED" })
+              .eq("id", req.dbId);
+          }
         } catch (err) {
-          console.warn("Sinkronisasi perpanjangan ke Supabase:", err);
+          console.warn("Gagal sinkronisasi persetujuan akun induk:", err);
         }
       }
 
       document.getElementById("boothExpiresDisplay").value = formatExpiryDate(boothExpiresAt);
       applyBoothLockStateUI();
       renderRenewalPackages();
+      renderPendingRenewalRequests();
       saveLocalBackup();
-      closeModal("outletModal");
-      switchModule("kasir");
+      alert(`Disetujui akun induk! Masa aktif ${activeBoothCode} kini berlaku sampai ${formatExpiryDate(boothExpiresAt)}.`);
+    }
 
-      alert(
-        `Pembayaran ${selectedRenewalBank} (${rupiah(chosen.finalPrice)}) tercatat. ` +
-        `Masa aktif ${activeBoothCode} otomatis bertambah ${chosen.days} hari (berlaku sampai ${formatExpiryDate(boothExpiresAt)}) dan vW Digital Pos sudah bisa diakses kembali.`
-      );
+    function renderPendingRenewalRequests() {
+      const box = document.getElementById("pendingRenewalRequestsList");
+      if (!box) return;
+      if (!renewalRequests.length) {
+        box.innerHTML = `<div style="font-size:10.5px;color:#6b7280;margin-top:4px;">Belum ada pengajuan perpanjangan masuk.</div>`;
+        return;
+      }
+
+      box.innerHTML = renewalRequests.slice(0, 5).map(r => {
+        const approved = r.status === "APPROVED";
+        return `
+          <div class="pending-req-card">
+            <div style="display:flex;justify-content:space-between;gap:6px;font-weight:700;">
+              <span>${r.booth_code} • ${r.package_title} (${r.channel})</span>
+              <span style="color:${approved ? "#15803d" : "#b45309"};">${approved ? "Aktif" : "Menunggu"}</span>
+            </div>
+            <div style="color:#4b5563;margin-top:2px;">Nominal: <strong>${rupiah(r.amount_paid)}</strong></div>
+            ${!approved ? `<button type="button" class="btn-confirm" style="margin-top:6px;padding:5px 10px;font-size:11px;" onclick="approveRenewalRequest('${r.id}')">Setujui &amp; Aktifkan Masa Aktif</button>` : ""}
+          </div>
+        `;
+      }).join("");
     }
 
     function isBoothContractValid() {
@@ -1479,6 +1708,7 @@
         pruneOldRecords30Days();
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           activeBoothCode, boothLicenseActive, boothExpiresAt, hasUsedFirstYearDiscount,
+          renewalRequests: renewalRequests.slice(0, 50),
           taxRate, clientName, clientRole, customerName, kasirNama, kasirFotoUrl, kasirShift,
           lockedOpeningCash, diningIndex, products, orderItems,
           savedOrders: savedOrders.slice(0, 50),
@@ -1498,6 +1728,7 @@
         if (typeof d.boothLicenseActive === "boolean") boothLicenseActive = d.boothLicenseActive;
         if (d.boothExpiresAt !== undefined) boothExpiresAt = d.boothExpiresAt;
         if (typeof d.hasUsedFirstYearDiscount === "boolean") hasUsedFirstYearDiscount = d.hasUsedFirstYearDiscount;
+        if (Array.isArray(d.renewalRequests)) renewalRequests = d.renewalRequests;
         if (typeof d.taxRate === "number") taxRate = d.taxRate;
         if (d.clientName) clientName = d.clientName;
         if (d.clientRole) clientRole = d.clientRole;
@@ -1631,6 +1862,7 @@
       renderAttendanceLog();
       renderSavedOrdersBar();
       renderRenewalPackages();
+      renderPendingRenewalRequests();
       applyBoothLockStateUI();
     }
 
