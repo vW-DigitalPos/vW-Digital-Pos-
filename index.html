@@ -378,8 +378,15 @@
       padding: 10px;
       margin-top: 8px;
     }
-    .renew-inline { display: flex; gap: 6px; margin-top: 6px; }
-    .renew-inline input { flex: 1; padding: 7px 9px; border-radius: 7px; border: 1px solid #cbd5e1; font-size: 11.5px; }
+
+    .seabank-box {
+      background: #ffffff;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 11.5px;
+      margin-top: 6px;
+    }
 
     .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
     .btn-cancel { padding: 8px 12px; border-radius: 8px; border: 1px solid #d1d5db; background: #ffffff; font-size: 12px; font-weight: 600; cursor: pointer; }
@@ -496,7 +503,7 @@
             <path d="M21 12a9 9 0 0 0-15.5-6.36L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.36L21 16"/><path d="M21 21v-5h-5"/>
           </svg>
         </button>
-        <button type="button" class="icon-action" onclick="openModal('outletModal')" title="Gerai &amp; Masa Aktif">
+        <button type="button" class="icon-action" onclick="openOutletModalWithRenewal()" title="Gerai &amp; Perpanjang Masa Aktif">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="square" stroke-linejoin="miter">
             <path d="M3 9l2-5h14l2 5"/><rect x="3" y="9" width="18" height="4"/><path d="M5 13v8h14v-8"/><rect x="10" y="15" width="4" height="6"/>
           </svg>
@@ -513,8 +520,11 @@
     </header>
 
     <div class="license-expired-banner" id="licenseExpiredBanner">
-      <span id="licenseExpiredText">Masa aktif gerai telah berakhir. Sistem terkunci otomatis hingga kontrak diperpanjang oleh Pemilik vW Digital Pos.</span>
-      <button type="button" class="btn-recheck-license" onclick="syncSupabaseInitial(true)">Cek Masa Aktif</button>
+      <span id="licenseExpiredText">Masa aktif gerai telah berakhir. Silakan perpanjang masa aktif untuk kembali mengakses sistem.</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn-recheck-license" style="background:#16a34a;" onclick="openOutletModalWithRenewal()">Perpanjang Masa Aktif</button>
+        <button type="button" class="btn-recheck-license" onclick="syncSupabaseInitial(true)">Cek Masa Aktif</button>
+      </div>
     </div>
 
     <div class="workspace" id="workspaceGrid">
@@ -607,7 +617,7 @@
         </button>
         <div class="sub-menu" id="sub-pengaturan">
           <button type="button" class="sub-btn" onclick="openModal('accountModal')">Akun</button>
-          <button type="button" class="sub-btn" onclick="openModal('outletModal')">PB1 &amp; Gerai</button>
+          <button type="button" class="sub-btn" onclick="openOutletModalWithRenewal()">PB1, Gerai &amp; Perpanjang</button>
         </div>
 
         <button type="button" class="nav-item" id="nav-tutup" onclick="openModal('closeOutletModal')">
@@ -949,14 +959,44 @@
         <label>Tarif PB1 (%)</label>
         <input type="number" id="inputTaxRate" value="0" min="0" max="30" />
       </div>
-      <div class="renew-license-box">
-        <label style="font-size:11px;font-weight:700;color:#374151;display:block;">Perpanjang Masa Aktif (Kode Aktivasi)</label>
-        <div style="font-size:10.5px;color:#6b7280;margin-top:2px;">Masukkan kode perpanjangan dari pemilik (misal: <code>VW30</code>, <code>VW90</code>, <code>VW365</code>, atau <code>VWUNLIMITED</code>).</div>
-        <div class="renew-inline">
-          <input type="text" id="inputLicenseRenewalCode" placeholder="Kode perpanjangan..." />
-          <button type="button" class="btn-cancel" style="font-weight:700;" onclick="applyLicenseRenewalCode()">Aktifkan</button>
+
+      <div class="renew-license-box" id="renewalSectionBox">
+        <label style="font-size:11.5px;font-weight:800;color:#111827;display:block;margin-bottom:6px;">
+          Perpanjang Masa Aktif (Otomatis Tanpa Kode)
+        </label>
+
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>1. Pilihan Paket Perpanjangan</label>
+          <select id="renewalPackageSelect" onchange="updateRenewalCheckoutUI()"></select>
+          <div id="renewalPromoHint" style="font-size:10.5px;color:#15803d;font-weight:600;margin-top:4px;"></div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>2. Metode Pembayaran</label>
+          <select id="renewalPayMethodSelect" onchange="updateRenewalCheckoutUI()">
+            <option value="Transfer">Transfer</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>3. Pilih Bank</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="cat-pill active" id="btnBankSeaBank" onclick="selectRenewalBank('SeaBank')">SeaBank</button>
+          </div>
+        </div>
+
+        <div class="seabank-box" id="seabankTransferBox">
+          <div style="font-weight:800;color:#15803d;margin-bottom:4px;">Transfer Bank — SeaBank</div>
+          <div>Bank Tujuan: <strong>SeaBank</strong></div>
+          <div>No. Rekening: <strong id="seabankAccountNo">9010-XXXX-XXXX</strong></div>
+          <div>Atas Nama: <strong id="seabankAccountHolder">Pemilik vW Digital Pos</strong></div>
+          <div style="margin-top:4px;">Nominal Transfer: <strong id="renewalFinalPriceLabel" style="color:#16a34a;font-size:13px;">Rp 0</strong></div>
+          <button type="button" class="btn-confirm" style="width:100%;margin-top:8px;" onclick="submitTransferRenewal()">
+            Saya Sudah Transfer
+          </button>
         </div>
       </div>
+
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="closeModal('outletModal')">Tutup</button>
         <button type="button" class="btn-confirm" onclick="saveOutletSettings()">Simpan PB1</button>
@@ -1077,6 +1117,14 @@
     const REFRESH_PIN = "2630";
     const OWNER_OPENING_CASH_PIN = "8021";
 
+    // Harga dasar paket 1 tahun (silakan ubah sesuai kebutuhan lu)
+    const ANNUAL_BASE_PRICE = 2199000;
+    const SEABANK_INFO = {
+      bank: "SeaBank",
+      accountNo: "9010-XXXX-XXXX", // ganti dengan nomor rekening SeaBank lu
+      accountHolder: "Pemilik vW Digital Pos" // ganti dengan nama pemilik rekening SeaBank lu
+    };
+
     let activeBoothId = null;
     let activeBoothCode = "BOOTH-01";
     let boothLicenseActive = true;
@@ -1088,6 +1136,10 @@
     let latestReceiptTrx = null;
     let pendingPinConfig = null;
     let isPaying = false;
+
+    let selectedRenewalPkgId = "5m";
+    let selectedRenewalBank = "SeaBank";
+    let hasUsedFirstYearDiscount = false;
 
     const CATEGORIES = ["Semua", "Makanan", "Minuman", "Snack", "Dessert", "Alacarte", "Super Deal"];
     const DINING_MODES = ["Makan di Tempat", "Bawa Pulang", "Pengantaran"];
@@ -1250,6 +1302,127 @@
 
     let salesHistory = [];
 
+    function getRenewalPackages() {
+      const firstYearDiscountActive = !hasUsedFirstYearDiscount;
+      const annualDiscount = firstYearDiscountActive ? Math.round(ANNUAL_BASE_PRICE * 0.1) : 0;
+      const annualFinal = Math.max(0, ANNUAL_BASE_PRICE - annualDiscount);
+
+      return [
+        { id: "1m", label: "1 Bulan — Rp 199.000", days: 30, basePrice: 199000, discount: 0, finalPrice: 199000, isAnnual: false },
+        { id: "2m", label: "2 Bulan — Rp 399.000", days: 60, basePrice: 399000, discount: 0, finalPrice: 399000, isAnnual: false },
+        { id: "5m", label: "5 Bulan — Rp 999.000", days: 150, basePrice: 999000, discount: 0, finalPrice: 999000, isAnnual: false },
+        {
+          id: "1y",
+          label: firstYearDiscountActive
+            ? `1 Tahun — ${rupiah(annualFinal)} (Diskon 10% dari ${rupiah(ANNUAL_BASE_PRICE)})`
+            : `1 Tahun — ${rupiah(ANNUAL_BASE_PRICE)}`,
+          days: 365,
+          basePrice: ANNUAL_BASE_PRICE,
+          discount: annualDiscount,
+          finalPrice: annualFinal,
+          isAnnual: true
+        }
+      ];
+    }
+
+    function renderRenewalPackages() {
+      const sel = document.getElementById("renewalPackageSelect");
+      if (!sel) return;
+      const pkgs = getRenewalPackages();
+      if (!pkgs.some(p => p.id === selectedRenewalPkgId)) selectedRenewalPkgId = "5m";
+      sel.innerHTML = pkgs.map(p => `<option value="${p.id}">${p.label}</option>`).join("");
+      sel.value = selectedRenewalPkgId;
+      updateRenewalCheckoutUI();
+    }
+
+    function selectRenewalBank(bankName) {
+      selectedRenewalBank = bankName || "SeaBank";
+      document.getElementById("btnBankSeaBank")?.classList.toggle("active", selectedRenewalBank === "SeaBank");
+      updateRenewalCheckoutUI();
+    }
+
+    function updateRenewalCheckoutUI() {
+      const sel = document.getElementById("renewalPackageSelect");
+      if (sel && sel.value) selectedRenewalPkgId = sel.value;
+      const pkgs = getRenewalPackages();
+      const chosen = pkgs.find(p => p.id === selectedRenewalPkgId) || pkgs[2];
+
+      const hintEl = document.getElementById("renewalPromoHint");
+      const priceEl = document.getElementById("renewalFinalPriceLabel");
+      const accNoEl = document.getElementById("seabankAccountNo");
+      const accHolderEl = document.getElementById("seabankAccountHolder");
+
+      if (accNoEl) accNoEl.textContent = SEABANK_INFO.accountNo;
+      if (accHolderEl) accHolderEl.textContent = SEABANK_INFO.accountHolder;
+      if (priceEl) priceEl.textContent = rupiah(chosen.finalPrice);
+
+      if (hintEl) {
+        if (chosen.isAnnual && chosen.discount > 0) {
+          hintEl.textContent = `Promo 1 Tahun Pertama: hemat ${rupiah(chosen.discount)} (diskon 10%).`;
+        } else if (chosen.isAnnual) {
+          hintEl.textContent = "Paket 1 Tahun berlaku untuk 365 hari.";
+        } else {
+          hintEl.textContent = `Masa aktif otomatis bertambah ${chosen.days} hari setelah transfer.`;
+        }
+      }
+    }
+
+    function openOutletModalWithRenewal() {
+      renderRenewalPackages();
+      openModal("outletModal");
+    }
+
+    async function submitTransferRenewal() {
+      const pkgs = getRenewalPackages();
+      const chosen = pkgs.find(p => p.id === selectedRenewalPkgId) || pkgs[2];
+      const payMethod = document.getElementById("renewalPayMethodSelect")?.value || "Transfer";
+
+      if (chosen.isAnnual && !hasUsedFirstYearDiscount) {
+        hasUsedFirstYearDiscount = true;
+      }
+
+      const nowMs = Date.now();
+      const currentExpMs = boothExpiresAt ? new Date(boothExpiresAt).getTime() : 0;
+      const baseMs = (!Number.isNaN(currentExpMs) && currentExpMs > nowMs) ? currentExpMs : nowMs;
+      boothExpiresAt = new Date(baseMs + chosen.days * 24 * 60 * 60 * 1000).toISOString();
+      boothLicenseActive = true;
+
+      if (activeBoothId) {
+        try {
+          await vwSupabase
+            .from("booths")
+            .update({ is_active: true, expires_at: boothExpiresAt })
+            .eq("id", activeBoothId);
+
+          await vwSupabase.from("renewal_requests").insert({
+            booth_id: activeBoothId,
+            booth_code: activeBoothCode,
+            package_id: chosen.id,
+            days_added: chosen.days,
+            amount_paid: chosen.finalPrice,
+            discount_amount: chosen.discount,
+            payment_method: payMethod,
+            bank_channel: selectedRenewalBank,
+            status: "CONFIRMED"
+          });
+        } catch (err) {
+          console.warn("Sinkronisasi perpanjangan ke Supabase:", err);
+        }
+      }
+
+      document.getElementById("boothExpiresDisplay").value = formatExpiryDate(boothExpiresAt);
+      applyBoothLockStateUI();
+      renderRenewalPackages();
+      saveLocalBackup();
+      closeModal("outletModal");
+      switchModule("kasir");
+
+      alert(
+        `Pembayaran ${selectedRenewalBank} (${rupiah(chosen.finalPrice)}) tercatat. ` +
+        `Masa aktif ${activeBoothCode} otomatis bertambah ${chosen.days} hari (berlaku sampai ${formatExpiryDate(boothExpiresAt)}) dan vW Digital Pos sudah bisa diakses kembali.`
+      );
+    }
+
     function isBoothContractValid() {
       if (boothLicenseActive === false) return false;
       if (boothExpiresAt) {
@@ -1277,7 +1450,7 @@
       if (!valid) {
         const expInfo = boothExpiresAt ? ` (Batas kontrak: ${formatExpiryDate(boothExpiresAt)})` : "";
         if (bannerText) {
-          bannerText.textContent = `Gerai ${activeBoothCode} terkunci otomatis karena masa aktif berakhir${expInfo}. Hubungi Pemilik vW Digital Pos untuk perpanjangan kontrak.`;
+          bannerText.textContent = `Gerai ${activeBoothCode} terkunci otomatis karena masa aktif berakhir${expInfo}. Klik Perpanjang Masa Aktif untuk melanjutkan.`;
         }
         banner?.classList.add("active");
         btnPay?.classList.add("locked-btn");
@@ -1290,38 +1463,6 @@
         }
       }
       updateLicenseSelectUI();
-    }
-
-    function applyLicenseRenewalCode() {
-      const codeInput = document.getElementById("inputLicenseRenewalCode");
-      const rawCode = (codeInput?.value || "").trim().toUpperCase();
-      if (!rawCode) return alert("Masukkan kode perpanjangan masa aktif terlebih dahulu.");
-
-      let addDays = 0;
-      let setUnlimited = false;
-      if (rawCode === "VW30") addDays = 30;
-      else if (rawCode === "VW90") addDays = 90;
-      else if (rawCode === "VW365") addDays = 365;
-      else if (rawCode === "VWUNLIMITED") setUnlimited = true;
-      else {
-        return alert("Kode perpanjangan tidak valid. Gunakan kode resmi dari pemilik (misal: VW30, VW90, VW365, atau VWUNLIMITED).");
-      }
-
-      boothLicenseActive = true;
-      if (setUnlimited) {
-        boothExpiresAt = null;
-      } else {
-        const baseMs = boothExpiresAt && new Date(boothExpiresAt).getTime() > Date.now()
-          ? new Date(boothExpiresAt).getTime()
-          : Date.now();
-        boothExpiresAt = new Date(baseMs + addDays * 24 * 60 * 60 * 1000).toISOString();
-      }
-
-      if (codeInput) codeInput.value = "";
-      document.getElementById("boothExpiresDisplay").value = formatExpiryDate(boothExpiresAt);
-      applyBoothLockStateUI();
-      saveLocalBackup();
-      alert("Masa aktif berhasil diperpanjang. Berlaku sampai: " + formatExpiryDate(boothExpiresAt));
     }
 
     function pruneOldRecords30Days() {
@@ -1337,9 +1478,10 @@
       try {
         pruneOldRecords30Days();
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          activeBoothCode, boothLicenseActive, boothExpiresAt, taxRate, clientName, clientRole,
-          customerName, kasirNama, kasirFotoUrl, kasirShift, lockedOpeningCash, diningIndex,
-          products, orderItems, savedOrders: savedOrders.slice(0, 50),
+          activeBoothCode, boothLicenseActive, boothExpiresAt, hasUsedFirstYearDiscount,
+          taxRate, clientName, clientRole, customerName, kasirNama, kasirFotoUrl, kasirShift,
+          lockedOpeningCash, diningIndex, products, orderItems,
+          savedOrders: savedOrders.slice(0, 50),
           salesHistory: salesHistory.slice(0, 600),
           shiftCashHistory: shiftCashHistory.slice(0, 200),
           attendanceRecords: attendanceRecords.slice(0, 300)
@@ -1355,6 +1497,7 @@
         if (d.activeBoothCode) activeBoothCode = d.activeBoothCode;
         if (typeof d.boothLicenseActive === "boolean") boothLicenseActive = d.boothLicenseActive;
         if (d.boothExpiresAt !== undefined) boothExpiresAt = d.boothExpiresAt;
+        if (typeof d.hasUsedFirstYearDiscount === "boolean") hasUsedFirstYearDiscount = d.hasUsedFirstYearDiscount;
         if (typeof d.taxRate === "number") taxRate = d.taxRate;
         if (d.clientName) clientName = d.clientName;
         if (d.clientRole) clientRole = d.clientRole;
@@ -1487,6 +1630,7 @@
       renderKasirPhoto();
       renderAttendanceLog();
       renderSavedOrdersBar();
+      renderRenewalPackages();
       applyBoothLockStateUI();
     }
 
@@ -1536,7 +1680,7 @@
         if (showFeedback) {
           alert(isBoothContractValid()
             ? `Masa aktif ${activeBoothCode} berlaku hingga ${formatExpiryDate(boothExpiresAt)}.`
-            : `Masa aktif ${activeBoothCode} telah habis. Sistem masih terkunci otomatis.`
+            : `Masa aktif ${activeBoothCode} telah habis. Sistem terkunci otomatis hingga diperpanjang.`
           );
         }
 
@@ -2005,7 +2149,10 @@
       renderReceiptModal(trxRecord);
     }
 
-    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function openModal(id) {
+      if (id === "outletModal") renderRenewalPackages();
+      document.getElementById(id).classList.add("open");
+    }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
     function saveAccountSettings() {
