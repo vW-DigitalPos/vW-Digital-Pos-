@@ -1764,7 +1764,18 @@
           .order("created_at", { ascending: false })
           .limit(50);
 
-        if (error || !Array.isArray(data)) return;
+        if (error) {
+          console.warn("Gagal baca renewal_requests:", error.message);
+          if (canAccessMasterPanel()) {
+            const box = document.getElementById("pendingRenewalRequestsList");
+            if (box && !renewalRequests.length) {
+              box.innerHTML = `<div style="font-size:10.5px;color:#b91c1c;margin-top:4px;">Gagal sinkron antrean: ${error.message}</div>`;
+            }
+          }
+          return;
+        }
+
+        if (!Array.isArray(data)) return;
 
         const pkgTitleMap = { "1m": "1 Bulan", "2m": "2 Bulan", "5m": "5 Bulan", "1y": "1 Tahun" };
         const remoteMapped = data.map(row => ({
@@ -1785,17 +1796,12 @@
           created_at: row.created_at || new Date().toISOString()
         }));
 
-        const existingDbIds = new Set(renewalRequests.map(r => r.dbId).filter(Boolean));
-        for (const item of remoteMapped) {
-          if (!existingDbIds.has(item.dbId)) {
-            renewalRequests.push(item);
-          } else {
-            const localMatch = renewalRequests.find(r => r.dbId === item.dbId);
-            if (localMatch) localMatch.status = item.status;
-          }
-        }
+        const remoteDbIds = new Set(remoteMapped.map(r => r.dbId));
+        const localOnlyPending = renewalRequests.filter(r => !r.dbId && r.status !== "APPROVED");
+        renewalRequests = [...remoteMapped, ...localOnlyPending].sort(
+          (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        );
 
-        renewalRequests.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
         saveMasterQueues();
         if (canAccessMasterPanel()) {
           renderPendingRenewalRequests();
@@ -1809,6 +1815,11 @@
       const pkgs = getRenewalPackages();
       const chosen = pkgs.find(p => p.id === selectedRenewalPkgId) || pkgs[1];
       const payMethod = document.getElementById("renewalPayMethodSelect")?.value || "Transfer";
+
+      if (!activeBoothId) {
+        await syncSupabaseInitial(false);
+      }
+
       const reqItem = {
         id: "ren-" + Date.now(),
         booth_id: activeBoothId,
@@ -1825,21 +1836,49 @@
         status: "PENDING_MASTER_CONFIRMATION",
         created_at: new Date().toISOString()
       };
+
       renewalRequests.unshift(reqItem);
       saveMasterQueues();
-      if (activeBoothId) {
-        try {
-          const { data } = await vwSupabase.from("renewal_requests").insert({
-            booth_id: activeBoothId, booth_code: activeBoothCode, package_id: chosen.id,
-            days_added: chosen.days, amount_paid: chosen.finalPrice, discount_amount: chosen.discount,
-            payment_method: payMethod, bank_channel: selectedRenewalChannel, status: "PENDING_MASTER_CONFIRMATION"
-          }).select().single();
-          if (data?.id) reqItem.dbId = data.id;
-        } catch (err) { console.warn(err); }
-      }
       saveLocalBackup();
-      if (canAccessMasterPanel()) renderPendingRenewalRequests();
-      alert(`Pengajuan perpanjangan ${chosen.title} (${selectedRenewalChannel} • ${rupiah(chosen.finalPrice)}) untuk ${activeBoothCode} dikirim ke ${MASTER_ACCOUNT_NAME}.`);
+
+      try {
+        const payload = {
+          booth_id: activeBoothId || null,
+          booth_code: activeBoothCode,
+          package_id: chosen.id,
+          days_added: chosen.days,
+          amount_paid: chosen.finalPrice,
+          discount_amount: chosen.discount,
+          payment_method: payMethod,
+          bank_channel: selectedRenewalChannel,
+          status: "PENDING_MASTER_CONFIRMATION"
+        };
+
+        const { data, error } = await vwSupabase
+          .from("renewal_requests")
+          .insert(payload)
+          .select()
+          .single();
+
+        if (error) {
+          alert(`Pengajuan tersimpan lokal, tapi gagal kirim ke server (${error.message}). Cek kebijakan RLS tabel renewal_requests di Supabase.`);
+          return;
+        }
+
+        if (data?.id) {
+          reqItem.dbId = data.id;
+          reqItem.id = "db-ren-" + data.id;
+          saveMasterQueues();
+        }
+
+        if (canAccessMasterPanel()) {
+          renderPendingRenewalRequests();
+        }
+
+        alert(`Berhasil! Pengajuan ${chosen.title} (${selectedRenewalChannel} • ${rupiah(chosen.finalPrice)}) untuk ${activeBoothCode} sudah masuk ke antrean ${MASTER_ACCOUNT_NAME}.`);
+      } catch (err) {
+        alert("Gagal mengirim pengajuan ke server: " + (err?.message || err));
+      }
     }
 
     function openMasaAktifPinModal() {
