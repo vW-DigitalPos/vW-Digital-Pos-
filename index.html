@@ -148,7 +148,7 @@
 
     .workspace {
       display: grid;
-      grid-template-columns: minmax(150px, 196px) minmax(250px, 0.95fr) minmax(300px, 1.45fr);
+      grid-template-columns: minmax(156px, 200px) minmax(245px, 0.95fr) minmax(300px, 1.45fr);
       width: 100%;
       flex: 1;
       min-height: calc(100dvh - 54px);
@@ -170,13 +170,14 @@
     .nav-item:hover { background: #f3f4f6; }
     .nav-item.active { background: #f0fdf4; color: var(--green-dark); }
 
-    .nav-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .nav-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
     .nav-icon { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .nav-icon svg { width: 16px; height: 16px; }
     .nav-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .workspace.sidebar-collapsed .nav-text,
-    .workspace.sidebar-collapsed .nav-caret { display: none; }
+    .workspace.sidebar-collapsed .nav-caret,
+    .workspace.sidebar-collapsed .sub-menu.open { display: none; }
     .workspace.sidebar-collapsed .brand-box { width: 60px; justify-content: center; padding: 4px 0; }
     .workspace.sidebar-collapsed .brand-title { display: none; }
 
@@ -242,7 +243,6 @@
     .summary-line { display: flex; justify-content: space-between; color: #4b5563; }
     .summary-line.bold-total { font-size: 12.5px; font-weight: 700; color: #111827; }
 
-    /* Posisi tombol Batal dan Simpan Pesanan ditukar, serta teks Cancel Pesanan diubah jadi Batal */
     .order-actions {
       position: relative;
       z-index: 5;
@@ -328,7 +328,8 @@
     .prod-thumb-preview { width: 64px; height: 52px; object-fit: cover; border-radius: 8px; border: 1px solid #d1d5db; background: #f3f4f6; margin-top: 6px; }
     .product-name { font-size: 11px; font-weight: 700; color: #1f2937; line-height: 1.25; }
     .product-price { font-size: 10.5px; color: #6b7280; margin-top: 3px; }
-    .product-stock-tag { font-size: 9.5px; color: #16a34a; margin-top: 2px; font-weight: 600; }
+    .product-stock-tag { font-size: 9.5px; color: #16a34a; margin-top: 2px; font-weight: 700; }
+    .product-stock-tag.low-stock, .stock-low-text { color: #dc2626 !important; font-weight: 800; }
 
     .add-product-card {
       border: 1px dashed #d1d5db; background: #ffffff; border-radius: 10px; min-height: 114px;
@@ -354,7 +355,6 @@
     .data-table th, .data-table td { border-bottom: 1px solid #f1f5f9; padding: 8px 6px; text-align: left; white-space: nowrap; }
     .data-table th { color: var(--text-muted); font-weight: 700; background: #f9fafb; }
 
-    /* Kotak Kas Awal Shift: Lock sejajar dengan Jam Masuk, Istirahat/izin, dan Jam Pulang tanpa space berlebih */
     .owner-cash-box {
       border: 1px solid #e5e7eb;
       background: #f9fafb;
@@ -447,7 +447,6 @@
       border-color: #9ca3af;
     }
 
-    /* Jam Pulang: tanpa warna merah solid, cukup garis tombol merah (outline merah) */
     .btn-jam-pulang-outline {
       width: 100%;
       padding: 8px 6px;
@@ -572,13 +571,14 @@
       color: #15803d;
     }
     .wallet-logo-badge {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      overflow: hidden;
     }
 
     .payment-detail-box {
@@ -588,6 +588,7 @@
       padding: 10px;
       font-size: 11.5px;
       margin-top: 8px;
+      line-height: 1.45;
     }
 
     .master-approval-box {
@@ -662,13 +663,14 @@
 
     /* Tablet miring / layar sedang */
     @media (min-width: 768px) and (max-width: 1100px) and (orientation: landscape) {
-      .workspace { grid-template-columns: 150px minmax(230px, 0.9fr) minmax(300px, 1.4fr); }
+      .workspace { grid-template-columns: 162px minmax(225px, 0.9fr) minmax(300px, 1.4fr); }
+      .workspace.sidebar-collapsed { grid-template-columns: 58px minmax(240px, 0.95fr) minmax(310px, 1.4fr); }
       .product-grid { grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); }
     }
 
     /* Tablet tegap */
     @media (min-width: 600px) and (max-width: 960px) and (orientation: portrait) {
-      .workspace { grid-template-columns: 156px minmax(230px, 1fr) minmax(250px, 1.1fr); }
+      .workspace { grid-template-columns: 164px minmax(225px, 1fr) minmax(250px, 1.1fr); }
       .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
@@ -704,7 +706,7 @@
     }
 
     @media (max-width: 767px) and (orientation: landscape) {
-      .workspace { grid-template-columns: minmax(140px, 180px) minmax(200px, 0.9fr) minmax(240px, 1.35fr); }
+      .workspace { grid-template-columns: minmax(145px, 185px) minmax(200px, 0.9fr) minmax(240px, 1.35fr); }
       .sidebar { flex-direction: column; overflow-x: visible; border-right: 1px solid var(--border); border-bottom: none; padding: 8px 6px; }
       .nav-item { width: 100%; min-height: 34px; }
       .catalog-column { order: unset; }
@@ -1220,11 +1222,13 @@
           <label>3. Pilih Tujuan Pembayaran (SeaBank / DANA)</label>
           <div class="wallet-grid-2">
             <button type="button" class="wallet-channel-btn active" id="btnChannelSeaBank" onclick="selectRenewalChannel('SeaBank')">
-              <span class="wallet-logo-badge" style="background:#fff1eb;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <rect width="24" height="24" rx="5" fill="#ee4d2d"/>
-                  <path d="M6 12.5C8.5 9.5 15.5 9.5 18 12.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
-                  <circle cx="12" cy="15.5" r="2" fill="#ffffff"/>
+              <span class="wallet-logo-badge" style="background:#000000;">
+                <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+                  <circle cx="14" cy="12" r="8.5" fill="#f97316"/>
+                  <circle cx="14" cy="12" r="6.8" stroke="#000000" stroke-width="1.2"/>
+                  <text x="14" y="15.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.5" font-weight="900" fill="#000000">S</text>
+                  <path d="M5.2 21.2C8.5 19.2 12.2 21.8 15.8 20.3" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M7.2 24.2C10.5 22.3 14.2 24.7 17.8 23.2" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
                 </svg>
               </span>
               <span>SeaBank</span>
@@ -1232,10 +1236,9 @@
 
             <button type="button" class="wallet-channel-btn" id="btnChannelDana" onclick="selectRenewalChannel('DANA')">
               <span class="wallet-logo-badge" style="background:#e0f2fe;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <rect width="24" height="24" rx="5" fill="#108ee9"/>
-                  <path d="M6.5 15.5V8.5H11.5C14 8.5 15.5 10 15.5 12C15.5 14 14 15.5 11.5 15.5H6.5Z" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
-                  <circle cx="18" cy="12" r="1.6" fill="#ffffff"/>
+                <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+                  <circle cx="14" cy="14" r="11" fill="#0ea5e9"/>
+                  <path d="M8.5 11.8C10.8 10.6 13.2 13.2 15.8 11.8C17.2 11.1 18.6 11.3 19.5 11.8V16.4C18.6 15.9 17.2 15.7 15.8 16.4C13.2 17.8 10.8 15.2 8.5 16.4V11.8Z" fill="#ffffff"/>
                 </svg>
               </span>
               <span>DANA</span>
@@ -1245,10 +1248,10 @@
 
         <div class="payment-detail-box" id="paymentChannelDetailBox">
           <div style="display:flex;align-items:center;gap:6px;font-weight:800;color:#15803d;margin-bottom:4px;">
-            <span id="channelDetailTitle">Transfer — SeaBank</span>
+            <span id="channelDetailTitle">Bank : SeaBank</span>
           </div>
-          <div>Tujuan: <strong id="channelAccountNo">9010-XXXX-XXXX</strong></div>
-          <div>Atas Nama: <strong id="channelAccountHolder">Pemilik vW Digital Pos</strong></div>
+          <div>A/N : <strong id="channelAccountHolder">Muh Akmal</strong></div>
+          <div>No Rek : <strong id="channelAccountNo">901958896812</strong></div>
           <div style="margin-top:4px;">Nominal Tagihan: <strong id="renewalFinalPriceLabel" style="color:#16a34a;font-size:13px;">Rp 0</strong></div>
           <button type="button" class="btn-confirm" style="width:100%;margin-top:8px;" onclick="submitTransferRenewal()">
             Saya Sudah Transfer
@@ -1387,14 +1390,16 @@
     const ANNUAL_BASE_PRICE = 2199000;
     const PAYMENT_CHANNELS = {
       SeaBank: {
-        title: "Transfer — SeaBank",
-        accountNo: "9010-XXXX-XXXX",
-        accountHolder: "Pemilik vW Digital Pos"
+        title: "Bank : SeaBank",
+        accountLabel: "No Rek",
+        accountNo: "901958896812",
+        accountHolder: "Muh Akmal"
       },
       DANA: {
-        title: "Transfer / E-Wallet — DANA",
-        accountNo: "08XX-XXXX-XXXX",
-        accountHolder: "Pemilik vW Digital Pos"
+        title: "Ewalet : Dana",
+        accountLabel: "No",
+        accountNo: "0812 4420 7788",
+        accountHolder: "Muh Akmal"
       }
     };
 
@@ -2141,6 +2146,10 @@
 
     function toggleSidebar() { document.getElementById("workspaceGrid").classList.toggle("sidebar-collapsed"); }
     function toggleSubMenu(subId, moduleName) {
+      const ws = document.getElementById("workspaceGrid");
+      if (ws?.classList.contains("sidebar-collapsed")) {
+        ws.classList.remove("sidebar-collapsed");
+      }
       document.getElementById(subId).classList.toggle("open");
       if (moduleName) switchModule(moduleName);
     }
@@ -2177,15 +2186,19 @@
         const matchSearch = !q || hayName.includes(q) || hayCat.includes(q);
         return matchCat && matchSearch;
       });
-      document.getElementById("productGrid").innerHTML = filtered.map(p => `
-        <div class="product-card" onclick="openVariantModal('${p.id}')">
-          <img class="product-img" src="${p.img}" alt="${p.name}" />
-          <div class="product-name">${p.name}</div>
-          <div class="product-price">${rupiah(p.price)}</div>
-          <div class="product-stock-tag">Stok: ${p.stock}</div>
-          <button type="button" class="product-edit-btn" onclick="openEditProductModal(event, '${p.id}')">Sunting</button>
-        </div>
-      `).join("") + `<div class="add-product-card" onclick="openModal('productModal')" title="Tambah Produk">+</div>`;
+      document.getElementById("productGrid").innerHTML = filtered.map(p => {
+        const stockNum = Number(p.stock || 0);
+        const lowStockClass = stockNum < 10 ? " low-stock" : "";
+        return `
+          <div class="product-card" onclick="openVariantModal('${p.id}')">
+            <img class="product-img" src="${p.img}" alt="${p.name}" />
+            <div class="product-name">${p.name}</div>
+            <div class="product-price">${rupiah(p.price)}</div>
+            <div class="product-stock-tag${lowStockClass}">Stok: ${stockNum}</div>
+            <button type="button" class="product-edit-btn" onclick="openEditProductModal(event, '${p.id}')">Sunting</button>
+          </div>
+        `;
+      }).join("") + `<div class="add-product-card" onclick="openModal('productModal')" title="Tambah Produk">+</div>`;
     }
 
     async function previewNewProductPhoto(event) {
@@ -2804,17 +2817,25 @@
           `).join("")
         : `<tr><td colspan="5" style="text-align:center;color:#9ca3af;">Belum ada transaksi</td></tr>`;
 
-      document.getElementById("stockTableBody").innerHTML = products.map(p => `
-        <tr>
-          <td>${p.name}</td><td>${p.cat}</td><td>${rupiah(p.price)}</td><td>${p.stock}</td>
-          <td><button type="button" class="product-edit-btn" onclick="openEditProductModal(event, '${p.id}')">Sunting</button></td>
-        </tr>
-      `).join("");
+      document.getElementById("stockTableBody").innerHTML = products.map(p => {
+        const stockNum = Number(p.stock || 0);
+        const stockClass = stockNum < 10 ? ` class="stock-low-text"` : "";
+        return `
+          <tr>
+            <td>${p.name}</td><td>${p.cat}</td><td>${rupiah(p.price)}</td><td${stockClass}>${stockNum}</td>
+            <td><button type="button" class="product-edit-btn" onclick="openEditProductModal(event, '${p.id}')">Sunting</button></td>
+          </tr>
+        `;
+      }).join("");
 
       const ingBody = document.getElementById("ingredientStockBody");
       if (ingBody) {
         ingBody.innerHTML = dbIngredients.length
-          ? dbIngredients.map(g => `<tr><td>${g.name}</td><td>${g.stock_qty} ${g.unit}</td><td>${g.min_stock_qty} ${g.unit}</td></tr>`).join("")
+          ? dbIngredients.map(g => {
+              const ingStock = Number(g.stock_qty || 0);
+              const ingClass = ingStock < 10 ? ` class="stock-low-text"` : "";
+              return `<tr><td>${g.name}</td><td${ingClass}>${ingStock} ${g.unit}</td><td>${g.min_stock_qty} ${g.unit}</td></tr>`;
+            }).join("")
           : `<tr><td colspan="3" style="text-align:center;color:#9ca3af;">Belum ada data bahan baku</td></tr>`;
       }
 
