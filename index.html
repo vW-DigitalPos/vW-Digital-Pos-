@@ -1315,6 +1315,7 @@
       </div>
     </div>
   </div>
+
   <div class="modal-backdrop" id="customerModal">
     <div class="modal-box">
       <h3 class="modal-title">Data Pelanggan</h3>
@@ -1728,10 +1729,12 @@
     }
 
     function openOutletModalDirect() {
+      loadMasterQueues();
       renderRenewalPackages();
       renderStoreNameControls();
       openModal("outletModal");
       syncMasterPanelVisibility();
+      syncRenewalRequestsFromSupabase();
     }
 
     function saveMasterQueues() {
@@ -1751,6 +1754,55 @@
         if (Array.isArray(q.renewalRequests)) renewalRequests = q.renewalRequests;
         if (Array.isArray(q.storeNameRequests)) storeNameRequests = q.storeNameRequests;
       } catch (e) {}
+    }
+
+    async function syncRenewalRequestsFromSupabase() {
+      try {
+        const { data, error } = await vwSupabase
+          .from("renewal_requests")
+          .select("id, booth_id, booth_code, package_id, days_added, amount_paid, discount_amount, payment_method, bank_channel, status, created_at")
+          .order("created_at", { ascending: false })
+          .limit(50);
+
+        if (error || !Array.isArray(data)) return;
+
+        const pkgTitleMap = { "1m": "1 Bulan", "2m": "2 Bulan", "5m": "5 Bulan", "1y": "1 Tahun" };
+        const remoteMapped = data.map(row => ({
+          id: "db-ren-" + row.id,
+          dbId: row.id,
+          booth_id: row.booth_id,
+          booth_code: row.booth_code || "BOOTH-01",
+          store_name: row.booth_code || "BOOTH-01",
+          package_id: row.package_id || "5m",
+          package_title: pkgTitleMap[row.package_id] || `${row.days_added || 30} Hari`,
+          days_added: Number(row.days_added || 30),
+          amount_paid: Number(row.amount_paid || 0),
+          discount_amount: Number(row.discount_amount || 0),
+          is_annual: row.package_id === "1y",
+          payment_method: row.payment_method || "Transfer",
+          channel: row.bank_channel || "SeaBank",
+          status: row.status || "PENDING_MASTER_CONFIRMATION",
+          created_at: row.created_at || new Date().toISOString()
+        }));
+
+        const existingDbIds = new Set(renewalRequests.map(r => r.dbId).filter(Boolean));
+        for (const item of remoteMapped) {
+          if (!existingDbIds.has(item.dbId)) {
+            renewalRequests.push(item);
+          } else {
+            const localMatch = renewalRequests.find(r => r.dbId === item.dbId);
+            if (localMatch) localMatch.status = item.status;
+          }
+        }
+
+        renewalRequests.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+        saveMasterQueues();
+        if (canAccessMasterPanel()) {
+          renderPendingRenewalRequests();
+        }
+      } catch (e) {
+        console.warn("Gagal sinkronisasi antrean perpanjangan:", e);
+      }
     }
 
     async function submitTransferRenewal() {
@@ -2016,6 +2068,7 @@
       activeBoothCode = code;
       enforceMasterIdentityLock();
       loadLocalBackup();
+      loadMasterQueues();
       applyHeaderAndInputsFromState();
       renderCategories();
       renderProducts();
@@ -2260,6 +2313,7 @@
 
         if (boothErr || !booth) {
           applyBoothLockStateUI();
+          await syncRenewalRequestsFromSupabase();
           if (showFeedback) alert("Tidak dapat memeriksa masa aktif gerai ke server saat ini.");
           return;
         }
@@ -2272,6 +2326,8 @@
         document.getElementById("boothExpiresDisplay").value = formatExpiryDate(boothExpiresAt);
         applyBoothLockStateUI();
         saveLocalBackup();
+
+        await syncRenewalRequestsFromSupabase();
 
         if (showFeedback) {
           alert(isBoothContractValid()
