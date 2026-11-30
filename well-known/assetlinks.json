@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.vw_digital_pos_3.twa",
+        "sha256_cert_fingerprints": ["89:72:2B:D6:49:D6:AB:AC:6E:F6:6E:FB:64:67:3A:F8:81:0E:61:4D:BD:8D:F5:3C:8D:B8:48:40:43:CA:5A:DF"]
+      }
+    }]
