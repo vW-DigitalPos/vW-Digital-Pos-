@@ -1078,13 +1078,13 @@
     </div>
   </div>
 
-  <!-- Modal PIN Akun Induk -->
+  <!-- Modal PIN Pemilik -->
   <div class="modal-backdrop" id="pinAuthModal">
     <div class="modal-box">
-      <h3 class="modal-title" id="pinAuthTitle">PIN Akun Induk</h3>
-      <p id="pinAuthDesc" class="modal-desc">Khusus akun induk vW Digital Pos.</p>
+      <h3 class="modal-title" id="pinAuthTitle">PIN Pemilik</h3>
+      <p id="pinAuthDesc" class="modal-desc">Khusus pemilik vW Digital Pos.</p>
       <div class="form-group">
-        <label id="pinAuthLabel">PIN Akun Induk</label>
+        <label id="pinAuthLabel">PIN Pemilik</label>
         <input type="password" id="pinAuthInput" maxlength="8" placeholder="••••" />
       </div>
       <div class="modal-footer">
@@ -1176,7 +1176,7 @@
     </div>
   </div>
 
-  <!-- Modal Pengaturan Akun (Terkunci untuk Akun Induk: vW Digital Pos & Admin•Booth-00) -->
+  <!-- Modal Pengaturan Akun -->
   <div class="modal-backdrop" id="accountModal">
     <div class="modal-box">
       <h3 class="modal-title">Pengaturan Akun</h3>
@@ -1195,7 +1195,7 @@
     </div>
   </div>
 
-  <!-- Modal Gerai, Nama Tokoh & Masa Aktif (Kontrol Induk disembunyikan dari layar klien) -->
+  <!-- Modal Gerai, Nama Tokoh & Masa Aktif -->
   <div class="modal-backdrop" id="outletModal">
     <div class="modal-box">
       <h3 class="modal-title">Gerai, Nama Tokoh &amp; Masa Aktif</h3>
@@ -1206,7 +1206,7 @@
       </div>
 
       <div class="form-group">
-        <label id="storeNameInputLabel">Nama Tokoh (1x ubah mandiri, selebihnya lewat PIN Akun Induk)</label>
+        <label id="storeNameInputLabel">Nama Tokoh (1x ubah mandiri, selebihnya lewat PIN Pemilik)</label>
         <div style="display:flex;gap:6px;align-items:center;">
           <input type="text" id="inputStoreName" value="Matcha Free Time" style="flex:1;" />
           <button type="button" class="btn-confirm" style="padding:8px 10px;white-space:nowrap;" onclick="requestStoreNameUpdate()">Ubah Nama</button>
@@ -1232,7 +1232,6 @@
         <input type="number" id="inputTaxRate" value="0" min="0" max="30" />
       </div>
 
-      <!-- Bagian Pembayaran Masa Aktif (Klien mengajukan transfer; persetujuan hanya di Akun Induk) -->
       <div class="renew-license-box" id="renewalSectionBox">
         <label style="font-size:11.5px;font-weight:800;color:#111827;display:block;margin-bottom:6px;">
           Perpanjangan Masa Aktif Gerai
@@ -1281,7 +1280,6 @@
         </div>
       </div>
 
-      <!-- Panel Khusus Akun Induk (Hanya tampil jika ?induk=1 atau ?booth=MASTER & sudah lolos PIN Akun Induk) -->
       <div class="renew-license-box" id="masterAdminPanel" style="display:none;">
         <div style="font-size:12px;font-weight:800;color:#14532d;margin-bottom:8px;">
           Panel Kontrol Akun Induk (vW Digital Pos • Admin•Booth-00)
@@ -1425,7 +1423,6 @@
     const vwSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
     const RETENTION_30_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
-    // Identitas & PIN khusus Akun Induk vW Digital Pos
     const MASTER_ACCOUNT_NAME = "vW Digital Pos";
     const MASTER_ROLE_LABEL = "Admin•Booth-00";
     const REFRESH_PIN = "2630";
@@ -1433,7 +1430,6 @@
     const PIN_MASA_AKTIF = "2630";
     const PIN_NAMA_TOKO = "9182";
 
-    // Daftar akun induk & akun klien terisolasi (masing-masing booth punya state sendiri)
     const CLIENT_ACCOUNTS = [
       { code: "BOOTH-00", defaultStoreName: "vW Digital Pos", roleLabel: "Admin•Booth-00", isMaster: true },
       { code: "BOOTH-01", defaultStoreName: "Matcha Free Time", roleLabel: "Klien • BOOTH-01", isMaster: false },
@@ -1660,10 +1656,10 @@
       const annualDiscount = firstYearDiscountActive ? Math.round(ANNUAL_BASE_PRICE * 0.1) : 0;
       const annualFinal = Math.max(0, ANNUAL_BASE_PRICE - annualDiscount);
       return [
-        { id: "1m", title: "1 Bulan", days: 30, basePrice: 199000, discount: 0, finalPrice: 199000, isAnnual: false },
-        { id: "5m", title: "5 Bulan", days: 150, basePrice: 999000, discount: 0, finalPrice: 999000, isAnnual: false },
-        { id: "2m", title: "2 Bulan", days: 60, basePrice: 399000, discount: 0, finalPrice: 399000, isAnnual: false },
-        { id: "1y", title: "1 Tahun", days: 365, basePrice: ANNUAL_BASE_PRICE, discount: annualDiscount, finalPrice: annualFinal, isAnnual: true }
+        { id: "1m", title: "1 Bulan", months: 1, days: 30, basePrice: 199000, discount: 0, finalPrice: 199000, isAnnual: false },
+        { id: "5m", title: "5 Bulan", months: 5, days: 150, basePrice: 999000, discount: 0, finalPrice: 999000, isAnnual: false },
+        { id: "2m", title: "2 Bulan", months: 2, days: 60, basePrice: 399000, discount: 0, finalPrice: 399000, isAnnual: false },
+        { id: "1y", title: "1 Tahun", months: 12, days: 365, basePrice: ANNUAL_BASE_PRICE, discount: annualDiscount, finalPrice: annualFinal, isAnnual: true }
       ];
     }
 
@@ -1760,7 +1756,7 @@
       try {
         const { data, error } = await vwSupabase
           .from("renewal_requests")
-          .select("id, booth_id, booth_code, package_id, days_added, amount_paid, discount_amount, payment_method, bank_channel, status, created_at")
+          .select("*")
           .order("created_at", { ascending: false })
           .limit(50);
 
@@ -1778,25 +1774,31 @@
         if (!Array.isArray(data)) return;
 
         const pkgTitleMap = { "1m": "1 Bulan", "2m": "2 Bulan", "5m": "5 Bulan", "1y": "1 Tahun" };
-        const remoteMapped = data.map(row => ({
-          id: "db-ren-" + row.id,
-          dbId: row.id,
-          booth_id: row.booth_id,
-          booth_code: row.booth_code || "BOOTH-01",
-          store_name: row.booth_code || "BOOTH-01",
-          package_id: row.package_id || "5m",
-          package_title: pkgTitleMap[row.package_id] || `${row.days_added || 30} Hari`,
-          days_added: Number(row.days_added || 30),
-          amount_paid: Number(row.amount_paid || 0),
-          discount_amount: Number(row.discount_amount || 0),
-          is_annual: row.package_id === "1y",
-          payment_method: row.payment_method || "Transfer",
-          channel: row.bank_channel || "SeaBank",
-          status: row.status || "PENDING_MASTER_CONFIRMATION",
-          created_at: row.created_at || new Date().toISOString()
-        }));
+        const remoteMapped = data.map(row => {
+          const monthsVal = Number(row.months || 0);
+          const inferredPkg = row.package_id
+            || (monthsVal === 1 ? "1m" : monthsVal === 2 ? "2m" : monthsVal === 12 ? "1y" : "5m");
+          const daysVal = Number(row.days_added || (monthsVal ? monthsVal * 30 : 150));
+          return {
+            id: "db-ren-" + row.id,
+            dbId: row.id,
+            booth_id: row.booth_id || null,
+            booth_code: row.booth_code || "BOOTH-01",
+            store_name: row.booth_code || "BOOTH-01",
+            package_id: inferredPkg,
+            package_title: pkgTitleMap[inferredPkg] || `${daysVal} Hari`,
+            months: monthsVal || (inferredPkg === "1y" ? 12 : inferredPkg === "2m" ? 2 : inferredPkg === "1m" ? 1 : 5),
+            days_added: daysVal,
+            amount_paid: Number(row.amount_paid || 0),
+            discount_amount: Number(row.discount_amount || 0),
+            is_annual: inferredPkg === "1y",
+            payment_method: row.payment_method || "Transfer",
+            channel: row.bank_channel || "SeaBank",
+            status: row.status || "PENDING_MASTER_CONFIRMATION",
+            created_at: row.created_at || new Date().toISOString()
+          };
+        });
 
-        const remoteDbIds = new Set(remoteMapped.map(r => r.dbId));
         const localOnlyPending = renewalRequests.filter(r => !r.dbId && r.status !== "APPROVED");
         renewalRequests = [...remoteMapped, ...localOnlyPending].sort(
           (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
@@ -1827,6 +1829,7 @@
         store_name: storeName,
         package_id: chosen.id,
         package_title: chosen.title,
+        months: chosen.months,
         days_added: chosen.days,
         amount_paid: chosen.finalPrice,
         discount_amount: chosen.discount,
@@ -1846,6 +1849,7 @@
           booth_id: activeBoothId || null,
           booth_code: activeBoothCode,
           package_id: chosen.id,
+          months: chosen.months,
           days_added: chosen.days,
           amount_paid: chosen.finalPrice,
           discount_amount: chosen.discount,
@@ -1875,7 +1879,7 @@
           renderPendingRenewalRequests();
         }
 
-        alert(`Berhasil! Pengajuan ${chosen.title} (${selectedRenewalChannel} • ${rupiah(chosen.finalPrice)}) untuk ${activeBoothCode} sudah masuk ke antrean ${MASTER_ACCOUNT_NAME}.`);
+        alert(`Berhasil! Pengajuan ${chosen.title} (${selectedRenewalChannel} • ${rupiah(chosen.finalPrice)}) untuk ${activeBoothCode} sudah terkirim ke server dan masuk antrean ${MASTER_ACCOUNT_NAME}.`);
       } catch (err) {
         alert("Gagal mengirim pengajuan ke server: " + (err?.message || err));
       }
@@ -1924,12 +1928,16 @@
       req.status = "APPROVED";
       saveMasterQueues();
 
-      if (req.booth_id) {
-        try {
+      try {
+        if (req.booth_id) {
           await vwSupabase.from("booths").update({ is_active: true, expires_at: nextExpIso }).eq("id", req.booth_id);
-          if (req.dbId) await vwSupabase.from("renewal_requests").update({ status: "APPROVED" }).eq("id", req.dbId);
-        } catch (err) { console.warn(err); }
-      }
+        } else if (req.booth_code) {
+          await vwSupabase.from("booths").update({ is_active: true, expires_at: nextExpIso }).eq("code", req.booth_code);
+        }
+        if (req.dbId) {
+          await vwSupabase.from("renewal_requests").update({ status: "APPROVED" }).eq("id", req.dbId);
+        }
+      } catch (err) { console.warn(err); }
 
       renderRenewalPackages();
       renderPendingRenewalRequests();
@@ -2864,7 +2872,6 @@
       });
     }
 
-    // Foto kasir bertahan sampai kasir menekan tombol Jam Pulang
     function resetKasirAndPhotoAfterShiftEnd() {
       kasirNama = "";
       kasirFotoUrl = kasirAvatarDefault("");
