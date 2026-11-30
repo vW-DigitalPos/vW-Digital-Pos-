@@ -669,7 +669,7 @@
 
           <div class="search-wrap">
             <span class="search-icon">🔍</span>
-            <input type="text" class="search-input" id="searchInput" placeholder="Cari menu..." oninput="renderProducts()" />
+            <input type="text" class="search-input" id="searchInput" placeholder="Cari menu..." oninput="renderProducts()" onkeyup="renderProducts()" />
           </div>
 
           <div class="category-bar" id="categoryBar"></div>
@@ -1091,6 +1091,14 @@
 
     const CATEGORIES = ["Semua", "Makanan", "Minuman", "Snack", "Dessert", "Alacarte", "Super Deal"];
     const DINING_MODES = ["Makan di Tempat", "Bawa Pulang", "Pengantaran"];
+
+    function normalizeSearchText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
 
     function brandLogoSvgMarkup(sizePx = 22) {
       return `<svg style="width:${sizePx}px;height:${sizePx}px;flex-shrink:0;" viewBox="0 0 28 28" fill="none"><path d="M5 19L12.5 6L16.5 13L13 19H5Z" fill="#22c55e"/><path d="M14.5 22L22 9L24.5 13.5L19.5 22H14.5Z" fill="#16a34a"/></svg>`;
@@ -1625,8 +1633,14 @@
     function selectCategory(cat) { activeCategory = cat; renderCategories(); renderProducts(); }
 
     function renderProducts() {
-      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const filtered = products.filter(p => (activeCategory === "Semua" || p.cat === activeCategory) && (!q || p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q)));
+      const q = normalizeSearchText(document.getElementById("searchInput")?.value || "");
+      const filtered = products.filter(p => {
+        const matchCat = activeCategory === "Semua" || p.cat === activeCategory;
+        const hayName = normalizeSearchText(p.name);
+        const hayCat = normalizeSearchText(p.cat);
+        const matchSearch = !q || hayName.includes(q) || hayCat.includes(q);
+        return matchCat && matchSearch;
+      });
       document.getElementById("productGrid").innerHTML = filtered.map(p => `
         <div class="product-card" onclick="openVariantModal('${p.id}')">
           <img class="product-img" src="${p.img}" alt="${p.name}" />
