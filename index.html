@@ -1740,9 +1740,11 @@
       loadMasterQueues();
       renderRenewalPackages();
       renderStoreNameControls();
+      setElValue("boothExpiresDisplay", formatExpiryDate(boothExpiresAt));
       openModal("outletModal");
       syncMasterPanelVisibility();
       syncRenewalRequestsFromSupabase();
+      syncSupabaseInitial(false);
     }
 
     function saveMasterQueues() {
@@ -2372,13 +2374,21 @@
         return;
       }
       try {
-        let { data: booth, error: boothErr } = await vwSupabase
-          .from("booths").select("id, code, name, is_active, expires_at").eq("code", activeBoothCode).maybeSingle();
+        const { data: boothRows, error: boothErr } = await vwSupabase
+          .from("booths")
+          .select("id, code, name, is_active, expires_at")
+          .eq("code", activeBoothCode)
+          .limit(1);
+
+        let booth = Array.isArray(boothRows) && boothRows.length > 0 ? boothRows[0] : null;
 
         if (!booth && !boothErr) {
-          const { data: inserted } = await vwSupabase
-            .from("booths").upsert({ code: activeBoothCode, name: storeName, is_active: true }, { onConflict: "code" }).select().single();
-          booth = inserted;
+          const { data: upsertedRows } = await vwSupabase
+            .from("booths")
+            .upsert({ code: activeBoothCode, name: storeName, is_active: true }, { onConflict: "code" })
+            .select("id, code, name, is_active, expires_at")
+            .limit(1);
+          booth = Array.isArray(upsertedRows) && upsertedRows.length > 0 ? upsertedRows[0] : null;
         }
 
         if (!booth) {
@@ -2392,6 +2402,7 @@
         activeBoothCode = booth.code || activeBoothCode;
         boothLicenseActive = booth.is_active !== false;
         boothExpiresAt = booth.expires_at || null;
+        setElValue("boothExpiresDisplay", formatExpiryDate(boothExpiresAt));
         if (booth.name && activeBoothCode !== "BOOTH-00" && storeNameChangeCount === 0) {
           storeName = booth.name;
         }
@@ -3076,17 +3087,8 @@
 
     window.addEventListener("load", () => {
       applyWalletLogos();
-      if (isMasterRequested || activeBoothCode === "BOOTH-00") {
+      if (isMasterRequested) {
         openOutletModalWithRenewal();
-      }
-      if (location.search.includes("buat_icon=1")) {
-        [[192, "icon-192.png"], [512, "icon-512.png"]].forEach(([s, n]) => {
-          const c = document.createElement("canvas"); c.width = s; c.height = s;
-          const x = c.getContext("2d"); x.fillStyle = "#16a34a"; x.fillRect(0, 0, s, s);
-          x.fillStyle = "#ffffff"; x.beginPath(); x.moveTo(s * .2, s * .68); x.lineTo(s * .45, s * .22); x.lineTo(s * .59, s * .46); x.lineTo(s * .47, s * .68); x.closePath(); x.fill();
-          x.fillStyle = "#dcfce7"; x.beginPath(); x.moveTo(s * .52, s * .78); x.lineTo(s * .78, s * .32); x.lineTo(s * .87, s * .48); x.lineTo(s * .70, s * .78); x.closePath(); x.fill();
-          const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = n; document.body.appendChild(a); a.click(); a.remove();
-        });
       }
     });
 
