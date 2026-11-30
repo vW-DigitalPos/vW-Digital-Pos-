@@ -326,12 +326,70 @@
       margin-bottom: 10px;
     }
 
-    .jam-masuk-box {
-      border: 1px solid #bbf7d0;
-      background: #f0fdf4;
-      border-radius: 10px;
-      padding: 12px;
+    .shift-attendance-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 10px;
+      align-items: stretch;
       margin-bottom: 12px;
+    }
+
+    .btn-izin-left {
+      width: 100%;
+      height: 100%;
+      min-height: 84px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #1f2937;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .btn-izin-left:hover {
+      border-color: #9ca3af;
+      background: #f9fafb;
+    }
+
+    .jam-stack-right {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-jam-masuk {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: none;
+      background: var(--green);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-jam-masuk:hover {
+      background: var(--green-dark);
+    }
+
+    .btn-jam-pulang-red {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: none;
+      background: var(--red);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-jam-pulang-red:hover {
+      background: #dc2626;
     }
 
     .cash-rekapan-grid {
@@ -825,13 +883,14 @@
             <button type="button" class="btn-cancel" style="width:100%;font-weight:700;" onclick="openOpeningCashPinModal()">Kunci Kas Awal (PIN Pemilik)</button>
           </div>
 
-          <div class="jam-masuk-box">
-            <button type="button" class="btn-confirm" style="width:100%;" onclick="catatJamMasukKasir()">Jam Masuk</button>
-          </div>
-
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <button type="button" class="btn-cancel" onclick="catatJamPulang()">Jam Pulang</button>
-            <button type="button" class="btn-cancel" onclick="catatAbsensi()" title="Catat aktivitas keluar/masuk sementara kasir tanpa menutup shift">Izin Keluar / Masuk</button>
+          <div class="shift-attendance-layout">
+            <button type="button" class="btn-izin-left" onclick="catatAbsensi()" title="Catat aktivitas keluar/masuk sementara kasir tanpa menutup shift">
+              Izin Keluar / Masuk
+            </button>
+            <div class="jam-stack-right">
+              <button type="button" class="btn-jam-masuk" onclick="catatJamMasukKasir()">Jam Masuk</button>
+              <button type="button" class="btn-jam-pulang-red" onclick="catatJamPulang()">Jam Pulang</button>
+            </div>
           </div>
 
           <div id="absensiLog" style="margin-top:10px;font-size:11.5px;color:#374151;"></div>
