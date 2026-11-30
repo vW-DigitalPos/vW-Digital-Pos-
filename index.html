@@ -2352,13 +2352,17 @@
         let { data: booth, error: boothErr } = await vwSupabase
           .from("booths").select("id, code, name, is_active, expires_at").eq("code", activeBoothCode).maybeSingle();
 
+        if (boothErr) {
+          console.warn("Gagal baca tabel booths:", boothErr.message);
+        }
+
         if (!booth && !boothErr) {
           const { data: inserted } = await vwSupabase
             .from("booths").upsert({ code: activeBoothCode, name: storeName, is_active: true }, { onConflict: "code" }).select().single();
           booth = inserted;
         }
 
-        if (boothErr || !booth) {
+        if (!booth) {
           applyBoothLockStateUI();
           await syncRenewalRequestsFromSupabase();
           if (showFeedback) alert("Tidak dapat memeriksa masa aktif gerai ke server saat ini.");
@@ -2369,9 +2373,11 @@
         activeBoothCode = booth.code || activeBoothCode;
         boothLicenseActive = booth.is_active !== false;
         boothExpiresAt = booth.expires_at || null;
-        document.getElementById("inputBoothCode").value = activeBoothCode;
-        document.getElementById("boothExpiresDisplay").value = formatExpiryDate(boothExpiresAt);
-        applyBoothLockStateUI();
+        if (booth.name && activeBoothCode !== "BOOTH-00" && storeNameChangeCount === 0) {
+          storeName = booth.name;
+        }
+        applyHeaderAndInputsFromState();
+        renderRenewalPackages();
         saveLocalBackup();
 
         await syncRenewalRequestsFromSupabase();
