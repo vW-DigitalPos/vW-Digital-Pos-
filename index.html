@@ -409,13 +409,13 @@
           <span class="brand-title">vW Digital Pos</span>
         </div>
         <button type="button" class="menu-toggle-btn" onclick="toggleSidebar()" title="Menu">☰</button>
-        <span class="online-pill"><span class="online-dot"></span> Online</span>
-        <span class="db-badge" id="dbStatusBadge">DB: Sync...</span>
+        <span class="online-pill"><span class="online-dot"></span> Daring</span>
+        <span class="db-badge" id="dbStatusBadge">DB: Sinkron...</span>
       </div>
 
       <div class="topbar-right">
-        <button type="button" class="icon-action" onclick="openRefreshPinModal()" title="Refresh (PIN Owner 2630)">🔄</button>
-        <button type="button" class="icon-action" onclick="openModal('outletModal')" title="Booth">🏪</button>
+        <button type="button" class="icon-action" onclick="openRefreshPinModal()" title="Muat Ulang (PIN Pemilik)">🔄</button>
+        <button type="button" class="icon-action" onclick="openModal('outletModal')" title="Gerai">🏪</button>
         <div class="account-profile" onclick="openModal('accountModal')">
           <span class="avatar-circle" id="accountAvatar">V</span>
           <div class="account-meta">
@@ -434,7 +434,7 @@
         </button>
 
         <button type="button" class="nav-item" id="nav-riwayat" onclick="switchModule('riwayat')">
-          <span class="nav-left"><span class="nav-icon">🕒</span><span class="nav-text">Riwayat 30d</span></span>
+          <span class="nav-left"><span class="nav-icon">🕒</span><span class="nav-text">Riwayat 30 Hari</span></span>
         </button>
 
         <button type="button" class="nav-item" id="nav-absensi" onclick="switchModule('absensi')">
@@ -450,25 +450,25 @@
           <span class="nav-caret">⌄</span>
         </button>
         <div class="sub-menu" id="sub-stok">
-          <button type="button" class="sub-btn" onclick="switchModule('stok')">Stok & Bahan</button>
-          <button type="button" class="sub-btn" onclick="openModal('productModal')">+ Produk</button>
+          <button type="button" class="sub-btn" onclick="switchModule('stok')">Stok &amp; Bahan</button>
+          <button type="button" class="sub-btn" onclick="openModal('productModal')">Tambah Produk</button>
         </div>
 
         <button type="button" class="nav-item" id="nav-laporan" onclick="toggleSubMenu('sub-laporan', 'laporan')">
-          <span class="nav-left"><span class="nav-icon">📄</span><span class="nav-text">Rekapan 30d</span></span>
+          <span class="nav-left"><span class="nav-icon">📄</span><span class="nav-text">Rekapan 30 Hari</span></span>
           <span class="nav-caret">⌄</span>
         </button>
         <div class="sub-menu" id="sub-laporan">
-          <button type="button" class="sub-btn" onclick="switchModule('laporan')">Rekapan Kas & Omzet</button>
+          <button type="button" class="sub-btn" onclick="switchModule('laporan')">Rekapan Kas &amp; Omzet</button>
         </div>
 
         <button type="button" class="nav-item" id="nav-pengaturan" onclick="toggleSubMenu('sub-pengaturan', 'pengaturan')">
-          <span class="nav-left"><span class="nav-icon">⚙️</span><span class="nav-text">Setelan</span></span>
+          <span class="nav-left"><span class="nav-icon">⚙️</span><span class="nav-text">Pengaturan</span></span>
           <span class="nav-caret">⌄</span>
         </button>
         <div class="sub-menu" id="sub-pengaturan">
           <button type="button" class="sub-btn" onclick="openModal('accountModal')">Akun</button>
-          <button type="button" class="sub-btn" onclick="openModal('outletModal')">PB1 & Booth</button>
+          <button type="button" class="sub-btn" onclick="openModal('outletModal')">PB1 &amp; Gerai</button>
         </div>
 
         <button type="button" class="nav-item" id="nav-tutup" onclick="openModal('closeOutletModal')">
@@ -479,14 +479,14 @@
       <section class="order-column" id="orderColumnSection">
         <div>
           <div class="mobile-jump-bar">
-            <span style="font-size:11.5px;font-weight:800;color:#111827;">Tiket</span>
+            <span style="font-size:11.5px;font-weight:800;color:#111827;">Pesanan</span>
             <button type="button" class="btn-back-menu" onclick="scrollToCatalogMobile()">← Menu</button>
           </div>
 
           <div class="order-top-amount" id="topTotalDisplay">Rp 0</div>
 
           <div class="customer-row">
-            <span class="customer-name-link" id="customerLabel" onclick="openModal('customerModal')">Walk-in</span>
+            <span class="customer-name-link" id="customerLabel" onclick="openModal('customerModal')">Pelanggan Umum</span>
             <span style="color:#6b7280;cursor:pointer;" onclick="openModal('customerModal')">•••</span>
           </div>
         </div>
@@ -495,20 +495,20 @@
 
         <div>
           <div class="dining-mode-bar" onclick="cycleDiningMode()">
-            <span id="diningModeText">Dine-in</span>
+            <span id="diningModeText">Makan di Tempat</span>
             <span>›</span>
           </div>
 
           <div class="summary-table">
             <div class="summary-line"><span>Subtotal</span><span id="summaryTotalHarga">Rp 0</span></div>
-            <div class="summary-line"><span>Pra-pajak</span><span id="summarySebelumPajak">Rp 0</span></div>
+            <div class="summary-line"><span>Total Sebelum Pajak</span><span id="summarySebelumPajak">Rp 0</span></div>
             <div class="summary-line"><span>PB1</span><span id="summaryPb1">Rp 0</span></div>
-            <div class="summary-line"><span>Bulat</span><span id="summaryPembulatan">Rp 0</span></div>
-            <div class="summary-line bold-total"><span>Total</span><span id="summaryGrandTotal">Rp 0</span></div>
+            <div class="summary-line"><span>Pembulatan</span><span id="summaryPembulatan">Rp 0</span></div>
+            <div class="summary-line bold-total"><span>Total Tagihan</span><span id="summaryGrandTotal">Rp 0</span></div>
           </div>
 
           <div class="order-actions">
-            <button type="button" class="btn-save-order" id="btnSaveOrder" onclick="simpanPesanan()">Simpan</button>
+            <button type="button" class="btn-save-order" id="btnSaveOrder" onclick="simpanPesanan()">Simpan Pesanan</button>
             <button type="button" class="btn-pay-order" id="btnOpenPayModal" onclick="openPaymentModal()">Bayar</button>
           </div>
         </div>
@@ -518,7 +518,7 @@
         <div id="posCatalogView">
           <div class="mobile-cart-banner">
             <span class="mobile-cart-info" id="mobileCartSummary">0 Item • Rp 0</span>
-            <button type="button" class="mobile-cart-btn" onclick="scrollToOrderMobile()">Tiket ↓</button>
+            <button type="button" class="mobile-cart-btn" onclick="scrollToOrderMobile()">Pesanan ↓</button>
           </div>
 
           <div class="search-wrap">
@@ -533,18 +533,18 @@
         <!-- Riwayat Transaksi 30 Hari -->
         <div class="secondary-panel" id="panel-riwayat">
           <div class="panel-head">
-            <span class="panel-title">Riwayat Transaksi (30d)</span>
+            <span class="panel-title">Riwayat Transaksi (30 Hari)</span>
             <button type="button" class="btn-back-pos" onclick="switchModule('kasir')">← Kasir</button>
           </div>
           <table class="data-table">
             <thead>
-              <tr><th>Struk</th><th>Jam</th><th>Tamu</th><th>Total</th><th>QR</th></tr>
+              <tr><th>Struk</th><th>Waktu</th><th>Pelanggan</th><th>Total</th><th>QR</th></tr>
             </thead>
             <tbody id="historyTableBody"></tbody>
           </table>
         </div>
 
-        <!-- Absensi: Kunci Kas Awal (PIN Owner 8021) & Jam Masuk Kasir Terpisah -->
+        <!-- Absensi: Kunci Kas Awal (PIN Pemilik) & Jam Masuk Kasir Terpisah -->
         <div class="secondary-panel" id="panel-absensi">
           <div class="panel-head">
             <span class="panel-title">Absensi Shift</span>
@@ -552,7 +552,7 @@
           </div>
 
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-            <img id="kasirPhotoImg" class="kasir-photo-preview" src="" alt="Kasir" />
+            <img id="kasirPhotoImg" class="kasir-photo-preview" src="" alt="Foto Kasir" />
             <div style="font-size:12px;color:#4b5563;">
               <div>Kasir: <strong id="shiftKasirName">vW Digital Pos</strong> • <strong style="color:#16a34a;">Aktif</strong></div>
               <div style="font-size:11px;color:#6b7280;margin-top:2px;">Shift: <strong id="activeShiftDisplay">Pagi</strong> • Kas Awal Terkunci: <strong id="lockedOpeningCashLabel">Rp 0</strong></div>
@@ -560,17 +560,17 @@
           </div>
 
           <div class="form-group">
-            <label>Kasir</label>
+            <label>Nama Kasir</label>
             <input type="text" id="inputKasirNama" value="vW Digital Pos" oninput="syncKasirNama()" />
           </div>
 
           <div class="form-group">
-            <label>Foto</label>
+            <label>Foto Kasir</label>
             <input type="file" id="inputKasirFoto" accept="image/*" onchange="handleKasirPhotoChange(event)" />
           </div>
 
           <div class="form-group">
-            <label>Shift</label>
+            <label>Pilihan Shift</label>
             <select id="selectShiftKasir" onchange="syncShiftPilihan()">
               <option value="Pagi">Pagi</option>
               <option value="Siang">Siang</option>
@@ -578,13 +578,13 @@
             </select>
           </div>
 
-          <!-- Bagian 1: Kunci Kas Awal (Khusus PIN Owner 8021) -->
+          <!-- Bagian 1: Kunci Kas Awal (Khusus PIN Pemilik) -->
           <div class="owner-cash-box">
             <div class="form-group" style="margin-bottom:8px;">
-              <label>Kas Awal Shift (Rp) — Khusus Owner (PIN 8021)</label>
+              <label>Kas Awal Shift (Rp.)</label>
               <input type="number" id="inputOpeningCash" value="0" min="0" />
             </div>
-            <button type="button" class="btn-cancel" style="width:100%;font-weight:700;" onclick="openOpeningCashPinModal()">Kunci Kas Awal (PIN Owner)</button>
+            <button type="button" class="btn-cancel" style="width:100%;font-weight:700;" onclick="openOpeningCashPinModal()">Kunci Kas Awal (PIN Pemilik)</button>
           </div>
 
           <!-- Bagian 2: Jam Masuk Kasir (Terpisah) -->
@@ -593,8 +593,8 @@
           </div>
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn-cancel" onclick="catatJamPulang()">Pulang</button>
-            <button type="button" class="btn-cancel" onclick="catatAbsensi()">In / Out</button>
+            <button type="button" class="btn-cancel" onclick="catatJamPulang()">Jam Pulang</button>
+            <button type="button" class="btn-cancel" onclick="catatAbsensi()">Masuk / Keluar</button>
           </div>
 
           <div id="absensiLog" style="margin-top:10px;font-size:11.5px;color:#374151;"></div>
@@ -603,11 +603,11 @@
         <!-- Ringkasan Omzet per Shift -->
         <div class="secondary-panel" id="panel-keuangan">
           <div class="panel-head">
-            <span class="panel-title">Omzet per Shift (30d)</span>
+            <span class="panel-title">Omzet per Shift (30 Hari)</span>
             <button type="button" class="btn-back-pos" onclick="switchModule('kasir')">← Kasir</button>
           </div>
           <p style="font-size:12px;">Total Omzet: <strong id="keuanganOmzet" style="color:#16a34a;">Rp 0</strong></p>
-          <p style="font-size:12px;">Transaksi: <strong id="keuanganCount">0</strong></p>
+          <p style="font-size:12px;">Jumlah Transaksi: <strong id="keuanganCount">0</strong></p>
           <div class="shift-omzet-box">
             <div class="shift-omzet-row"><span>Shift Pagi</span><strong id="omzetShiftPagi">Rp 0</strong></div>
             <div class="shift-omzet-row"><span>Shift Siang</span><strong id="omzetShiftSiang">Rp 0</strong></div>
@@ -618,22 +618,22 @@
         <!-- Stok -->
         <div class="secondary-panel" id="panel-stok">
           <div class="panel-head">
-            <span class="panel-title">Stok Menu & Bahan</span>
+            <span class="panel-title">Stok Menu &amp; Bahan Baku</span>
             <button type="button" class="btn-back-pos" onclick="switchModule('kasir')">← Kasir</button>
           </div>
           <table class="data-table">
-            <thead><tr><th>Menu</th><th>Kat</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr></thead>
+            <thead><tr><th>Menu</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr></thead>
             <tbody id="stockTableBody"></tbody>
           </table>
 
           <div style="margin-top:14px;font-size:12.5px;font-weight:800;">Bahan Baku</div>
           <table class="data-table" style="margin-top:6px;">
-            <thead><tr><th>Bahan</th><th>Stok</th><th>Min</th></tr></thead>
+            <thead><tr><th>Bahan</th><th>Stok</th><th>Batas Minimum</th></tr></thead>
             <tbody id="ingredientStockBody"></tbody>
           </table>
         </div>
 
-        <!-- Satu Menu Pusat Rekapan/Riwayat Kas Awal, Tunai Masuk, Kembalian & Estimasi Kas Akhir (30 Hari) -->
+        <!-- Pusat Rekapan/Riwayat Kas Awal, Tunai Masuk, Kembalian & Estimasi Kas Akhir (30 Hari) -->
         <div class="secondary-panel" id="panel-laporan">
           <div class="panel-head">
             <span class="panel-title">Rekapan / Riwayat 30 Hari</span>
@@ -659,7 +659,7 @@
             </div>
           </div>
 
-          <p style="font-size:12px;margin:6px 0;">Outlet: <strong id="lapOutletName">vW Digital Pos</strong> • Omzet: <strong id="lapGross">Rp 0</strong> • PB1: <strong id="lapTax">Rp 0</strong></p>
+          <p style="font-size:12px;margin:6px 0;">Gerai: <strong id="lapOutletName">vW Digital Pos</strong> • Omzet: <strong id="lapGross">Rp 0</strong> • PB1: <strong id="lapTax">Rp 0</strong></p>
 
           <div class="report-period-tabs">
             <button type="button" class="cat-pill active" id="tab-hari" onclick="selectReportPeriod('hari')">Harian</button>
@@ -673,18 +673,18 @@
     </div>
   </div>
 
-  <!-- Modal PIN Owner (Refresh 2630 & Kunci Kas Awal Shift 8021) -->
+  <!-- Modal PIN Pemilik -->
   <div class="modal-backdrop" id="pinAuthModal">
     <div class="modal-box">
-      <h3 class="modal-title" id="pinAuthTitle">PIN Owner</h3>
-      <p id="pinAuthDesc" style="font-size:12px;color:#4b5563;margin-top:0;">Khusus owner outlet.</p>
+      <h3 class="modal-title" id="pinAuthTitle">PIN Pemilik</h3>
+      <p id="pinAuthDesc" style="font-size:12px;color:#4b5563;margin-top:0;">Khusus pemilik gerai.</p>
       <div class="form-group">
-        <label id="pinAuthLabel">PIN Owner</label>
+        <label id="pinAuthLabel">PIN Pemilik</label>
         <input type="password" id="pinAuthInput" maxlength="8" placeholder="••••" />
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="closeModal('pinAuthModal')">Batal</button>
-        <button type="button" class="btn-confirm" onclick="submitPinAuth()">OK</button>
+        <button type="button" class="btn-confirm" onclick="submitPinAuth()">Konfirmasi</button>
       </div>
     </div>
   </div>
@@ -692,14 +692,14 @@
   <!-- Modal Varian -->
   <div class="modal-backdrop" id="variantModal">
     <div class="modal-box">
-      <h3 class="modal-title" id="variantModalTitle">Varian</h3>
+      <h3 class="modal-title" id="variantModalTitle">Pilihan Varian</h3>
       <div class="form-group">
-        <label>Racikan</label>
+        <label>Varian</label>
         <select id="variantOptionSelect">
           <option value="Reguler|0">Reguler (+Rp 0)</option>
-          <option value="Less Ice / Less Sugar|0">Less Ice / Less Sugar (+Rp 0)</option>
-          <option value="Extra Mix|+3000">Extra Mix (+Rp 3.000)</option>
-          <option value="Large Cup|+4000">Large Cup (+Rp 4.000)</option>
+          <option value="Kurang Es / Kurang Gula|0">Kurang Es / Kurang Gula (+Rp 0)</option>
+          <option value="Ekstra Campuran|+3000">Ekstra Campuran (+Rp 3.000)</option>
+          <option value="Ukuran Besar|+4000">Ukuran Besar (+Rp 4.000)</option>
         </select>
       </div>
       <div class="form-group">
@@ -708,7 +708,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="closeModal('variantModal')">Batal</button>
-        <button type="button" class="btn-confirm" onclick="confirmAddVariantItem()">Tambah</button>
+        <button type="button" class="btn-confirm" onclick="confirmAddVariantItem()">Tambahkan</button>
       </div>
     </div>
   </div>
@@ -716,13 +716,13 @@
   <!-- Modal Pembayaran -->
   <div class="modal-backdrop" id="paymentModal">
     <div class="modal-box">
-      <h3 class="modal-title">Bayar</h3>
+      <h3 class="modal-title">Pembayaran</h3>
       <div class="form-group">
-        <label>Total</label>
+        <label>Total Tagihan</label>
         <input type="text" id="payModalTotal" readonly />
       </div>
       <div class="form-group">
-        <label>Metode</label>
+        <label>Metode Pembayaran</label>
         <select id="payMethodSelect">
           <option value="Tunai (Cash)">Tunai</option>
           <option value="QRIS">QRIS</option>
@@ -730,33 +730,33 @@
         </select>
       </div>
       <div class="form-group">
-        <label>Tunai Diterima (Rp)</label>
+        <label>Tunai Diterima (Rp.)</label>
         <input type="number" id="payCashInput" placeholder="0" oninput="updatePayChange()" />
         <div class="cash-controls-row">
-          <button type="button" class="cat-pill uang-pas-btn" onclick="setQuickCashExact()">Pas</button>
+          <button type="button" class="cat-pill uang-pas-btn" onclick="setQuickCashExact()">Uang Pas</button>
           <div class="nominal-stacks-grid">
             <div class="nominal-stack-col">
-              <button type="button" class="cat-pill" onclick="setQuickCashVal(20000)">20k<span class="cash-plus">+</span></button>
-              <button type="button" class="cat-pill" onclick="setQuickCashVal(-20000)">20k<span class="cash-minus">-</span></button>
+              <button type="button" class="cat-pill" onclick="setQuickCashVal(20000)">20rb<span class="cash-plus">+</span></button>
+              <button type="button" class="cat-pill" onclick="setQuickCashVal(-20000)">20rb<span class="cash-minus">-</span></button>
             </div>
             <div class="nominal-stack-col">
-              <button type="button" class="cat-pill" onclick="setQuickCashVal(50000)">50k<span class="cash-plus">+</span></button>
-              <button type="button" class="cat-pill" onclick="setQuickCashVal(-50000)">50k<span class="cash-minus">-</span></button>
+              <button type="button" class="cat-pill" onclick="setQuickCashVal(50000)">50rb<span class="cash-plus">+</span></button>
+              <button type="button" class="cat-pill" onclick="setQuickCashVal(-50000)">50rb<span class="cash-minus">-</span></button>
             </div>
             <div class="nominal-stack-col">
-              <button type="button" class="cat-pill" onclick="setQuickCashVal(100000)">100k<span class="cash-plus">+</span></button>
-              <button type="button" class="cat-pill" onclick="setQuickCashVal(-100000)">100k<span class="cash-minus">-</span></button>
+              <button type="button" class="cat-pill" onclick="setQuickCashVal(100000)">100rb<span class="cash-plus">+</span></button>
+              <button type="button" class="cat-pill" onclick="setQuickCashVal(-100000)">100rb<span class="cash-minus">-</span></button>
             </div>
           </div>
         </div>
       </div>
       <div class="form-group">
-        <label>Kembali</label>
+        <label>Kembalian</label>
         <input type="text" id="payModalChange" readonly />
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="closeModal('paymentModal')">Batal</button>
-        <button type="button" class="btn-confirm" id="btnConfirmPay" onclick="confirmPayment()">Selesai</button>
+        <button type="button" class="btn-confirm" id="btnConfirmPay" onclick="confirmPayment()">Selesaikan</button>
       </div>
     </div>
   </div>
@@ -764,10 +764,10 @@
   <!-- Modal Struk & QR -->
   <div class="modal-backdrop" id="receiptModal">
     <div class="modal-box">
-      <h3 class="modal-title">Struk</h3>
+      <h3 class="modal-title">Struk Pembayaran</h3>
       <div class="receipt-paper" id="receiptPaperContent"></div>
       <div class="modal-footer">
-        <button type="button" class="btn-cancel" onclick="copyReceiptText()">Salin</button>
+        <button type="button" class="btn-cancel" onclick="copyReceiptText()">Salin Teks</button>
         <button type="button" class="btn-cancel" onclick="closeModal('receiptModal')">Tutup</button>
         <button type="button" class="btn-confirm" onclick="window.print()">Cetak</button>
       </div>
@@ -777,13 +777,13 @@
   <!-- Modal Akun -->
   <div class="modal-backdrop" id="accountModal">
     <div class="modal-box">
-      <h3 class="modal-title">Akun</h3>
+      <h3 class="modal-title">Pengaturan Akun</h3>
       <div class="form-group">
-        <label>Nama</label>
+        <label>Nama Akun</label>
         <input type="text" id="inputClientName" value="vW Digital Pos" />
       </div>
       <div class="form-group">
-        <label>Role</label>
+        <label>Peran &amp; Gerai</label>
         <input type="text" id="inputClientRole" value="Admin • BOOTH-01" />
       </div>
       <div class="modal-footer">
@@ -793,23 +793,23 @@
     </div>
   </div>
 
-  <!-- Modal Outlet & PB1 -->
+  <!-- Modal Gerai & PB1 -->
   <div class="modal-backdrop" id="outletModal">
     <div class="modal-box">
-      <h3 class="modal-title">Booth & PB1</h3>
+      <h3 class="modal-title">Pengaturan Gerai &amp; PB1</h3>
       <div class="form-group">
-        <label>Kode Booth</label>
+        <label>Kode Gerai</label>
         <input type="text" id="inputBoothCode" value="BOOTH-01" />
       </div>
       <div class="form-group">
-        <label>Lisensi</label>
+        <label>Status Lisensi</label>
         <select id="selectBoothLicense">
           <option value="true">Aktif</option>
           <option value="false">Nonaktif</option>
         </select>
       </div>
       <div class="form-group">
-        <label>PB1 (%)</label>
+        <label>Tarif PB1 (%)</label>
         <input type="number" id="inputTaxRate" value="0" min="0" max="30" />
       </div>
       <div class="modal-footer">
@@ -822,10 +822,10 @@
   <!-- Modal Pelanggan -->
   <div class="modal-backdrop" id="customerModal">
     <div class="modal-box">
-      <h3 class="modal-title">Tamu</h3>
+      <h3 class="modal-title">Data Pelanggan</h3>
       <div class="form-group">
-        <label>Nama / Meja</label>
-        <input type="text" id="inputCustomerName" value="Walk-in" />
+        <label>Nama Pelanggan / Meja</label>
+        <input type="text" id="inputCustomerName" value="Pelanggan Umum" />
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="closeModal('customerModal')">Batal</button>
@@ -837,9 +837,9 @@
   <!-- Modal Tambah Produk -->
   <div class="modal-backdrop" id="productModal">
     <div class="modal-box">
-      <h3 class="modal-title">+ Produk</h3>
+      <h3 class="modal-title">Tambah Produk</h3>
       <div class="form-group">
-        <label>Nama</label>
+        <label>Nama Produk</label>
         <input type="text" id="newProdName" placeholder="Matcha Latte" />
       </div>
       <div class="form-group">
@@ -854,15 +854,15 @@
         </select>
       </div>
       <div class="form-group">
-        <label>Harga (Rp)</label>
+        <label>Harga (Rp.)</label>
         <input type="number" id="newProdPrice" placeholder="18000" />
       </div>
       <div class="form-group">
-        <label>Stok</label>
+        <label>Stok Awal</label>
         <input type="number" id="newProdStock" value="25" min="0" />
       </div>
       <div class="form-group">
-        <label>Foto</label>
+        <label>Foto Produk</label>
         <input type="file" id="newProdPhotoFile" accept="image/*" onchange="previewNewProductPhoto(event)" />
         <img id="newProdPhotoPreview" class="prod-thumb-preview" src="" alt="" style="display:none;" />
       </div>
@@ -876,10 +876,10 @@
   <!-- Modal Edit Produk -->
   <div class="modal-backdrop" id="editProductModal">
     <div class="modal-box">
-      <h3 class="modal-title">Edit Produk</h3>
+      <h3 class="modal-title">Sunting Produk</h3>
       <input type="hidden" id="editProdId" />
       <div class="form-group">
-        <label>Nama</label>
+        <label>Nama Produk</label>
         <input type="text" id="editProdName" />
       </div>
       <div class="form-group">
@@ -894,7 +894,7 @@
         </select>
       </div>
       <div class="form-group">
-        <label>Harga (Rp)</label>
+        <label>Harga (Rp.)</label>
         <input type="number" id="editProdPrice" />
       </div>
       <div class="form-group">
@@ -902,7 +902,7 @@
         <input type="number" id="editProdStock" min="0" />
       </div>
       <div class="form-group">
-        <label>Foto</label>
+        <label>Foto Produk</label>
         <input type="file" id="editProdPhotoFile" accept="image/*" onchange="previewEditProductPhoto(event)" />
         <img id="editProdPhotoPreview" class="prod-thumb-preview" src="" alt="" />
       </div>
@@ -917,10 +917,10 @@
   <div class="modal-backdrop" id="closeOutletModal">
     <div class="modal-box">
       <h3 class="modal-title">Tutup Shift</h3>
-      <p style="font-size:12px;color:#4b5563;">Tutup shift & reset tiket aktif?</p>
+      <p style="font-size:12px;color:#4b5563;">Apakah Anda yakin ingin menutup shift dan mengosongkan pesanan aktif?</p>
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="closeModal('closeOutletModal')">Batal</button>
-        <button type="button" class="btn-confirm" onclick="confirmCloseOutlet()">Ya, Tutup</button>
+        <button type="button" class="btn-confirm" onclick="confirmCloseOutlet()">Ya, Tutup Shift</button>
       </div>
     </div>
   </div>
@@ -933,7 +933,7 @@
     const STORAGE_KEY = "vw_digital_pos_state_v1";
     const RETENTION_30_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
-    /* PIN Khusus Owner: Refresh & Cadangan (2630) + Kunci Kas Awal Shift (8021) */
+    /* PIN Khusus Pemilik Gerai */
     const REFRESH_PIN = "2630";
     const REFRESH_PIN_BACKUP = "2630";
     const OWNER_OPENING_CASH_PIN = "8021";
@@ -950,7 +950,7 @@
     let isPaying = false;
 
     const CATEGORIES = ["Semua", "Makanan", "Minuman", "Snack", "Dessert", "Alacarte", "Super Deal"];
-    const DINING_MODES = ["Dine-in", "Takeaway", "Delivery"];
+    const DINING_MODES = ["Makan di Tempat", "Bawa Pulang", "Pengantaran"];
 
     function brandLogoSvgMarkup(sizePx = 22) {
       return `<svg style="width:${sizePx}px;height:${sizePx}px;flex-shrink:0;" viewBox="0 0 28 28" fill="none"><path d="M5 19L12.5 6L16.5 13L13 19H5Z" fill="#22c55e"/><path d="M14.5 22L22 9L24.5 13.5L19.5 22H14.5Z" fill="#16a34a"/></svg>`;
@@ -1085,7 +1085,7 @@
     let taxRate = 0;
     let clientName = "vW Digital Pos";
     let clientRole = "Admin • BOOTH-01";
-    let customerName = "Walk-in";
+    let customerName = "Pelanggan Umum";
 
     let kasirNama = "vW Digital Pos";
     let kasirFotoUrl = kasirAvatarDefault("vW Digital Pos");
@@ -1096,7 +1096,7 @@
     let activeReportPeriod = "hari";
 
     let orderItems = [
-      { id: "oi-1", productId: "p1", name: "Pure Matcha", qty: 1, unitPrice: 18000, discount: 0, addons: [{ label: "Less Ice", price: 0 }], note: "" }
+      { id: "oi-1", productId: "p1", name: "Pure Matcha", qty: 1, unitPrice: 18000, discount: 0, addons: [{ label: "Kurang Es", price: 0 }], note: "" }
     ];
 
     let salesHistory = [];
@@ -1161,7 +1161,7 @@
       if (!pendingPinConfig) return;
       const entered = (document.getElementById("pinAuthInput").value || "").trim();
       if (!(pendingPinConfig.allowedPins || []).includes(entered)) {
-        alert("PIN owner salah.");
+        alert("PIN pemilik tidak sesuai.");
         return;
       }
       const action = pendingPinConfig.onSuccess;
@@ -1172,9 +1172,9 @@
 
     function openRefreshPinModal() {
       openPinModal(
-        "PIN Owner • Refresh",
-        "Khusus owner saat server berat. Data 30 hari tetap aman.",
-        "PIN Owner",
+        "PIN Pemilik • Muat Ulang",
+        "Khusus pemilik gerai saat server lambat. Data 30 hari tetap tersimpan.",
+        "PIN Pemilik",
         [REFRESH_PIN, REFRESH_PIN_BACKUP],
         () => { saveLocalBackup(); window.location.reload(); }
       );
@@ -1183,9 +1183,9 @@
     function openOpeningCashPinModal() {
       const cash = Math.max(0, Number(document.getElementById("inputOpeningCash").value || 0));
       openPinModal(
-        "PIN Owner • Kunci Kas Awal",
-        "Kunci kas awal " + rupiah(cash) + " agar tidak diubah kasir.",
-        "PIN Owner",
+        "PIN Pemilik • Kunci Kas Awal",
+        "Kunci kas awal sebesar " + rupiah(cash) + " agar tidak diubah oleh kasir.",
+        "PIN Pemilik",
         [OWNER_OPENING_CASH_PIN],
         () => executeLockOpeningCash(cash)
       );
@@ -1196,7 +1196,7 @@
       document.getElementById("lockedOpeningCashLabel").textContent = rupiah(lockedOpeningCash);
       saveLocalBackup();
       refreshSecondaryTables();
-      alert("Kas awal terkunci: " + rupiah(lockedOpeningCash));
+      alert("Kas awal telah dikunci: " + rupiah(lockedOpeningCash));
     }
 
     async function catatJamMasukKasir() {
@@ -1284,7 +1284,7 @@
 
         if (!booth && !boothErr) {
           const { data: inserted } = await vwSupabase
-            .from("booths").upsert({ code: activeBoothCode, name: "Booth", is_active: true }, { onConflict: "code" }).select().single();
+            .from("booths").upsert({ code: activeBoothCode, name: "Gerai", is_active: true }, { onConflict: "code" }).select().single();
           booth = inserted;
         }
 
@@ -1296,7 +1296,7 @@
         activeBoothId = booth.id;
         boothLicenseActive = booth.is_active !== false;
         updateLicenseSelectUI();
-        setDbBadge(true, boothLicenseActive ? "DB: " + booth.code : "Off: " + booth.code, !boothLicenseActive);
+        setDbBadge(true, boothLicenseActive ? "DB: " + booth.code : "Nonaktif: " + booth.code, !boothLicenseActive);
 
         const { data: remoteProducts } = await vwSupabase
           .from("products").select("id, name, category, base_price").eq("booth_id", activeBoothId).order("created_at", { ascending: true });
@@ -1399,9 +1399,9 @@
           <div class="product-name">${p.name}</div>
           <div class="product-price">${rupiah(p.price)}</div>
           <div class="product-stock-tag">Stok: ${p.stock}</div>
-          <button type="button" class="product-edit-btn" onclick="openEditProductModal(event, '${p.id}')">Edit</button>
+          <button type="button" class="product-edit-btn" onclick="openEditProductModal(event, '${p.id}')">Sunting</button>
         </div>
-      `).join("") + `<div class="add-product-card" onclick="openModal('productModal')" title="Tambah">+</div>`;
+      `).join("") + `<div class="add-product-card" onclick="openModal('productModal')" title="Tambah Produk">+</div>`;
     }
 
     async function previewNewProductPhoto(event) {
@@ -1441,7 +1441,7 @@
       const stock = Math.max(0, Number(document.getElementById("editProdStock").value || 0));
       const photoFile = document.getElementById("editProdPhotoFile").files?.[0];
 
-      if (!name || price <= 0) return alert("Nama dan harga wajib diisi.");
+      if (!name || price <= 0) return alert("Nama produk dan harga wajib diisi.");
 
       const prod = products.find(p => p.id === prodId);
       if (prod) {
@@ -1495,7 +1495,7 @@
     function renderOrderTicket() {
       const container = document.getElementById("orderLinesContainer");
       if (!orderItems.length) {
-        container.innerHTML = `<div style="text-align:center;color:#9ca3af;font-size:11.5px;padding:24px 8px;">Tiket kosong</div>`;
+        container.innerHTML = `<div style="text-align:center;color:#9ca3af;font-size:11.5px;padding:24px 8px;">Belum ada pesanan</div>`;
       } else {
         container.innerHTML = orderItems.map((item, idx) => {
           const addonSum = item.addons.reduce((s, a) => s + a.price, 0);
@@ -1544,15 +1544,15 @@
 
     function simpanPesanan() {
       const { grandTotal } = calculateOrderTotals();
-      if (grandTotal <= 0) return alert("Pilih menu dulu.");
+      if (grandTotal <= 0) return alert("Silakan pilih menu terlebih dahulu.");
       saveLocalBackup();
-      alert("Tersimpan (" + rupiah(grandTotal) + ").");
+      alert("Pesanan disimpan (" + rupiah(grandTotal) + ").");
     }
 
     function openPaymentModal() {
-      if (!boothLicenseActive) return alert("Lisensi nonaktif.");
+      if (!boothLicenseActive) return alert("Lisensi gerai sedang tidak aktif.");
       const { grandTotal } = calculateOrderTotals();
-      if (grandTotal <= 0) return alert("Tiket kosong.");
+      if (grandTotal <= 0) return alert("Daftar pesanan masih kosong.");
       document.getElementById("payModalTotal").value = rupiah(grandTotal);
       document.getElementById("payCashInput").value = 0;
       updatePayChange();
@@ -1599,8 +1599,8 @@
         `${trx.receiptNo} | ${trx.dateStr || ""} ${trx.timeStr || ""}`,
         "--------------------", itemLines, "--------------------",
         `TOTAL: ${rupiah(trx.total)}`,
-        `Bayar: ${rupiah(trx.paid ?? trx.total)} | Kembali: ${rupiah(trx.change || 0)}`,
-        "Struk digital"
+        `Dibayar: ${rupiah(trx.paid ?? trx.total)} | Kembalian: ${rupiah(trx.change || 0)}`,
+        "Struk digital sah"
       ].join("\n");
     }
 
@@ -1620,17 +1620,17 @@
           <div class="receipt-brand-row">${brandLogoSvgMarkup(22)}<span class="receipt-brand-name">vW Digital Pos</span></div>
           <div class="receipt-outlet-sub">${trx.outletName || clientName} • ${trx.boothCode || activeBoothCode}</div>
         </div>
-        <div class="receipt-meta-row"><span>No</span><strong>${trx.receiptNo}</strong></div>
+        <div class="receipt-meta-row"><span>Nomor</span><strong>${trx.receiptNo}</strong></div>
         <div class="receipt-meta-row"><span>Waktu</span><span>${trx.dateStr || ""} ${trx.timeStr || ""}</span></div>
         <div class="receipt-meta-row"><span>Kasir</span><span>${trx.cashierName || kasirNama} (${trx.shift || kasirShift})</span></div>
         <div class="receipt-items-box">${itemsHtml}</div>
         <div class="receipt-total-row grand"><span>TOTAL</span><span>${rupiah(trx.total)}</span></div>
-        <div class="receipt-total-row"><span>Bayar</span><span>${rupiah(trx.paid ?? trx.total)}</span></div>
-        <div class="receipt-total-row"><span>Kembali</span><span>${rupiah(trx.change || 0)}</span></div>
+        <div class="receipt-total-row"><span>Dibayar</span><span>${rupiah(trx.paid ?? trx.total)}</span></div>
+        <div class="receipt-total-row"><span>Kembalian</span><span>${rupiah(trx.change || 0)}</span></div>
         <div class="receipt-qr-box">
-          <div class="qr-scan-title">Scan QR</div>
+          <div class="qr-scan-title">Pindai QR</div>
           <div class="qr-scan-sub">Bukti transaksi</div>
-          <img class="receipt-qr-img" src="${qrUrl}" alt="QR" />
+          <img class="receipt-qr-img" src="${qrUrl}" alt="Kode QR Struk" />
           <div class="qr-bottom-caption">Struk digital</div>
         </div>
         <div class="receipt-footer-note"><strong>vW Digital Pos</strong></div>
@@ -1640,7 +1640,7 @@
 
     async function copyReceiptText() {
       const text = buildReceiptPlainText(latestReceiptTrx);
-      try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); return alert("Teks disalin."); } } catch (e) {}
+      try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); return alert("Teks struk berhasil disalin."); } } catch (e) {}
       alert(text);
     }
 
@@ -1651,7 +1651,7 @@
       const { totalHarga, pb1, pembulatan, grandTotal } = calculateOrderTotals();
       const cash = Number(document.getElementById("payCashInput").value || 0);
       const payMethod = document.getElementById("payMethodSelect").value;
-      if (cash < grandTotal) return alert("Tunai kurang.");
+      if (cash < grandTotal) return alert("Nominal tunai kurang dari total tagihan.");
 
       isPaying = true;
       const btnPay = document.getElementById("btnConfirmPay");
@@ -1734,14 +1734,14 @@
       }
       boothLicenseActive = nextActive;
       if (activeBoothId) await vwSupabase.from("booths").update({ is_active: boothLicenseActive }).eq("id", activeBoothId);
-      setDbBadge(Boolean(activeBoothId), boothLicenseActive ? "DB: " + activeBoothCode : "Off: " + activeBoothCode, !boothLicenseActive);
+      setDbBadge(Boolean(activeBoothId), boothLicenseActive ? "DB: " + activeBoothCode : "Nonaktif: " + activeBoothCode, !boothLicenseActive);
       saveLocalBackup();
       calculateOrderTotals();
       closeModal("outletModal");
     }
 
     function saveCustomerName() {
-      customerName = document.getElementById("inputCustomerName").value.trim() || "Walk-in";
+      customerName = document.getElementById("inputCustomerName").value.trim() || "Pelanggan Umum";
       document.getElementById("customerLabel").textContent = customerName;
       saveLocalBackup();
       closeModal("customerModal");
@@ -1753,7 +1753,7 @@
       const price = Number(document.getElementById("newProdPrice").value || 0);
       const stock = Math.max(0, Number(document.getElementById("newProdStock").value || 20));
       const photoFile = document.getElementById("newProdPhotoFile").files?.[0];
-      if (!name || price <= 0) return alert("Nama & harga wajib diisi.");
+      if (!name || price <= 0) return alert("Nama produk dan harga wajib diisi.");
 
       let prodId = "p-" + Date.now();
       if (activeBoothId) {
@@ -1794,7 +1794,7 @@
       saveLocalBackup();
       renderOrderTicket();
       closeModal("closeOutletModal");
-      alert("Shift ditutup.");
+      alert("Shift telah ditutup.");
     }
 
     function syncKasirNama() {
@@ -1834,7 +1834,7 @@
       const nowObj = new Date();
       const jam = nowObj.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       recordShiftCashSnapshot(nowObj, jam);
-      attendanceRecords.unshift({ nama: kasirNama, shift: kasirShift, jenis: "Pulang", jam, timestamp: nowObj.getTime() });
+      attendanceRecords.unshift({ nama: kasirNama, shift: kasirShift, jenis: "Jam Pulang", jam, timestamp: nowObj.getTime() });
       renderAttendanceLog();
       saveLocalBackup();
       refreshSecondaryTables();
@@ -1847,7 +1847,7 @@
     function catatAbsensi() {
       const nowObj = new Date();
       const jam = nowObj.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      attendanceRecords.unshift({ nama: kasirNama, shift: kasirShift, jenis: "In / Out", jam, timestamp: nowObj.getTime() });
+      attendanceRecords.unshift({ nama: kasirNama, shift: kasirShift, jenis: "Masuk / Keluar", jam, timestamp: nowObj.getTime() });
       renderAttendanceLog();
       saveLocalBackup();
     }
@@ -1892,16 +1892,16 @@
               <td><strong>${rupiah(sc.kasAkhir)}</strong></td>
             </tr>
           `).join("")
-        : `<tr><td colspan="6" style="text-align:center;color:#9ca3af;">Belum ada riwayat tutup/pulang shift.</td></tr>`;
+        : `<tr><td colspan="6" style="text-align:center;color:#9ca3af;">Belum ada riwayat penutupan shift.</td></tr>`;
 
       box.innerHTML = `
         <div class="report-card-box">
-          <div><strong>Omzet: ${rupiah(periodOmzet)}</strong> • PB1: <strong>${rupiah(periodTax)}</strong> • Trx: <strong>${filtered.length}</strong></div>
-          <div style="margin-top:4px;font-size:11px;color:#4b5563;">Kas Awal ${rupiah(kasAwal)} + Tunai ${rupiah(tunaiMasuk)} − Kembali ${rupiah(kembalian)} = <strong>${rupiah(kasAkhir)}</strong></div>
+          <div><strong>Omzet: ${rupiah(periodOmzet)}</strong> • PB1: <strong>${rupiah(periodTax)}</strong> • Transaksi: <strong>${filtered.length}</strong></div>
+          <div style="margin-top:4px;font-size:11px;color:#4b5563;">Kas Awal ${rupiah(kasAwal)} + Tunai ${rupiah(tunaiMasuk)} − Kembalian ${rupiah(kembalian)} = <strong>${rupiah(kasAkhir)}</strong></div>
         </div>
-        <div style="margin-top:10px;font-size:12px;font-weight:800;">Riwayat Shift Kas (30d)</div>
+        <div style="margin-top:10px;font-size:12px;font-weight:800;">Riwayat Kas per Shift (30 Hari)</div>
         <table class="data-table" style="margin-top:6px;">
-          <thead><tr><th>Waktu</th><th>Shift</th><th>Kas Awal</th><th>Tunai</th><th>Kembali</th><th>Kas Akhir</th></tr></thead>
+          <thead><tr><th>Waktu</th><th>Shift</th><th>Kas Awal</th><th>Tunai</th><th>Kembalian</th><th>Kas Akhir</th></tr></thead>
           <tbody>${shiftRows}</tbody>
         </table>
       `;
@@ -1916,12 +1916,12 @@
               <td><button type="button" class="product-edit-btn" onclick="openReceiptByIndex(${idx})">QR</button></td>
             </tr>
           `).join("")
-        : `<tr><td colspan="5" style="text-align:center;color:#9ca3af;">Kosong</td></tr>`;
+        : `<tr><td colspan="5" style="text-align:center;color:#9ca3af;">Belum ada transaksi</td></tr>`;
 
       document.getElementById("stockTableBody").innerHTML = products.map(p => `
         <tr>
           <td>${p.name}</td><td>${p.cat}</td><td>${rupiah(p.price)}</td><td>${p.stock}</td>
-          <td><button type="button" class="product-edit-btn" onclick="openEditProductModal(event, '${p.id}')">Edit</button></td>
+          <td><button type="button" class="product-edit-btn" onclick="openEditProductModal(event, '${p.id}')">Sunting</button></td>
         </tr>
       `).join("");
 
@@ -1929,7 +1929,7 @@
       if (ingBody) {
         ingBody.innerHTML = dbIngredients.length
           ? dbIngredients.map(g => `<tr><td>${g.name}</td><td>${g.stock_qty} ${g.unit}</td><td>${g.min_stock_qty} ${g.unit}</td></tr>`).join("")
-          : `<tr><td colspan="3" style="text-align:center;color:#9ca3af;">Kosong</td></tr>`;
+          : `<tr><td colspan="3" style="text-align:center;color:#9ca3af;">Belum ada data bahan baku</td></tr>`;
       }
 
       const cashSum = computeCashSummary30Days();
