@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#16a34a" />
   <meta name="description" content="Aplikasi kasir digital vW Digital Pos untuk pencatatan pesanan, pembayaran, stok, absensi shift, dan rekapan transaksi." />
-  <link rel="manifest" href='data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22vW%20Digital%20Pos%22%2C%22short_name%22%3A%22vW%20POS%22%2C%22description%22%3A%22Aplikasi%20kasir%20digital%20vW%20Digital%20Pos%20untuk%20pencatatan%20pesanan%2C%20pembayaran%2C%20stok%2C%20absensi%20shift%2C%20dan%20rekapan%20transaksi.%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f3f5f4%22%2C%22theme_color%22%3A%22%2316a34a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520width%3D%27192%27%2520height%3D%27192%27%2520viewBox%3D%270%200%2028%2028%27%253E%253Crect%2520width%3D%2728%27%2520height%3D%2728%27%2520rx%3D%276%27%2520fill%3D%27%252316a34a%27%2F%3E%253Cpath%2520d%3D%27M5%2019L12.5%206L16.5%2013L13%2019H5Z%27%2520fill%3D%27%23ffffff%27%2F%3E%253Cpath%3D%27M14.5%2022L22%209L24.5%2013.5L19.5%2022H14.5Z%27%2520fill%3D%27%23dcfce7%27%2F%3E%253C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%22%7D%2C%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520width%3D%27512%27%2520height%3D%27512%27%2520viewBox%3D%270%200%2028%2028%27%253E%253Crect%2520width%3D%2728%27%2520height%3D%2728%27%2520rx%3D%276%27%2520fill%3D%27%252316a34a%27%2F%3E%253Cpath%2520d%3D%27M5%2019L12.5%206L16.5%2013L13%2019H5Z%27%2520fill%3D%27%23ffffff%27%2F%3E%253Cpath%2520d%3D%27M14.5%2022L22%209L24.5%2013.5L19.5%2022H14.5Z%27%2520fill%3D%27%23dcfce7%27%2F%3E%253C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%22%7D%5D%7D' />
+  <link rel="manifest" href="/manifest.json" />
   <title>vW Digital Pos</title>
   <style>
     :root {
@@ -431,7 +431,7 @@
   </style>
 </head>
 <body>
-  <div class="pos-shell" id="mainPosShell">
+  <div class="pos-shell">
     <header class="topbar">
       <div class="topbar-left">
         <div class="brand-box">
@@ -460,7 +460,6 @@
       </div>
     </header>
 
-    <!-- Banner Otomatis Terkunci Saat Masa Aktif Booth Habis -->
     <div class="license-expired-banner" id="licenseExpiredBanner">
       <span id="licenseExpiredText">Masa aktif gerai telah berakhir. Sistem terkunci otomatis hingga kontrak diperpanjang oleh Pemilik vW Digital Pos.</span>
       <button type="button" class="btn-recheck-license" onclick="syncSupabaseInitial(true)">Cek Masa Aktif</button>
@@ -540,14 +539,12 @@
 
           <div class="summary-table">
             <div class="summary-line"><span>Subtotal</span><span id="summaryTotalHarga">Rp 0</span></div>
-            <div class="summary-line"><span>Total Sebelum Pajak</span><span id="summarySebelumPajak">Rp 0</span></div>
             <div class="summary-line"><span>PB1</span><span id="summaryPb1">Rp 0</span></div>
-            <div class="summary-line"><span>Pembulatan</span><span id="summaryPembulatan">Rp 0</span></div>
             <div class="summary-line bold-total"><span>Total Tagihan</span><span id="summaryGrandTotal">Rp 0</span></div>
           </div>
 
           <div class="order-actions">
-            <button type="button" class="btn-save-order" id="btnSaveOrder" onclick="simpanPesanan()">Simpan Pesanan</button>
+            <button type="button" class="btn-save-order" onclick="simpanPesanan()">Simpan Pesanan</button>
             <button type="button" class="btn-pay-order" id="btnOpenPayModal" onclick="openPaymentModal()">Bayar</button>
           </div>
         </div>
@@ -569,7 +566,6 @@
           <div class="product-grid" id="productGrid"></div>
         </div>
 
-        <!-- Riwayat Transaksi 30 Hari -->
         <div class="secondary-panel" id="panel-riwayat">
           <div class="panel-head">
             <span class="panel-title">Riwayat Transaksi (30 Hari)</span>
@@ -583,7 +579,6 @@
           </table>
         </div>
 
-        <!-- Absensi: Kunci Kas Awal (PIN Pemilik) & Jam Masuk Kasir Terpisah -->
         <div class="secondary-panel" id="panel-absensi">
           <div class="panel-head">
             <span class="panel-title">Absensi Shift</span>
@@ -617,7 +612,6 @@
             </select>
           </div>
 
-          <!-- Bagian 1: Kunci Kas Awal (Khusus PIN Pemilik) -->
           <div class="owner-cash-box">
             <div class="form-group" style="margin-bottom:8px;">
               <label>Kas Awal Shift (Rp.)</label>
@@ -626,7 +620,6 @@
             <button type="button" class="btn-cancel" style="width:100%;font-weight:700;" onclick="openOpeningCashPinModal()">Kunci Kas Awal (PIN Pemilik)</button>
           </div>
 
-          <!-- Bagian 2: Jam Masuk Kasir (Terpisah) -->
           <div class="jam-masuk-box">
             <button type="button" class="btn-confirm" style="width:100%;" onclick="catatJamMasukKasir()">Jam Masuk</button>
           </div>
@@ -639,7 +632,6 @@
           <div id="absensiLog" style="margin-top:10px;font-size:11.5px;color:#374151;"></div>
         </div>
 
-        <!-- Ringkasan Omzet per Shift -->
         <div class="secondary-panel" id="panel-keuangan">
           <div class="panel-head">
             <span class="panel-title">Omzet per Shift (30 Hari)</span>
@@ -654,7 +646,6 @@
           </div>
         </div>
 
-        <!-- Stok -->
         <div class="secondary-panel" id="panel-stok">
           <div class="panel-head">
             <span class="panel-title">Stok Menu &amp; Bahan Baku</span>
@@ -672,7 +663,6 @@
           </table>
         </div>
 
-        <!-- Pusat Rekapan/Riwayat Kas Awal, Tunai Masuk, Kembalian & Estimasi Kas Akhir (30 Hari) -->
         <div class="secondary-panel" id="panel-laporan">
           <div class="panel-head">
             <span class="panel-title">Rekapan / Riwayat 30 Hari</span>
@@ -712,7 +702,6 @@
     </div>
   </div>
 
-  <!-- Modal PIN Pemilik -->
   <div class="modal-backdrop" id="pinAuthModal">
     <div class="modal-box">
       <h3 class="modal-title" id="pinAuthTitle">PIN Pemilik</h3>
@@ -728,7 +717,6 @@
     </div>
   </div>
 
-  <!-- Modal Varian -->
   <div class="modal-backdrop" id="variantModal">
     <div class="modal-box">
       <h3 class="modal-title" id="variantModalTitle">Pilihan Varian</h3>
@@ -752,7 +740,6 @@
     </div>
   </div>
 
-  <!-- Modal Pembayaran -->
   <div class="modal-backdrop" id="paymentModal">
     <div class="modal-box">
       <h3 class="modal-title">Pembayaran</h3>
@@ -800,7 +787,6 @@
     </div>
   </div>
 
-  <!-- Modal Struk & QR -->
   <div class="modal-backdrop" id="receiptModal">
     <div class="modal-box">
       <h3 class="modal-title">Struk Pembayaran</h3>
@@ -813,7 +799,6 @@
     </div>
   </div>
 
-  <!-- Modal Akun -->
   <div class="modal-backdrop" id="accountModal">
     <div class="modal-box">
       <h3 class="modal-title">Pengaturan Akun</h3>
@@ -832,7 +817,6 @@
     </div>
   </div>
 
-  <!-- Modal Gerai & PB1 (Kode Gerai & Status Lisensi Terkunci Otomatis dari Sistem) -->
   <div class="modal-backdrop" id="outletModal">
     <div class="modal-box">
       <h3 class="modal-title">Informasi Gerai, Lisensi &amp; PB1</h3>
@@ -862,7 +846,6 @@
     </div>
   </div>
 
-  <!-- Modal Pelanggan -->
   <div class="modal-backdrop" id="customerModal">
     <div class="modal-box">
       <h3 class="modal-title">Data Pelanggan</h3>
@@ -877,7 +860,6 @@
     </div>
   </div>
 
-  <!-- Modal Tambah Produk -->
   <div class="modal-backdrop" id="productModal">
     <div class="modal-box">
       <h3 class="modal-title">Tambah Produk</h3>
@@ -916,7 +898,6 @@
     </div>
   </div>
 
-  <!-- Modal Edit Produk -->
   <div class="modal-backdrop" id="editProductModal">
     <div class="modal-box">
       <h3 class="modal-title">Sunting Produk</h3>
@@ -956,7 +937,6 @@
     </div>
   </div>
 
-  <!-- Modal Tutup Shift -->
   <div class="modal-backdrop" id="closeOutletModal">
     <div class="modal-box">
       <h3 class="modal-title">Tutup Shift</h3>
@@ -976,9 +956,7 @@
     const STORAGE_KEY = "vw_digital_pos_state_v1";
     const RETENTION_30_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
-    /* PIN Khusus Pemilik Gerai */
     const REFRESH_PIN = "2630";
-    const REFRESH_PIN_BACKUP = "2630";
     const OWNER_OPENING_CASH_PIN = "8021";
 
     let activeBoothId = null;
@@ -1262,7 +1240,7 @@
         "PIN Pemilik • Muat Ulang",
         "Khusus pemilik gerai saat server lambat. Data 30 hari tetap tersimpan.",
         "PIN Pemilik",
-        [REFRESH_PIN, REFRESH_PIN_BACKUP],
+        [REFRESH_PIN],
         () => { saveLocalBackup(); window.location.reload(); }
       );
     }
@@ -1627,9 +1605,7 @@
 
       document.getElementById("topTotalDisplay").textContent = rupiah(grandTotal);
       document.getElementById("summaryTotalHarga").textContent = rupiah(totalHarga);
-      document.getElementById("summarySebelumPajak").textContent = rupiah(totalHarga);
       document.getElementById("summaryPb1").textContent = rupiah(pb1);
-      document.getElementById("summaryPembulatan").textContent = rupiah(0);
       document.getElementById("summaryGrandTotal").textContent = rupiah(grandTotal);
       const banner = document.getElementById("mobileCartSummary");
       if (banner) banner.textContent = `${totalQty} Item • ${rupiah(grandTotal)}`;
