@@ -206,7 +206,7 @@
     .customer-name-link { color: var(--green-dark); font-weight: 600; cursor: pointer; }
 
     .order-items-scroll {
-      flex: 1 1 auto; min-height: 90px; max-height: 240px;
+      flex: 1 1 auto; min-height: 90px; max-height: 220px;
       display: flex; flex-direction: column; gap: 6px;
       overflow-y: auto; padding-right: 2px;
     }
@@ -230,7 +230,11 @@
     .saved-order-chip {
       display: inline-flex; align-items: center; gap: 4px;
       background: #ffffff; border: 1px solid #fcd34d; border-radius: 6px;
-      padding: 2px 6px; margin: 3px 4px 0 0; font-size: 10.5px; font-weight: 700; cursor: pointer;
+      padding: 3px 7px; margin: 4px 4px 0 0; font-size: 10.5px; font-weight: 700; cursor: pointer;
+      color: #111827;
+    }
+    .saved-order-chip:hover {
+      background: #fef3c7;
     }
 
     .dining-mode-bar {
@@ -247,6 +251,12 @@
       padding: 9px 10px; border-radius: 6px; border: 1px solid #d1d5db;
       background: #ffffff; color: var(--green-dark); font-size: 12px; font-weight: 700; cursor: pointer;
     }
+    .btn-cancel-order {
+      grid-column: 1 / -1;
+      padding: 7px 10px; border-radius: 6px; border: 1px solid #fecaca;
+      background: #fef2f2; color: #dc2626; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-cancel-order:hover { background: #fee2e2; }
     .btn-pay-order {
       padding: 9px 10px; border-radius: 6px; border: none;
       background: var(--green); color: #ffffff; font-size: 12px; font-weight: 700; cursor: pointer;
@@ -321,7 +331,6 @@
     .data-table th, .data-table td { border-bottom: 1px solid #f1f5f9; padding: 8px 6px; text-align: left; white-space: nowrap; }
     .data-table th { color: var(--text-muted); font-weight: 700; background: #f9fafb; }
 
-    /* Kotak Ungu: Dibagi 2 kolom (Kiri: Nominal Kas Awal + Lock [Biru]; Kanan: Jam Masuk [Hijau], Istirahat/izin [Kuning], Jam Pulang [Merah]) */
     .owner-cash-box {
       border: 1px solid #e5e7eb;
       background: #f9fafb;
@@ -611,15 +620,15 @@
 
     .receipt-qr-box {
       margin-top: 10px; padding-top: 10px; border-top: 1px dashed #9ca3af;
-      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     .qr-scan-title { font-size: 13px; font-weight: 900; color: #111827; }
     .qr-scan-sub { font-size: 11px; font-weight: 700; color: #16a34a; }
     .receipt-qr-img { width: 156px; height: 156px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 4px; background: #ffffff; }
     .qr-bottom-caption { font-size: 11px; font-weight: 700; color: #374151; }
-    .receipt-footer-note { text-align: center; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 10.5px; color: #4b5563; }
-    .receipt-sub-footer { margin-top: 3px; font-size: 10.5px; font-weight: 700; color: #15803d; }
+    .receipt-hemat-sampah { font-size: 10.5px; font-weight: 700; color: #15803d; margin-top: 1px; }
+    .receipt-footer-note { text-align: center; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 11px; color: #374151; }
 
     @media print {
       body { background: #ffffff !important; }
@@ -859,6 +868,7 @@
           <div class="order-actions">
             <button type="button" class="btn-save-order" onclick="simpanPesanan()">Simpan Pesanan</button>
             <button type="button" class="btn-pay-order" id="btnOpenPayModal" onclick="openPaymentModal()">Bayar</button>
+            <button type="button" class="btn-cancel-order" onclick="cancelActiveOrder()">Cancel Pesanan</button>
           </div>
         </div>
       </section>
@@ -2262,25 +2272,52 @@
         return;
       }
       bar.classList.add("has-items");
-      const chips = savedOrders.slice(0, 6).map((so, i) => `
-        <span class="saved-order-chip" onclick="loadSavedOrder(${i})" title="Klik untuk muat ke pesanan aktif">
-          ${so.customerName} (${rupiah(so.grandTotal)})
+      const chips = savedOrders.slice(0, 8).map((so, i) => `
+        <span class="saved-order-chip" onclick="loadSavedOrder(${i})" title="Klik untuk membuka pesanan ${so.customerName} saja (tidak digabung)">
+          #${i + 1} ${so.customerName} (${rupiah(so.grandTotal)})
         </span>
       `).join("");
-      bar.innerHTML = `<div><strong>Pesanan Tersimpan (${savedOrders.length})</strong> — tersimpan di perangkat/gerai (${activeBoothCode}) &amp; siap dipanggil:</div><div>${chips}</div>`;
+      bar.innerHTML = `<div><strong>Pesanan Tersimpan Terpisah (${savedOrders.length} pelanggan)</strong> — klik salah satu pesanan untuk dibayar terpisah:</div><div>${chips}</div>`;
     }
 
     function loadSavedOrder(idx) {
       const target = savedOrders[idx];
       if (!target) return;
+
+      if (orderItems.length > 0) {
+        const currentTotal = calculateOrderTotals().grandTotal;
+        const replaceConfirm = confirm(
+          `Pesanan aktif (${customerName} • ${rupiah(currentTotal)}) belum selesai. ` +
+          `Ganti ke pesanan tersimpan milik "${target.customerName}" (${rupiah(target.grandTotal)})?`
+        );
+        if (!replaceConfirm) return;
+      }
+
       orderItems = JSON.parse(JSON.stringify(target.items || []));
       customerName = target.customerName || "Pelanggan Umum";
+      if (typeof target.diningIndex === "number") {
+        diningIndex = target.diningIndex;
+        document.getElementById("diningModeText").textContent = DINING_MODES[diningIndex] || DINING_MODES[0];
+      }
       document.getElementById("customerLabel").textContent = customerName;
       document.getElementById("inputCustomerName").value = customerName;
       savedOrders.splice(idx, 1);
       saveLocalBackup();
       renderOrderTicket();
       renderSavedOrdersBar();
+    }
+
+    function cancelActiveOrder() {
+      if (!orderItems.length && customerName === "Pelanggan Umum") {
+        return alert("Tidak ada pesanan aktif untuk di-cancel.");
+      }
+      if (!confirm(`Batalkan (cancel) pesanan aktif untuk "${customerName}"?`)) return;
+      orderItems = [];
+      customerName = "Pelanggan Umum";
+      document.getElementById("customerLabel").textContent = customerName;
+      document.getElementById("inputCustomerName").value = customerName;
+      saveLocalBackup();
+      renderOrderTicket();
     }
 
     function calculateOrderTotals() {
@@ -2311,19 +2348,27 @@
       const { grandTotal } = calculateOrderTotals();
       if (grandTotal <= 0) return alert("Silakan pilih menu terlebih dahulu.");
       const now = new Date();
+      const labelCustomer = (customerName && customerName.trim() && customerName.trim() !== "Pelanggan Umum")
+        ? customerName.trim()
+        : `Pelanggan #${savedOrders.length + 1}`;
+
       savedOrders.unshift({
         id: "hold-" + now.getTime(),
-        customerName,
+        customerName: labelCustomer,
         grandTotal,
+        diningIndex,
         jam: now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
         items: JSON.parse(JSON.stringify(orderItems)),
         timestamp: now.getTime()
       });
       orderItems = [];
+      customerName = "Pelanggan Umum";
+      document.getElementById("customerLabel").textContent = customerName;
+      document.getElementById("inputCustomerName").value = customerName;
       saveLocalBackup();
       renderOrderTicket();
       renderSavedOrdersBar();
-      alert(`Pesanan disimpan (${rupiah(grandTotal)}). Tersimpan di daftar Pesanan Tersimpan pada penyimpanan lokal/gerai (${activeBoothCode}) agar bisa dibuka kembali saat pelanggan bayar.`);
+      alert(`Pesanan "${labelCustomer}" (${rupiah(grandTotal)}) disimpan terpisah dan tidak digabung dengan pesanan lain.`);
     }
 
     function openPaymentModal() {
@@ -2380,8 +2425,7 @@
         "--------------------", itemLines, "--------------------",
         `TOTAL: ${rupiah(trx.total)}`,
         `Dibayar: ${rupiah(trx.paid ?? trx.total)} | Kembalian: ${rupiah(trx.change || 0)}`,
-        "Struk digital sah",
-        "hemat sampah"
+        "Struk digital • hemat sampah"
       ].join("\n");
     }
 
@@ -2413,8 +2457,9 @@
           <div class="qr-scan-sub">Bukti transaksi</div>
           <img class="receipt-qr-img" src="${qrUrl}" alt="Kode QR Struk" />
           <div class="qr-bottom-caption">Struk digital</div>
+          <div class="receipt-hemat-sampah">hemat sampah</div>
         </div>
-        <div class="receipt-footer-note"><strong>vW Digital Pos</strong><div class="receipt-sub-footer">hemat sampah</div></div>
+        <div class="receipt-footer-note"><strong>vW Digital Pos</strong></div>
       `;
       openModal("receiptModal");
     }
@@ -2488,6 +2533,9 @@
 
       salesHistory.unshift(trxRecord);
       orderItems = [];
+      customerName = "Pelanggan Umum";
+      document.getElementById("customerLabel").textContent = customerName;
+      document.getElementById("inputCustomerName").value = customerName;
       saveLocalBackup();
       renderOrderTicket();
       closeModal("paymentModal");
