@@ -1663,6 +1663,12 @@
       }
     }
 
+    function ensureDefaultExpiryIfMissing() {
+      if (!boothExpiresAt) {
+        boothExpiresAt = new Date(Date.now() + RETENTION_30_DAYS_MS).toISOString();
+      }
+    }
+
     function getRenewalPackages() {
       const firstYearDiscountActive = !hasUsedFirstYearDiscount;
       const annualDiscount = firstYearDiscountActive ? Math.round(ANNUAL_BASE_PRICE * 0.1) : 0;
@@ -1740,6 +1746,7 @@
       loadMasterQueues();
       renderRenewalPackages();
       renderStoreNameControls();
+      ensureDefaultExpiryIfMissing();
       setElValue("boothExpiresDisplay", formatExpiryDate(boothExpiresAt));
       openModal("outletModal");
       syncMasterPanelVisibility();
@@ -2322,6 +2329,7 @@
 
     function applyHeaderAndInputsFromState() {
       enforceMasterIdentityLock();
+      ensureDefaultExpiryIfMissing();
       setElText("accountClientName", clientName);
       setElText("accountRoleLabel", clientRole);
       setElText("accountAvatar", clientName.charAt(0).toUpperCase() || "V");
@@ -2402,6 +2410,7 @@
         activeBoothCode = booth.code || activeBoothCode;
         boothLicenseActive = booth.is_active !== false;
         boothExpiresAt = booth.expires_at || null;
+        ensureDefaultExpiryIfMissing();
         setElValue("boothExpiresDisplay", formatExpiryDate(boothExpiresAt));
         if (booth.name && activeBoothCode !== "BOOTH-00" && storeNameChangeCount === 0) {
           storeName = booth.name;
