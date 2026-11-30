@@ -261,7 +261,15 @@
     .data-table th, .data-table td { border-bottom: 1px solid #f1f5f9; padding: 8px 6px; text-align: left; }
     .data-table th { color: var(--text-muted); font-weight: 700; background: #f9fafb; }
 
-    .split-pin-box {
+    .owner-cash-box {
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .jam-masuk-box {
       border: 1px solid #bbf7d0;
       background: #f0fdf4;
       border-radius: 10px;
@@ -406,8 +414,8 @@
       </div>
 
       <div class="topbar-right">
-        <button type="button" class="icon-action" onclick="openRefreshPinModal()" title="Refresh (PIN 2630)">🔄</button>
-        <button type="button" class="icon-action" onclick="openModal('outletModal')" title="Outlet">🏪</button>
+        <button type="button" class="icon-action" onclick="openRefreshPinModal()" title="Refresh (PIN Owner 2630)">🔄</button>
+        <button type="button" class="icon-action" onclick="openModal('outletModal')" title="Booth">🏪</button>
         <div class="account-profile" onclick="openModal('accountModal')">
           <span class="avatar-circle" id="accountAvatar">V</span>
           <div class="account-meta">
@@ -536,7 +544,7 @@
           </table>
         </div>
 
-        <!-- Absensi & Kolom Terpisah Jam Masuk (PIN Kas Awal 8021) -->
+        <!-- Absensi: Kunci Kas Awal (PIN Owner 8021) & Jam Masuk Kasir Terpisah -->
         <div class="secondary-panel" id="panel-absensi">
           <div class="panel-head">
             <span class="panel-title">Absensi Shift</span>
@@ -547,7 +555,7 @@
             <img id="kasirPhotoImg" class="kasir-photo-preview" src="" alt="Kasir" />
             <div style="font-size:12px;color:#4b5563;">
               <div>Kasir: <strong id="shiftKasirName">vW Digital Pos</strong> • <strong style="color:#16a34a;">Aktif</strong></div>
-              <div style="font-size:11px;color:#6b7280;margin-top:2px;">Shift: <strong id="activeShiftDisplay">Pagi</strong> • Kas Awal: <strong id="lockedOpeningCashLabel">Rp 0</strong></div>
+              <div style="font-size:11px;color:#6b7280;margin-top:2px;">Shift: <strong id="activeShiftDisplay">Pagi</strong> • Kas Awal Terkunci: <strong id="lockedOpeningCashLabel">Rp 0</strong></div>
             </div>
           </div>
 
@@ -570,13 +578,18 @@
             </select>
           </div>
 
-          <!-- Kolom Terpisah Khusus Jam Masuk (PIN Kas Awal) -->
-          <div class="split-pin-box">
+          <!-- Bagian 1: Kunci Kas Awal (Khusus PIN Owner 8021) -->
+          <div class="owner-cash-box">
             <div class="form-group" style="margin-bottom:8px;">
-              <label>Kolom Kas Awal Shift (Rp) — PIN 8021</label>
+              <label>Kas Awal Shift (Rp) — Khusus Owner (PIN 8021)</label>
               <input type="number" id="inputOpeningCash" value="0" min="0" />
             </div>
-            <button type="button" class="btn-confirm" style="width:100%;" onclick="openOpeningCashPinModal()">Jam Masuk (PIN Kas Awal)</button>
+            <button type="button" class="btn-cancel" style="width:100%;font-weight:700;" onclick="openOpeningCashPinModal()">Kunci Kas Awal (PIN Owner)</button>
+          </div>
+
+          <!-- Bagian 2: Jam Masuk Kasir (Terpisah) -->
+          <div class="jam-masuk-box">
+            <button type="button" class="btn-confirm" style="width:100%;" onclick="catatJamMasukKasir()">Jam Masuk</button>
           </div>
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -660,13 +673,13 @@
     </div>
   </div>
 
-  <!-- Modal PIN (Refresh 2630 & Kas Awal Shift 8021) -->
+  <!-- Modal PIN Owner (Refresh 2630 & Kunci Kas Awal Shift 8021) -->
   <div class="modal-backdrop" id="pinAuthModal">
     <div class="modal-box">
-      <h3 class="modal-title" id="pinAuthTitle">PIN</h3>
-      <p id="pinAuthDesc" style="font-size:12px;color:#4b5563;margin-top:0;">Masukkan PIN.</p>
+      <h3 class="modal-title" id="pinAuthTitle">PIN Owner</h3>
+      <p id="pinAuthDesc" style="font-size:12px;color:#4b5563;margin-top:0;">Khusus owner outlet.</p>
       <div class="form-group">
-        <label id="pinAuthLabel">PIN</label>
+        <label id="pinAuthLabel">PIN Owner</label>
         <input type="password" id="pinAuthInput" maxlength="8" placeholder="••••" />
       </div>
       <div class="modal-footer">
@@ -920,10 +933,10 @@
     const STORAGE_KEY = "vw_digital_pos_state_v1";
     const RETENTION_30_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
-    /* PIN Refresh & Cadangan (2630) + PIN Kas Awal Shift (8021) */
+    /* PIN Khusus Owner: Refresh & Cadangan (2630) + Kunci Kas Awal Shift (8021) */
     const REFRESH_PIN = "2630";
     const REFRESH_PIN_BACKUP = "2630";
-    const OPENING_CASH_PIN = "8021";
+    const OWNER_OPENING_CASH_PIN = "8021";
 
     let activeBoothId = null;
     let activeBoothCode = "BOOTH-01";
@@ -1148,7 +1161,7 @@
       if (!pendingPinConfig) return;
       const entered = (document.getElementById("pinAuthInput").value || "").trim();
       if (!(pendingPinConfig.allowedPins || []).includes(entered)) {
-        alert("PIN salah.");
+        alert("PIN owner salah.");
         return;
       }
       const action = pendingPinConfig.onSuccess;
@@ -1159,9 +1172,9 @@
 
     function openRefreshPinModal() {
       openPinModal(
-        "PIN Refresh",
-        "Refresh aman saat server berat. Data 30 hari tetap tersimpan.",
-        "PIN Refresh",
+        "PIN Owner • Refresh",
+        "Khusus owner saat server berat. Data 30 hari tetap aman.",
+        "PIN Owner",
         [REFRESH_PIN, REFRESH_PIN_BACKUP],
         () => { saveLocalBackup(); window.location.reload(); }
       );
@@ -1170,12 +1183,46 @@
     function openOpeningCashPinModal() {
       const cash = Math.max(0, Number(document.getElementById("inputOpeningCash").value || 0));
       openPinModal(
-        "PIN Kas Awal",
-        "Kunci kas awal " + rupiah(cash) + ".",
-        "PIN Kas Awal (8021)",
-        [OPENING_CASH_PIN],
-        () => executeJamMasukWithLockedCash(cash)
+        "PIN Owner • Kunci Kas Awal",
+        "Kunci kas awal " + rupiah(cash) + " agar tidak diubah kasir.",
+        "PIN Owner",
+        [OWNER_OPENING_CASH_PIN],
+        () => executeLockOpeningCash(cash)
       );
+    }
+
+    async function executeLockOpeningCash(cash) {
+      lockedOpeningCash = cash;
+      document.getElementById("lockedOpeningCashLabel").textContent = rupiah(lockedOpeningCash);
+      saveLocalBackup();
+      refreshSecondaryTables();
+      alert("Kas awal terkunci: " + rupiah(lockedOpeningCash));
+    }
+
+    async function catatJamMasukKasir() {
+      const nowObj = new Date();
+      const jam = nowObj.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      attendanceRecords.unshift({
+        nama: kasirNama,
+        shift: kasirShift,
+        jenis: "Jam Masuk",
+        openingCash: lockedOpeningCash,
+        jam,
+        timestamp: nowObj.getTime()
+      });
+      renderAttendanceLog();
+      saveLocalBackup();
+
+      if (activeBoothId) {
+        const { data } = await vwSupabase.from("shift_attendances").insert({
+          booth_id: activeBoothId,
+          staff_name: kasirNama,
+          shift_name: kasirShift,
+          opening_cash: lockedOpeningCash,
+          status: "OPEN"
+        }).select().single();
+        if (data?.id) activeShiftDbId = data.id;
+      }
     }
 
     function computeCashSummary30Days() {
@@ -1781,24 +1828,6 @@
         const c = typeof rec.openingCash === "number" ? ` • Kas Awal: <strong>${rupiah(rec.openingCash)}</strong>` : "";
         return `<div><strong>${rec.jam}</strong> — ${rec.nama} • ${rec.shift} • <strong>${rec.jenis}</strong>${c}</div>`;
       }).join("");
-    }
-
-    async function executeJamMasukWithLockedCash(openingCash) {
-      const nowObj = new Date();
-      const jam = nowObj.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      lockedOpeningCash = openingCash;
-      document.getElementById("lockedOpeningCashLabel").textContent = rupiah(lockedOpeningCash);
-      attendanceRecords.unshift({ nama: kasirNama, shift: kasirShift, jenis: "Jam Masuk", openingCash: lockedOpeningCash, jam, timestamp: nowObj.getTime() });
-      renderAttendanceLog();
-      saveLocalBackup();
-      refreshSecondaryTables();
-
-      if (activeBoothId) {
-        const { data } = await vwSupabase.from("shift_attendances").insert({
-          booth_id: activeBoothId, staff_name: kasirNama, shift_name: kasirShift, opening_cash: lockedOpeningCash, status: "OPEN"
-        }).select().single();
-        if (data?.id) activeShiftDbId = data.id;
-      }
     }
 
     async function catatJamPulang() {
