@@ -115,6 +115,31 @@
     .account-name { font-size: 11.5px; font-weight: 700; color: #111827; }
     .account-role { font-size: 10px; color: var(--text-muted); }
 
+    .license-expired-banner {
+      display: none;
+      background: #fef2f2;
+      border-bottom: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 10px 16px;
+      font-size: 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .license-expired-banner.active { display: flex; }
+
+    .btn-recheck-license {
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .workspace {
       display: grid;
       grid-template-columns: 196px minmax(290px, 1.05fr) minmax(360px, 1.35fr);
@@ -198,6 +223,7 @@
       background: var(--green); color: #ffffff; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .btn-pay-order:hover { background: var(--green-dark); }
+    .btn-pay-order.locked-btn { background: #9ca3af; cursor: not-allowed; }
 
     .catalog-column {
       position: relative; z-index: 1; background: var(--panel-bg);
@@ -308,6 +334,11 @@
     .form-group { margin-bottom: 10px; }
     .form-group label { display: block; font-size: 11px; font-weight: 700; color: #4b5563; margin-bottom: 4px; }
     .form-group input, .form-group select { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 12px; }
+    .form-group input:disabled, .form-group select:disabled {
+      background: #f3f4f6;
+      color: #4b5563;
+      cursor: not-allowed;
+    }
 
     .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
     .btn-cancel { padding: 8px 12px; border-radius: 8px; border: 1px solid #d1d5db; background: #ffffff; font-size: 12px; font-weight: 600; cursor: pointer; }
@@ -415,7 +446,7 @@
 
       <div class="topbar-right">
         <button type="button" class="icon-action" onclick="openRefreshPinModal()" title="Muat Ulang (PIN Pemilik)">🔄</button>
-        <button type="button" class="icon-action" onclick="openModal('outletModal')" title="Gerai">🏪</button>
+        <button type="button" class="icon-action" onclick="openModal('outletModal')" title="Gerai &amp; Masa Aktif">🏪</button>
         <div class="account-profile" onclick="openModal('accountModal')">
           <span class="avatar-circle" id="accountAvatar">V</span>
           <div class="account-meta">
@@ -426,6 +457,12 @@
         </div>
       </div>
     </header>
+
+    <!-- Banner Otomatis Terkunci Saat Masa Aktif Booth Habis -->
+    <div class="license-expired-banner" id="licenseExpiredBanner">
+      <span id="licenseExpiredText">Masa aktif gerai telah berakhir. Sistem terkunci otomatis hingga kontrak diperpanjang oleh Pemilik vW Digital Pos.</span>
+      <button type="button" class="btn-recheck-license" onclick="syncSupabaseInitial(true)">Cek Masa Aktif</button>
+    </div>
 
     <div class="workspace" id="workspaceGrid">
       <aside class="sidebar">
@@ -793,20 +830,24 @@
     </div>
   </div>
 
-  <!-- Modal Gerai & PB1 -->
+  <!-- Modal Gerai & PB1 (Kode Gerai & Status Lisensi Terkunci Otomatis dari Sistem) -->
   <div class="modal-backdrop" id="outletModal">
     <div class="modal-box">
-      <h3 class="modal-title">Pengaturan Gerai &amp; PB1</h3>
+      <h3 class="modal-title">Informasi Gerai, Lisensi &amp; PB1</h3>
       <div class="form-group">
-        <label>Kode Gerai</label>
-        <input type="text" id="inputBoothCode" value="BOOTH-01" />
+        <label>Kode Gerai (Terkunci Otomatis)</label>
+        <input type="text" id="inputBoothCode" value="BOOTH-01" disabled />
       </div>
       <div class="form-group">
-        <label>Status Lisensi</label>
-        <select id="selectBoothLicense">
+        <label>Status Lisensi (Otomatis dari Kontrak)</label>
+        <select id="selectBoothLicense" disabled>
           <option value="true">Aktif</option>
-          <option value="false">Nonaktif</option>
+          <option value="false">Terkunci / Habis Masa Aktif</option>
         </select>
+      </div>
+      <div class="form-group">
+        <label>Batas Masa Aktif Kontrak</label>
+        <input type="text" id="boothExpiresDisplay" value="Mengikuti database gerai" disabled />
       </div>
       <div class="form-group">
         <label>Tarif PB1 (%)</label>
@@ -814,7 +855,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="closeModal('outletModal')">Tutup</button>
-        <button type="button" class="btn-confirm" onclick="saveOutletSettings()">Simpan</button>
+        <button type="button" class="btn-confirm" onclick="saveOutletSettings()">Simpan PB1</button>
       </div>
     </div>
   </div>
@@ -941,6 +982,7 @@
     let activeBoothId = null;
     let activeBoothCode = "BOOTH-01";
     let boothLicenseActive = true;
+    let boothExpiresAt = null;
     let activeShiftDbId = null;
     let dbIngredients = [];
     let dbRecipes = [];
@@ -1101,6 +1143,48 @@
 
     let salesHistory = [];
 
+    function isBoothContractValid() {
+      if (boothLicenseActive === false) return false;
+      if (boothExpiresAt) {
+        const expMs = new Date(boothExpiresAt).getTime();
+        if (!Number.isNaN(expMs) && Date.now() > expMs) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function formatExpiryDate(isoStr) {
+      if (!isoStr) return "Aktif (Tanpa batas tanggal)";
+      const dt = new Date(isoStr);
+      if (Number.isNaN(dt.getTime())) return "Aktif";
+      return dt.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function applyBoothLockStateUI() {
+      const valid = isBoothContractValid();
+      const banner = document.getElementById("licenseExpiredBanner");
+      const bannerText = document.getElementById("licenseExpiredText");
+      const btnPay = document.getElementById("btnOpenPayModal");
+
+      if (!valid) {
+        const expInfo = boothExpiresAt ? ` (Batas kontrak: ${formatExpiryDate(boothExpiresAt)})` : "";
+        if (bannerText) {
+          bannerText.textContent = `Gerai ${activeBoothCode} terkunci otomatis karena masa aktif berakhir${expInfo}. Hubungi Pemilik vW Digital Pos untuk perpanjangan kontrak.`;
+        }
+        banner?.classList.add("active");
+        btnPay?.classList.add("locked-btn");
+        setDbBadge(Boolean(activeBoothId), "Terkunci: " + activeBoothCode, true);
+      } else {
+        banner?.classList.remove("active");
+        btnPay?.classList.remove("locked-btn");
+        if (activeBoothId) {
+          setDbBadge(true, "DB: " + activeBoothCode, false);
+        }
+      }
+      updateLicenseSelectUI();
+    }
+
     function pruneOldRecords30Days() {
       const cutoff = Date.now() - RETENTION_30_DAYS_MS;
       salesHistory = salesHistory.filter(h => (h.timestamp || Date.now()) >= cutoff);
@@ -1113,7 +1197,7 @@
       try {
         pruneOldRecords30Days();
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          activeBoothCode, boothLicenseActive, taxRate, clientName, clientRole,
+          activeBoothCode, boothLicenseActive, boothExpiresAt, taxRate, clientName, clientRole,
           customerName, kasirNama, kasirShift, lockedOpeningCash, diningIndex,
           products, orderItems,
           salesHistory: salesHistory.slice(0, 600),
@@ -1130,6 +1214,7 @@
         const d = JSON.parse(raw);
         if (d.activeBoothCode) activeBoothCode = d.activeBoothCode;
         if (typeof d.boothLicenseActive === "boolean") boothLicenseActive = d.boothLicenseActive;
+        if (d.boothExpiresAt) boothExpiresAt = d.boothExpiresAt;
         if (typeof d.taxRate === "number") taxRate = d.taxRate;
         if (d.clientName) clientName = d.clientName;
         if (d.clientRole) clientRole = d.clientRole;
@@ -1245,6 +1330,7 @@
       document.getElementById("inputClientName").value = clientName;
       document.getElementById("inputClientRole").value = clientRole;
       document.getElementById("inputBoothCode").value = activeBoothCode;
+      document.getElementById("boothExpiresDisplay").value = formatExpiryDate(boothExpiresAt);
       document.getElementById("inputTaxRate").value = taxRate;
       document.getElementById("inputCustomerName").value = customerName;
       document.getElementById("inputKasirNama").value = kasirNama;
@@ -1257,7 +1343,7 @@
       kasirFotoUrl = kasirAvatarDefault(kasirNama);
       renderKasirPhoto();
       renderAttendanceLog();
-      updateLicenseSelectUI();
+      applyBoothLockStateUI();
     }
 
     function rupiah(n) { return "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID"); }
@@ -1274,13 +1360,13 @@
 
     function updateLicenseSelectUI() {
       const sel = document.getElementById("selectBoothLicense");
-      if (sel) sel.value = boothLicenseActive ? "true" : "false";
+      if (sel) sel.value = isBoothContractValid() ? "true" : "false";
     }
 
-    async function syncSupabaseInitial() {
+    async function syncSupabaseInitial(showFeedback = false) {
       try {
         let { data: booth, error: boothErr } = await vwSupabase
-          .from("booths").select("id, code, name, is_active").eq("code", activeBoothCode).maybeSingle();
+          .from("booths").select("id, code, name, is_active, expires_at").eq("code", activeBoothCode).maybeSingle();
 
         if (!booth && !boothErr) {
           const { data: inserted } = await vwSupabase
@@ -1289,14 +1375,26 @@
         }
 
         if (boothErr || !booth) {
-          setDbBadge(false, "DB: Lokal", !boothLicenseActive);
+          applyBoothLockStateUI();
+          if (showFeedback) alert("Tidak dapat memeriksa masa aktif gerai ke server saat ini.");
           return;
         }
 
         activeBoothId = booth.id;
+        activeBoothCode = booth.code || activeBoothCode;
         boothLicenseActive = booth.is_active !== false;
-        updateLicenseSelectUI();
-        setDbBadge(true, boothLicenseActive ? "DB: " + booth.code : "Nonaktif: " + booth.code, !boothLicenseActive);
+        boothExpiresAt = booth.expires_at || null;
+        document.getElementById("inputBoothCode").value = activeBoothCode;
+        document.getElementById("boothExpiresDisplay").value = formatExpiryDate(boothExpiresAt);
+        applyBoothLockStateUI();
+        saveLocalBackup();
+
+        if (showFeedback) {
+          alert(isBoothContractValid()
+            ? `Masa aktif ${activeBoothCode} berlaku hingga ${formatExpiryDate(boothExpiresAt)}.`
+            : `Masa aktif ${activeBoothCode} telah habis. Sistem masih terkunci otomatis.`
+          );
+        }
 
         const { data: remoteProducts } = await vwSupabase
           .from("products").select("id, name, category, base_price").eq("booth_id", activeBoothId).order("created_at", { ascending: true });
@@ -1357,7 +1455,7 @@
         }
       } catch (e) {
         console.warn(e);
-        setDbBadge(false, "DB: Lokal", !boothLicenseActive);
+        applyBoothLockStateUI();
       }
     }
 
@@ -1550,7 +1648,10 @@
     }
 
     function openPaymentModal() {
-      if (!boothLicenseActive) return alert("Lisensi gerai sedang tidak aktif.");
+      if (!isBoothContractValid()) {
+        applyBoothLockStateUI();
+        return alert(`Masa aktif ${activeBoothCode} telah berakhir. Pembayaran terkunci otomatis hingga kontrak diperpanjang.`);
+      }
       const { grandTotal } = calculateOrderTotals();
       if (grandTotal <= 0) return alert("Daftar pesanan masih kosong.");
       document.getElementById("payModalTotal").value = rupiah(grandTotal);
@@ -1647,7 +1748,10 @@
     function openReceiptByIndex(idx) { if (salesHistory[idx]) renderReceiptModal(salesHistory[idx]); }
 
     async function confirmPayment() {
-      if (isPaying || !boothLicenseActive) return;
+      if (isPaying || !isBoothContractValid()) {
+        applyBoothLockStateUI();
+        return alert(`Masa aktif ${activeBoothCode} tidak berlaku. Pembayaran ditolak otomatis.`);
+      }
       const { totalHarga, pb1, pembulatan, grandTotal } = calculateOrderTotals();
       const cash = Number(document.getElementById("payCashInput").value || 0);
       const payMethod = document.getElementById("payMethodSelect").value;
@@ -1724,20 +1828,10 @@
 
     async function saveOutletSettings() {
       taxRate = Math.max(0, Number(document.getElementById("inputTaxRate").value || 0));
-      const newCode = (document.getElementById("inputBoothCode").value || "BOOTH-01").trim().toUpperCase();
-      const nextActive = document.getElementById("selectBoothLicense").value === "true";
-
-      if (newCode && newCode !== activeBoothCode) {
-        activeBoothCode = newCode;
-        document.getElementById("accountRoleLabel").textContent = "Admin • " + activeBoothCode;
-        await syncSupabaseInitial();
-      }
-      boothLicenseActive = nextActive;
-      if (activeBoothId) await vwSupabase.from("booths").update({ is_active: boothLicenseActive }).eq("id", activeBoothId);
-      setDbBadge(Boolean(activeBoothId), boothLicenseActive ? "DB: " + activeBoothCode : "Nonaktif: " + activeBoothCode, !boothLicenseActive);
       saveLocalBackup();
       calculateOrderTotals();
       closeModal("outletModal");
+      alert("Tarif PB1 disimpan. Kode gerai dan status masa aktif dikunci otomatis oleh sistem.");
     }
 
     function saveCustomerName() {
