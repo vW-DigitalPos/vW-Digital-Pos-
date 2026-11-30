@@ -1,1 +1,24 @@
-
+{
+  "name": "vW Digital Pos",
+  "short_name": "vW POS",
+  "description": "Aplikasi kasir digital vW Digital Pos untuk pencatatan pesanan, pembayaran, stok, absensi shift, dan rekapan transaksi.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f3f5f4",
+  "theme_color": "#16a34a",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2316a34a'/%3E%3Cpath d='M5 19L12.5 6L16.5 13L13 19H5Z' fill='%23ffffff'/%3E%3Cpath d='M14.5 22L22 9L24.5 13.5L19.5 22H14.5Z' fill='%23dcfce7'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2316a34a'/%3E%3Cpath d='M5 19L12.5 6L16.5 13L13 19H5Z' fill='%23ffffff'/%3E%3Cpath d='M14.5 22L22 9L24.5 13.5L19.5 22H14.5Z' fill='%23dcfce7'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
