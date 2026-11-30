@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#16a34a" />
   <meta name="description" content="Aplikasi kasir digital vW Digital Pos untuk pencatatan pesanan, pembayaran, stok, absensi shift, dan rekapan transaksi." />
-  <link rel="manifest" href="/manifest.json" />
+  <link rel="manifest" href="./manifest.json" />
   <title>vW Digital Pos</title>
   <style>
     :root {
@@ -397,7 +397,6 @@
       color: #111827;
     }
 
-    /* Perbaikan evaluasi screenshot #2: grid tombol agar teks tidak keluar batas */
     .aligned-shift-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
@@ -423,45 +422,14 @@
       justify-content: center;
     }
 
-    .btn-lock-kas {
-      border: 1px solid #d1d5db;
-      background: #ffffff;
-      color: #111827;
-      font-weight: 800;
-    }
-    .btn-lock-kas:hover {
-      background: #f3f4f6;
-      border-color: #9ca3af;
-    }
-
-    .btn-jam-masuk {
-      border: none;
-      background: var(--green);
-      color: #ffffff;
-    }
-    .btn-jam-masuk:hover {
-      background: var(--green-dark);
-    }
-
-    .btn-istirahat-izin {
-      border: 1px solid #d1d5db;
-      background: #ffffff;
-      color: #1f2937;
-    }
-    .btn-istirahat-izin:hover {
-      background: #f3f4f6;
-      border-color: #9ca3af;
-    }
-
-    .btn-jam-pulang-outline {
-      border: 1px solid #fecaca;
-      background: #ffffff;
-      color: #dc2626;
-    }
-    .btn-jam-pulang-outline:hover {
-      background: #fef2f2;
-      border-color: #ef4444;
-    }
+    .btn-lock-kas { border: 1px solid #d1d5db; background: #ffffff; color: #111827; font-weight: 800; }
+    .btn-lock-kas:hover { background: #f3f4f6; border-color: #9ca3af; }
+    .btn-jam-masuk { border: none; background: var(--green); color: #ffffff; }
+    .btn-jam-masuk:hover { background: var(--green-dark); }
+    .btn-istirahat-izin { border: 1px solid #d1d5db; background: #ffffff; color: #1f2937; }
+    .btn-istirahat-izin:hover { background: #f3f4f6; border-color: #9ca3af; }
+    .btn-jam-pulang-outline { border: 1px solid #fecaca; background: #ffffff; color: #dc2626; }
+    .btn-jam-pulang-outline:hover { background: #fef2f2; border-color: #ef4444; }
 
     .cash-rekapan-grid {
       display: grid;
@@ -1426,7 +1394,6 @@
     const BASE_STORAGE_KEY = "vw_digital_pos_state_v1";
     const RETENTION_30_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
-    // PIN disamakan ke 10072004-20262030-8821 (tetap dipisah alur verifikasinya per aksi)
     const VW_ADMIN_PIN = "10072004-20262030-8821";
     const REFRESH_PIN = VW_ADMIN_PIN;
     const OWNER_OPENING_CASH_PIN = VW_ADMIN_PIN;
@@ -3258,7 +3225,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
   </script>
