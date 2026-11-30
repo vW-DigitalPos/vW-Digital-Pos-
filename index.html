@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#16a34a" />
   <meta name="description" content="Aplikasi kasir digital vW Digital Pos untuk pencatatan pesanan, pembayaran, stok, absensi shift, dan rekapan transaksi." />
   <link rel="manifest" href="/manifest.json" />
@@ -28,6 +28,7 @@
       margin: 0;
       padding: 0;
       width: 100%;
+      max-width: 100vw;
       min-height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg-app);
@@ -44,23 +45,25 @@
     .pos-shell { display: flex; flex-direction: column; width: 100%; min-height: 100dvh; }
 
     .topbar {
-      height: 54px;
+      min-height: 54px;
       background: #ffffff;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 14px 0 0;
+      padding: 4px 14px 4px 0;
       position: sticky;
       top: 0;
       z-index: 30;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
 
     .brand-box {
       width: 196px;
-      height: 54px;
+      height: 46px;
       padding: 0 14px;
       display: flex;
       align-items: center;
@@ -94,7 +97,7 @@
     .db-badge.connected { background: #dcfce7; color: #15803d; }
     .db-badge.locked { background: #fee2e2; color: #b91c1c; }
 
-    .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     .icon-action {
       width: 32px; height: 32px; border-radius: 8px; border: 1px solid #e5e7eb;
@@ -318,78 +321,118 @@
     .data-table th, .data-table td { border-bottom: 1px solid #f1f5f9; padding: 8px 6px; text-align: left; white-space: nowrap; }
     .data-table th { color: var(--text-muted); font-weight: 700; background: #f9fafb; }
 
+    /* Kotak Ungu: Dibagi 2 kolom (Kiri: Nominal Kas Awal + Lock [Biru]; Kanan: Jam Masuk [Hijau], Istirahat/izin [Kuning], Jam Pulang [Merah]) */
     .owner-cash-box {
       border: 1px solid #e5e7eb;
       background: #f9fafb;
       border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-
-    .shift-attendance-layout {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 10px;
-      align-items: stretch;
+      padding: 10px;
       margin-bottom: 12px;
     }
 
-    .jam-stack-left {
+    .owner-cash-label-top {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #4b5563;
+      margin-bottom: 6px;
+    }
+
+    .purple-split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .purple-left-col {
       display: flex;
       flex-direction: column;
       gap: 8px;
+      justify-content: space-between;
+    }
+
+    .purple-left-col input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .btn-lock-kas {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #111827;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-lock-kas:hover {
+      background: #f3f4f6;
+      border-color: #9ca3af;
+    }
+
+    .purple-right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      justify-content: space-between;
     }
 
     .btn-jam-masuk {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 9px;
+      padding: 7px 8px;
+      border-radius: 8px;
       border: none;
       background: var(--green);
       color: #ffffff;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+      line-height: 1.2;
     }
     .btn-jam-masuk:hover {
       background: var(--green-dark);
     }
 
-    .btn-jam-pulang-red {
+    .btn-istirahat-izin {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 9px;
-      border: none;
-      background: var(--red);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-jam-pulang-red:hover {
-      background: #dc2626;
-    }
-
-    .btn-izin-right {
-      width: 100%;
-      height: 100%;
-      min-height: 84px;
-      padding: 10px;
-      border-radius: 10px;
+      padding: 7px 8px;
+      border-radius: 8px;
       border: 1px solid #d1d5db;
       background: #ffffff;
       color: #1f2937;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
+      line-height: 1.2;
     }
-    .btn-izin-right:hover {
+    .btn-istirahat-izin:hover {
+      background: #f3f4f6;
       border-color: #9ca3af;
-      background: #f9fafb;
+    }
+
+    .btn-jam-pulang-red {
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: none;
+      background: var(--red);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .btn-jam-pulang-red:hover {
+      background: #dc2626;
     }
 
     .cash-rekapan-grid {
@@ -593,8 +636,8 @@
     }
 
     @media (max-width: 767px) {
-      .topbar { padding: 0 8px 0 0; }
-      .brand-box { width: auto; padding: 0 10px; }
+      .topbar { padding: 4px 8px; }
+      .brand-box { width: auto; height: 38px; padding: 0 8px; border-right: none; }
       .brand-title { font-size: 14px; }
       .workspace { grid-template-columns: 1fr; min-height: calc(100dvh - 54px); }
       .sidebar { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 8px; gap: 6px; }
@@ -621,6 +664,13 @@
       .account-meta { display: none; }
       .db-badge { font-size: 10px; padding: 3px 7px; }
       .cash-rekapan-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 479px) {
+      .online-pill { display: none; }
+      .purple-split-grid { gap: 7px; }
+      .btn-jam-masuk, .btn-istirahat-izin, .btn-jam-pulang-red { font-size: 10px; padding: 7px 5px; }
+      .pkg-grid-2x2, .wallet-grid-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -876,21 +926,18 @@
           </div>
 
           <div class="owner-cash-box">
-            <div class="form-group" style="margin-bottom:8px;">
-              <label>Kas Awal Shift (Rp.)</label>
-              <input type="number" id="inputOpeningCash" value="0" min="0" />
+            <span class="owner-cash-label-top">Kas Awal Shift (Rp.)</span>
+            <div class="purple-split-grid">
+              <div class="purple-left-col">
+                <input type="number" id="inputOpeningCash" value="0" min="0" placeholder="Nominal kas" />
+                <button type="button" class="btn-lock-kas" onclick="openOpeningCashPinModal()">Lock</button>
+              </div>
+              <div class="purple-right-col">
+                <button type="button" class="btn-jam-masuk" onclick="catatJamMasukKasir()">Jam Masuk</button>
+                <button type="button" class="btn-istirahat-izin" onclick="catatAbsensi()" title="Catat aktivitas istirahat atau izin keluar/masuk sementara kasir tanpa menutup shift">Istirahat/izin</button>
+                <button type="button" class="btn-jam-pulang-red" onclick="catatJamPulang()">Jam Pulang</button>
+              </div>
             </div>
-            <button type="button" class="btn-cancel" style="width:100%;font-weight:700;" onclick="openOpeningCashPinModal()">Lock</button>
-          </div>
-
-          <div class="shift-attendance-layout">
-            <div class="jam-stack-left">
-              <button type="button" class="btn-jam-masuk" onclick="catatJamMasukKasir()">Jam Masuk</button>
-              <button type="button" class="btn-jam-pulang-red" onclick="catatJamPulang()">Jam Pulang</button>
-            </div>
-            <button type="button" class="btn-izin-right" onclick="catatAbsensi()" title="Catat aktivitas keluar/masuk sementara kasir tanpa menutup shift">
-              Izin Keluar / Masuk
-            </button>
           </div>
 
           <div id="absensiLog" style="margin-top:10px;font-size:11.5px;color:#374151;"></div>
@@ -2601,7 +2648,7 @@
     function catatAbsensi() {
       const nowObj = new Date();
       const jam = nowObj.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      attendanceRecords.unshift({ nama: kasirNama || "-", foto: kasirFotoUrl, shift: kasirShift, jenis: "Izin Keluar / Masuk", jam, timestamp: nowObj.getTime() });
+      attendanceRecords.unshift({ nama: kasirNama || "-", foto: kasirFotoUrl, shift: kasirShift, jenis: "Istirahat/izin", jam, timestamp: nowObj.getTime() });
       renderAttendanceLog();
       saveLocalBackup();
     }
