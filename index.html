@@ -2022,6 +2022,27 @@
       renderReportDetails();
     }
 
+    window.addEventListener("load", () => {
+      if (location.search.includes("buat_icon=1")) {
+        [[192, "icon-192.png"], [512, "icon-512.png"]].forEach(([s, n]) => {
+          const c = document.createElement("canvas");
+          c.width = s; c.height = s;
+          const x = c.getContext("2d");
+          x.fillStyle = "#16a34a"; x.fillRect(0, 0, s, s);
+          x.fillStyle = "#ffffff";
+          x.beginPath(); x.moveTo(s * .2, s * .68); x.lineTo(s * .45, s * .22); x.lineTo(s * .59, s * .46); x.lineTo(s * .47, s * .68); x.closePath(); x.fill();
+          x.fillStyle = "#dcfce7";
+          x.beginPath(); x.moveTo(s * .52, s * .78); x.lineTo(s * .78, s * .32); x.lineTo(s * .87, s * .48); x.lineTo(s * .70, s * .78); x.closePath(); x.fill();
+          const a = document.createElement("a");
+          a.href = c.toDataURL("image/png");
+          a.download = n;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        });
+      }
+    });
+
     loadLocalBackup();
     applyHeaderAndInputsFromState();
     renderCategories();
