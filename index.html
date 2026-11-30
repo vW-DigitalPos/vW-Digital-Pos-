@@ -771,7 +771,7 @@
           <span class="avatar-circle" id="accountAvatar">V</span>
           <div class="account-meta">
             <span class="account-name" id="accountClientName">vW Digital Pos</span>
-            <span class="account-role" id="accountRoleLabel">Admin • BOOTH-01</span>
+            <span class="account-role" id="accountRoleLabel">Admin•Booth-00</span>
           </div>
           <span style="font-size:10px;color:#6b7280;">⌄</span>
         </div>
@@ -1176,16 +1176,17 @@
     </div>
   </div>
 
+  <!-- Modal Pengaturan Akun (Terkunci untuk Akun Induk: vW Digital Pos & Admin•Booth-00) -->
   <div class="modal-backdrop" id="accountModal">
     <div class="modal-box">
       <h3 class="modal-title">Pengaturan Akun</h3>
       <div class="form-group">
-        <label>Nama Akun</label>
-        <input type="text" id="inputClientName" value="vW Digital Pos" />
+        <label>Nama Akun (Terkunci Akun Induk)</label>
+        <input type="text" id="inputClientName" value="vW Digital Pos" disabled />
       </div>
       <div class="form-group">
-        <label>Peran &amp; Gerai</label>
-        <input type="text" id="inputClientRole" value="Admin • BOOTH-01" />
+        <label>Peran &amp; Gerai (Terkunci Akun Induk)</label>
+        <input type="text" id="inputClientRole" value="Admin•Booth-00" disabled />
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="closeModal('accountModal')">Tutup</button>
@@ -1201,7 +1202,7 @@
 
       <div class="form-group">
         <label>Kode Gerai</label>
-        <input type="text" id="inputBoothCode" value="BOOTH-01" disabled />
+        <input type="text" id="inputBoothCode" value="BOOTH-00" disabled />
       </div>
 
       <div class="form-group">
@@ -1283,7 +1284,7 @@
       <!-- Panel Khusus Akun Induk (Hanya tampil jika ?induk=1 atau ?booth=MASTER & sudah lolos PIN Akun Induk) -->
       <div class="renew-license-box" id="masterAdminPanel" style="display:none;">
         <div style="font-size:12px;font-weight:800;color:#14532d;margin-bottom:8px;">
-          Panel Kontrol Akun Induk (vW Digital Pos)
+          Panel Kontrol Akun Induk (vW Digital Pos • Admin•Booth-00)
         </div>
 
         <div class="master-approval-box" style="margin-top:0;border-top:none;padding-top:0;">
@@ -1303,7 +1304,7 @@
         </div>
 
         <div class="master-approval-box">
-          <div style="font-size:11px;font-weight:800;color:#111827;">Link Akun Klien Terisolasi</div>
+          <div style="font-size:11px;font-weight:800;color:#111827;">Link Akun Induk &amp; Klien Terisolasi</div>
           <div id="clientAccountLinksList"></div>
         </div>
       </div>
@@ -1423,18 +1424,20 @@
     const vwSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
     const RETENTION_30_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
-    // PIN terpisah & khusus Akun Induk vW Digital Pos
+    // Identitas & PIN khusus Akun Induk vW Digital Pos
     const MASTER_ACCOUNT_NAME = "vW Digital Pos";
+    const MASTER_ROLE_LABEL = "Admin•Booth-00";
     const REFRESH_PIN = "2630";
     const OWNER_OPENING_CASH_PIN = "8021";
     const PIN_MASA_AKTIF = "2630";
     const PIN_NAMA_TOKO = "9182";
 
-    // Daftar akun klien terisolasi (masing-masing booth punya state sendiri)
+    // Daftar akun induk & akun klien terisolasi (masing-masing booth punya state sendiri)
     const CLIENT_ACCOUNTS = [
-      { code: "BOOTH-01", defaultStoreName: "Matcha Free Time", roleLabel: "Klien • BOOTH-01" },
-      { code: "BOOTH-02", defaultStoreName: "The Coffee", roleLabel: "Klien • BOOTH-02" },
-      { code: "BOOTH-03", defaultStoreName: "Gerai Klien 03", roleLabel: "Klien • BOOTH-03" }
+      { code: "BOOTH-00", defaultStoreName: "vW Digital Pos", roleLabel: "Admin•Booth-00", isMaster: true },
+      { code: "BOOTH-01", defaultStoreName: "Matcha Free Time", roleLabel: "Klien • BOOTH-01", isMaster: false },
+      { code: "BOOTH-02", defaultStoreName: "The Coffee", roleLabel: "Klien • BOOTH-02", isMaster: false },
+      { code: "BOOTH-03", defaultStoreName: "Gerai Klien 03", roleLabel: "Klien • BOOTH-03", isMaster: false }
     ];
 
     function buildSeaBankLogoDataUrl() {
@@ -1456,13 +1459,13 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const requestedBoothFromUrl = (urlParams.get("booth") || "").trim().toUpperCase();
-    const isMasterRequested = urlParams.get("induk") === "1" || requestedBoothFromUrl === "MASTER";
+    const isMasterRequested = urlParams.get("induk") === "1" || requestedBoothFromUrl === "MASTER" || requestedBoothFromUrl === "BOOTH-00";
 
     let isMasterAuthenticated = false;
     let activeBoothId = null;
     let activeBoothCode = CLIENT_ACCOUNTS.some(c => c.code === requestedBoothFromUrl)
       ? requestedBoothFromUrl
-      : "BOOTH-01";
+      : "BOOTH-00";
     let boothLicenseActive = true;
     let boothExpiresAt = null;
     let activeShiftDbId = null;
@@ -1499,7 +1502,7 @@
     }
 
     function canAccessMasterPanel() {
-      return Boolean(isMasterRequested && isMasterAuthenticated);
+      return Boolean((isMasterRequested || activeBoothCode === "BOOTH-00") && isMasterAuthenticated);
     }
 
     function syncMasterPanelVisibility() {
@@ -1622,14 +1625,14 @@
     let activeCategory = "Semua";
     let diningIndex = 0;
     let taxRate = 0;
-    let clientName = "vW Digital Pos";
-    let clientRole = "Admin • BOOTH-01";
-    let storeName = "Matcha Free Time";
+    let clientName = MASTER_ACCOUNT_NAME;
+    let clientRole = MASTER_ROLE_LABEL;
+    let storeName = MASTER_ACCOUNT_NAME;
     let storeNameChangeCount = 0;
     let customerName = "Pelanggan Umum";
 
-    let kasirNama = "vW Digital Pos";
-    let kasirFotoUrl = kasirAvatarDefault("vW Digital Pos");
+    let kasirNama = MASTER_ACCOUNT_NAME;
+    let kasirFotoUrl = kasirAvatarDefault(MASTER_ACCOUNT_NAME);
     let kasirShift = "Pagi";
     let lockedOpeningCash = 0;
     let shiftCashHistory = [];
@@ -1642,6 +1645,14 @@
     ];
 
     let salesHistory = [];
+
+    function enforceMasterIdentityLock() {
+      clientName = MASTER_ACCOUNT_NAME;
+      clientRole = MASTER_ROLE_LABEL;
+      if (activeBoothCode === "BOOTH-00") {
+        storeName = MASTER_ACCOUNT_NAME;
+      }
+    }
 
     function getRenewalPackages() {
       const firstYearDiscountActive = !hasUsedFirstYearDiscount;
@@ -1698,9 +1709,9 @@
     }
 
     function openOutletModalWithRenewal() {
-      if (isMasterRequested && !isMasterAuthenticated) {
+      if ((isMasterRequested || activeBoothCode === "BOOTH-00") && !isMasterAuthenticated) {
         openPinModal(
-          `Akses ${MASTER_ACCOUNT_NAME} (Akun Induk)`,
+          `Akses ${MASTER_ACCOUNT_NAME} (${MASTER_ROLE_LABEL})`,
           "Masukkan PIN Akun Induk untuk membuka panel kontrol perpanjangan, nama tokoh, dan daftar link klien.",
           "PIN Akun Induk",
           [REFRESH_PIN, OWNER_OPENING_CASH_PIN, PIN_MASA_AKTIF, PIN_NAMA_TOKO],
@@ -1851,13 +1862,17 @@
       }).join("");
     }
 
-    // Perubahan nama tokoh klien: 1x bebas/otomatis, selebihnya wajib PIN Nama Tokoh di Akun Induk
     function renderStoreNameControls() {
       const inputEl = document.getElementById("inputStoreName");
       const statusEl = document.getElementById("storeNameChangeStatus");
-      if (inputEl) inputEl.value = storeName;
+      if (inputEl) {
+        inputEl.value = storeName;
+        inputEl.disabled = activeBoothCode === "BOOTH-00";
+      }
       if (statusEl) {
-        if (storeNameChangeCount === 0) {
+        if (activeBoothCode === "BOOTH-00") {
+          statusEl.textContent = "Akun Induk terkunci pada nama vW Digital Pos (Admin•Booth-00).";
+        } else if (storeNameChangeCount === 0) {
           statusEl.textContent = "Jatah ubah nama mandiri: 1x tersisa (setelah 1x wajib persetujuan PIN Akun Induk).";
         } else {
           statusEl.textContent = `Sudah diubah ${storeNameChangeCount}x. Perubahan berikutnya menunggu persetujuan PIN Akun Induk.`;
@@ -1869,13 +1884,16 @@
     function applyStoreNameDirect(newName) {
       storeName = newName;
       storeNameChangeCount += 1;
-      clientName = newName;
+      enforceMasterIdentityLock();
       applyHeaderAndInputsFromState();
       renderStoreNameControls();
       saveLocalBackup();
     }
 
     function requestStoreNameUpdate() {
+      if (activeBoothCode === "BOOTH-00") {
+        return alert("Akun Induk terkunci pada nama vW Digital Pos (Admin•Booth-00).");
+      }
       const nextName = (document.getElementById("inputStoreName")?.value || "").trim();
       if (!nextName) return alert("Nama tokoh tidak boleh kosong.");
       if (nextName === storeName) return alert("Nama tokoh sama dengan nama saat ini.");
@@ -1932,7 +1950,7 @@
 
       if (req.booth_code === activeBoothCode) {
         storeName = req.new_name;
-        clientName = req.new_name;
+        enforceMasterIdentityLock();
         applyHeaderAndInputsFromState();
       } else {
         try {
@@ -1940,7 +1958,6 @@
           if (targetRaw) {
             const parsed = JSON.parse(targetRaw);
             parsed.storeName = req.new_name;
-            parsed.clientName = req.new_name;
             localStorage.setItem(getStorageKeyForBooth(req.booth_code), JSON.stringify(parsed));
           }
         } catch (e) {}
@@ -1974,12 +1991,14 @@
       const baseOrigin = window.location.origin && window.location.origin !== "null" ? window.location.origin : "";
       const basePath = window.location.pathname || "/index.html";
       box.innerHTML = CLIENT_ACCOUNTS.map(acc => {
-        const linkUrl = `${baseOrigin}${basePath}?booth=${encodeURIComponent(acc.code)}`;
+        const linkUrl = acc.isMaster
+          ? `${baseOrigin}${basePath}?induk=1`
+          : `${baseOrigin}${basePath}?booth=${encodeURIComponent(acc.code)}`;
         const isCurrent = acc.code === activeBoothCode;
         return `
           <div class="client-link-item">
             <div>
-              <strong>${acc.code}</strong> • ${acc.defaultStoreName} ${isCurrent ? '<span style="color:#16a34a;">(Aktif)</span>' : ''}
+              <strong>${acc.code}</strong> • ${acc.defaultStoreName} (${acc.roleLabel}) ${isCurrent ? '<span style="color:#16a34a;">(Aktif)</span>' : ''}
               <div style="font-size:10px;color:#4b5563;">${linkUrl}</div>
             </div>
             <div style="display:flex;gap:4px;flex-shrink:0;">
@@ -1995,7 +2014,7 @@
       if (!canAccessMasterPanel() || !CLIENT_ACCOUNTS.some(c => c.code === code)) return;
       saveLocalBackup();
       activeBoothCode = code;
-      clientRole = `Admin • ${code}`;
+      enforceMasterIdentityLock();
       loadLocalBackup();
       applyHeaderAndInputsFromState();
       renderCategories();
@@ -2007,7 +2026,7 @@
     }
 
     async function copyClientLink(url) {
-      try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(url); return alert("Link akun klien disalin: " + url); } } catch (e) {}
+      try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(url); return alert("Link akun disalin: " + url); } } catch (e) {}
       alert(url);
     }
 
@@ -2057,6 +2076,7 @@
 
     function saveLocalBackup() {
       try {
+        enforceMasterIdentityLock();
         pruneOldRecords30Days();
         localStorage.setItem(getStorageKeyForBooth(activeBoothCode), JSON.stringify({
           activeBoothCode, boothLicenseActive, boothExpiresAt, hasUsedFirstYearDiscount,
@@ -2077,7 +2097,7 @@
       storeNameChangeCount = 0;
       try {
         const raw = localStorage.getItem(getStorageKeyForBooth(activeBoothCode));
-        if (!raw) return;
+        if (!raw) return enforceMasterIdentityLock();
         const d = JSON.parse(raw);
         if (d.activeBoothCode) activeBoothCode = d.activeBoothCode;
         if (typeof d.boothLicenseActive === "boolean") boothLicenseActive = d.boothLicenseActive;
@@ -2086,10 +2106,8 @@
         if (d.storeName) storeName = d.storeName;
         if (typeof d.storeNameChangeCount === "number") storeNameChangeCount = d.storeNameChangeCount;
         if (typeof d.taxRate === "number") taxRate = d.taxRate;
-        if (d.clientName) clientName = d.clientName;
-        if (d.clientRole) clientRole = d.clientRole;
-        if (d.customerName) customerName = d.customerName;
-        if (d.kasirNama) kasirNama = d.kasirNama;
+        if (typeof d.customerName === "string" && d.customerName) customerName = d.customerName;
+        if (typeof d.kasirNama === "string") kasirNama = d.kasirNama;
         if (d.kasirFotoUrl) kasirFotoUrl = d.kasirFotoUrl;
         if (d.kasirShift) kasirShift = d.kasirShift;
         if (typeof d.lockedOpeningCash === "number") lockedOpeningCash = d.lockedOpeningCash;
@@ -2100,8 +2118,9 @@
         if (Array.isArray(d.salesHistory)) salesHistory = d.salesHistory;
         if (Array.isArray(d.shiftCashHistory)) shiftCashHistory = d.shiftCashHistory;
         if (Array.isArray(d.attendanceRecords)) attendanceRecords = d.attendanceRecords;
+        enforceMasterIdentityLock();
         pruneOldRecords30Days();
-      } catch (e) { console.warn(e); }
+      } catch (e) { console.warn(e); enforceMasterIdentityLock(); }
     }
 
     function openPinModal(title, desc, labelText, allowedPins, onSuccess) {
@@ -2182,6 +2201,7 @@
     }
 
     function applyHeaderAndInputsFromState() {
+      enforceMasterIdentityLock();
       document.getElementById("accountClientName").textContent = clientName;
       document.getElementById("accountRoleLabel").textContent = clientRole;
       document.getElementById("accountAvatar").textContent = clientName.charAt(0).toUpperCase() || "V";
@@ -2681,6 +2701,11 @@
       document.querySelectorAll(".modal-backdrop.open").forEach(el => {
         if (el.id !== id) el.classList.remove("open");
       });
+      if (id === "accountModal") {
+        enforceMasterIdentityLock();
+        document.getElementById("inputClientName").value = clientName;
+        document.getElementById("inputClientRole").value = clientRole;
+      }
       if (id === "outletModal") {
         applyWalletLogos();
         renderRenewalPackages();
@@ -2695,10 +2720,10 @@
     }
 
     function saveAccountSettings() {
-      clientName = document.getElementById("inputClientName").value.trim() || "vW Digital Pos";
-      clientRole = document.getElementById("inputClientRole").value.trim() || "Admin • " + activeBoothCode;
-      kasirNama = clientName;
-      applyHeaderAndInputsFromState(); saveLocalBackup(); closeModal("accountModal");
+      enforceMasterIdentityLock();
+      applyHeaderAndInputsFromState();
+      saveLocalBackup();
+      closeModal("accountModal");
     }
 
     async function saveOutletSettings() {
@@ -2897,7 +2922,7 @@
 
     window.addEventListener("load", () => {
       applyWalletLogos();
-      if (isMasterRequested) {
+      if (isMasterRequested || activeBoothCode === "BOOTH-00") {
         openOutletModalWithRenewal();
       }
       if (location.search.includes("buat_icon=1")) {
