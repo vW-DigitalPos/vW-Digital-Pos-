@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#16a34a" />
   <meta name="description" content="Aplikasi kasir digital vW Digital Pos untuk pencatatan pesanan, pembayaran, stok, absensi shift, dan rekapan transaksi." />
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="/manifest.json" />
   <title>vW Digital Pos</title>
   <style>
     :root {
@@ -13,7 +13,6 @@
       --sidebar-bg: #ffffff;
       --panel-bg: #ffffff;
       --order-bg: #f8faf9;
-      --bone-white: #f8f7f2;
       --border: #e5e7eb;
       --text-main: #111827;
       --text-muted: #6b7280;
@@ -93,8 +92,7 @@
 
     .db-badge {
       font-size: 10.5px; font-weight: 600; color: #374151; background: #f3f4f6;
-      padding: 4px 8px; border-radius: 999px; white-space: nowrap; max-width: 240px;
-      overflow: hidden; text-overflow: ellipsis;
+      padding: 4px 8px; border-radius: 999px; white-space: nowrap;
     }
     .db-badge.connected { background: #dcfce7; color: #15803d; }
     .db-badge.locked { background: #fee2e2; color: #b91c1c; }
@@ -345,7 +343,7 @@
 
     .secondary-panel {
       display: none; background: #ffffff; border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px; margin-top: 4px;
+      border-radius: 12px; padding: 16px; margin-top: 4px;
       min-width: 0; overflow-x: auto;
     }
     .secondary-panel.active { display: block; }
@@ -367,7 +365,6 @@
       border-radius: 10px;
       padding: 10px;
       margin-bottom: 12px;
-      min-width: 0;
     }
 
     .owner-cash-top-row {
@@ -386,8 +383,8 @@
     }
 
     .owner-cash-input-inline {
-      flex: 1 1 150px;
-      min-width: 110px;
+      flex: 1 1 160px;
+      min-width: 120px;
       padding: 7px 10px;
       border-radius: 8px;
       border: 1px solid #d1d5db;
@@ -399,37 +396,77 @@
 
     .aligned-shift-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 6px;
       align-items: stretch;
-      width: 100%;
     }
 
-    .shift-action-btn {
+    .btn-lock-kas {
       width: 100%;
-      min-width: 0;
-      padding: 8px 5px;
+      padding: 8px 6px;
       border-radius: 8px;
-      font-size: clamp(9.5px, 1.05vw, 11px);
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #111827;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .btn-lock-kas:hover {
+      background: #f3f4f6;
+      border-color: #9ca3af;
+    }
+
+    .btn-jam-masuk {
+      width: 100%;
+      padding: 8px 6px;
+      border-radius: 8px;
+      border: none;
+      background: var(--green);
+      color: #ffffff;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       line-height: 1.2;
-      text-align: center;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    }
+    .btn-jam-masuk:hover {
+      background: var(--green-dark);
     }
 
-    .btn-lock-kas { border: 1px solid #d1d5db; background: #ffffff; color: #111827; font-weight: 800; }
-    .btn-lock-kas:hover { background: #f3f4f6; border-color: #9ca3af; }
-    .btn-jam-masuk { border: none; background: var(--green); color: #ffffff; }
-    .btn-jam-masuk:hover { background: var(--green-dark); }
-    .btn-istirahat-izin { border: 1px solid #d1d5db; background: #ffffff; color: #1f2937; }
-    .btn-istirahat-izin:hover { background: #f3f4f6; border-color: #9ca3af; }
-    .btn-jam-pulang-outline { border: 1px solid #fecaca; background: #ffffff; color: #dc2626; }
-    .btn-jam-pulang-outline:hover { background: #fef2f2; border-color: #ef4444; }
+    .btn-istirahat-izin {
+      width: 100%;
+      padding: 8px 6px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #1f2937;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .btn-istirahat-izin:hover {
+      background: #f3f4f6;
+      border-color: #9ca3af;
+    }
+
+    .btn-jam-pulang-outline {
+      width: 100%;
+      padding: 8px 6px;
+      border-radius: 8px;
+      border: 1px solid #fecaca;
+      background: #ffffff;
+      color: #dc2626;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .btn-jam-pulang-outline:hover {
+      background: #fef2f2;
+      border-color: #ef4444;
+    }
 
     .cash-rekapan-grid {
       display: grid;
@@ -456,7 +493,7 @@
     #pinAuthModal { z-index: 120; }
 
     .modal-box {
-      width: 100%; max-width: 470px; background: #ffffff; border-radius: 14px;
+      width: 100%; max-width: 460px; background: #ffffff; border-radius: 14px;
       padding: clamp(14px, 2.5vw, 20px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18); max-height: 90dvh; overflow-y: auto;
     }
     .modal-title { font-size: 15px; font-weight: 800; margin: 0 0 10px; }
@@ -469,27 +506,6 @@
       color: #4b5563;
       cursor: not-allowed;
     }
-
-    .name-quota-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 9px;
-      padding: 9px 10px;
-      margin-bottom: 10px;
-      font-size: 11px;
-      line-height: 1.45;
-    }
-    .name-quota-badge {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
-    .name-quota-badge.free { background: #dcfce7; color: #15803d; }
-    .name-quota-badge.locked { background: #fef3c7; color: #b45309; }
-    .name-quota-badge.unlocked { background: #dbeafe; color: #1d4ed8; }
 
     .renew-license-box {
       border: 1px solid #dcfce7;
@@ -542,7 +558,7 @@
     }
     .wallet-channel-btn {
       border: 1.5px solid #e5e7eb;
-      background: var(--bone-white);
+      background: #ffffff;
       border-radius: 9px;
       padding: 7px 9px;
       display: flex;
@@ -552,20 +568,16 @@
       font-size: 11.5px;
       font-weight: 700;
       color: #111827;
-      min-width: 0;
     }
     .wallet-channel-btn.active {
       border-color: #16a34a;
-      background: var(--bone-white);
-      box-shadow: 0 0 0 1px #16a34a;
+      background: #f0fdf4;
       color: #15803d;
     }
     .wallet-logo-badge {
-      width: 34px;
+      width: 28px;
       height: 28px;
-      border-radius: 7px;
-      background: var(--bone-white);
-      border: 1px solid #e5e3dc;
+      border-radius: 8px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -574,8 +586,8 @@
     }
 
     .payment-detail-box {
-      background: var(--bone-white);
-      border: 1px solid #d6d3c9;
+      background: #ffffff;
+      border: 1px solid #bbf7d0;
       border-radius: 8px;
       padding: 10px;
       font-size: 11.5px;
@@ -654,7 +666,7 @@
     }
 
     @media (min-width: 768px) and (max-width: 1100px) and (orientation: landscape) {
-      .workspace { grid-template-columns: 158px minmax(220px, 0.9fr) minmax(290px, 1.4fr); }
+      .workspace { grid-template-columns: 162px minmax(225px, 0.9fr) minmax(300px, 1.4fr); }
       .workspace.sidebar-collapsed { grid-template-columns: 58px minmax(240px, 0.95fr) minmax(310px, 1.4fr); }
       .product-grid { grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); }
     }
@@ -730,12 +742,12 @@
       </div>
 
       <div class="topbar-right">
-        <button type="button" class="icon-action" onclick="openRefreshPinModal()" title="Muat Ulang (PIN vW Admin)">
+        <button type="button" class="icon-action" onclick="openRefreshPinModal()" title="Muat Ulang (PIN Pemilik)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="square" stroke-linejoin="miter">
             <path d="M21 12a9 9 0 0 0-15.5-6.36L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.36L21 16"/><path d="M21 21v-5h-5"/>
           </svg>
         </button>
-        <button type="button" class="icon-action" onclick="openOutletModalWithRenewal()" title="Gerai, Booth, Nama Toko &amp; Perpanjang Masa Aktif">
+        <button type="button" class="icon-action" onclick="openOutletModalWithRenewal()" title="Gerai, Nama Toko &amp; Perpanjang Masa Aktif">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="square" stroke-linejoin="miter">
             <path d="M3 9l2-5h14l2 5"/><rect x="3" y="9" width="18" height="4"/><path d="M5 13v8h14v-8"/><rect x="10" y="15" width="4" height="6"/>
           </svg>
@@ -744,7 +756,7 @@
           <span class="avatar-circle" id="accountAvatar">V</span>
           <div class="account-meta">
             <span class="account-name" id="accountClientName">vW Digital Pos</span>
-            <span class="account-role" id="accountRoleLabel">vW Admin • BOOTH-01</span>
+            <span class="account-role" id="accountRoleLabel">Admin • BOOTH-01</span>
           </div>
           <span style="font-size:10px;color:#6b7280;">⌄</span>
         </div>
@@ -849,7 +861,7 @@
         </button>
         <div class="sub-menu" id="sub-pengaturan">
           <button type="button" class="sub-btn" onclick="openModal('accountModal')">Akun</button>
-          <button type="button" class="sub-btn" onclick="openOutletModalWithRenewal()">Booth, Nama Tokoh &amp; Perpanjang</button>
+          <button type="button" class="sub-btn" onclick="openOutletModalWithRenewal()">Nama Tokoh, PB1 &amp; Perpanjang</button>
         </div>
 
         <button type="button" class="nav-item" id="nav-tutup" onclick="openModal('closeOutletModal')">
@@ -971,10 +983,10 @@
               <input type="number" class="owner-cash-input-inline" id="inputOpeningCash" value="0" min="0" placeholder="Nominal kas" />
             </div>
             <div class="aligned-shift-row">
-              <button type="button" class="shift-action-btn btn-lock-kas" onclick="openOpeningCashPinModal()">Lock</button>
-              <button type="button" class="shift-action-btn btn-jam-masuk" onclick="catatJamMasukKasir()">Jam Masuk</button>
-              <button type="button" class="shift-action-btn btn-istirahat-izin" onclick="catatAbsensi()" title="Catat aktivitas istirahat atau izin keluar/masuk sementara kasir tanpa menutup shift">Istirahat/izin</button>
-              <button type="button" class="shift-action-btn btn-jam-pulang-outline" onclick="catatJamPulang()">Jam Pulang</button>
+              <button type="button" class="btn-lock-kas" onclick="openOpeningCashPinModal()">Lock</button>
+              <button type="button" class="btn-jam-masuk" onclick="catatJamMasukKasir()">Jam Masuk</button>
+              <button type="button" class="btn-istirahat-izin" onclick="catatAbsensi()" title="Catat aktivitas istirahat atau izin keluar/masuk sementara kasir tanpa menutup shift">Istirahat/izin</button>
+              <button type="button" class="btn-jam-pulang-outline" onclick="catatJamPulang()">Jam Pulang</button>
             </div>
           </div>
 
@@ -1053,11 +1065,11 @@
 
   <div class="modal-backdrop" id="pinAuthModal">
     <div class="modal-box">
-      <h3 class="modal-title" id="pinAuthTitle">vW Admin • Verifikasi PIN</h3>
-      <p id="pinAuthDesc" style="font-size:12px;color:#4b5563;margin-top:0;">Khusus vW Admin.</p>
+      <h3 class="modal-title" id="pinAuthTitle">PIN Pemilik</h3>
+      <p id="pinAuthDesc" style="font-size:12px;color:#4b5563;margin-top:0;">Khusus pemilik gerai.</p>
       <div class="form-group">
-        <label id="pinAuthLabel">PIN vW Admin</label>
-        <input type="password" id="pinAuthInput" maxlength="40" placeholder="Masukkan PIN" />
+        <label id="pinAuthLabel">PIN Pemilik</label>
+        <input type="password" id="pinAuthInput" maxlength="8" placeholder="••••" />
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="closeModal('pinAuthModal')">Batal</button>
@@ -1156,8 +1168,8 @@
         <input type="text" id="inputClientName" value="vW Digital Pos" />
       </div>
       <div class="form-group">
-        <label>Peran &amp; Booth</label>
-        <input type="text" id="inputClientRole" value="vW Admin • BOOTH-01" disabled />
+        <label>Peran &amp; Gerai</label>
+        <input type="text" id="inputClientRole" value="Admin • BOOTH-01" />
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="closeModal('accountModal')">Tutup</button>
@@ -1168,29 +1180,15 @@
 
   <div class="modal-backdrop" id="outletModal">
     <div class="modal-box">
-      <h3 class="modal-title">Booth, Nama Tokoh &amp; Masa Aktif</h3>
-
+      <h3 class="modal-title">Nama Tokoh / Brand, Booth &amp; Masa Aktif</h3>
       <div class="form-group">
-        <label id="boothCodeLabel">Kode Booth (Terkunci untuk Klien • Bisa Diedit di Booth Utama)</label>
-        <input type="text" id="inputBoothCode" value="BOOTH-01" placeholder="Contoh: vW Admin atau BOOTH-02" />
+        <label>Nama Tokoh Klien / Brand Kamu (Bisa Diedit)</label>
+        <input type="text" id="inputStoreName" value="vW Digital Pos" placeholder="Contoh: Kedai Kopi Senja / Booth Saya" />
       </div>
-
-      <div class="name-quota-box" id="nameChangeQuotaBox">
-        <span class="name-quota-badge free" id="nameQuotaBadge">Jatah Edit ke-1 Tersedia</span>
-        <div id="nameQuotaDesc">Nama tokoh boleh diedit 1 kali secara mandiri. Pengubahan ke-2 dan seterusnya wajib mendapat persetujuan + PIN dari vW Admin.</div>
-      </div>
-
       <div class="form-group">
-        <label>Nama Tokoh Klien / Brand</label>
-        <input type="text" id="inputStoreName" value="vW Digital Pos" placeholder="Masukkan nama tokoh" />
+        <label>Kode Booth (Contoh: BOOTH-01 untuk kamu, BOOTH-02 untuk klien)</label>
+        <input type="text" id="inputBoothCode" value="BOOTH-01" placeholder="BOOTH-01" />
       </div>
-
-      <div id="requestNameChangePanel" style="display:none;margin-bottom:10px;">
-        <button type="button" class="btn-cancel" style="width:100%;border-color:#f59e0b;background:#fffbeb;color:#92400e;font-weight:700;" onclick="requestStoreNameChangeToMaster()">
-          Ajukan Ubah Nama Tokoh ke vW Admin
-        </button>
-      </div>
-
       <div class="form-group">
         <label>Masa aktif</label>
         <select id="selectBoothLicense" disabled>
@@ -1209,7 +1207,7 @@
 
       <div class="renew-license-box" id="renewalSectionBox">
         <label style="font-size:11.5px;font-weight:800;color:#111827;display:block;margin-bottom:6px;">
-          Perpanjang Masa Aktif (Konfirmasi vW Admin)
+          Perpanjang Masa Aktif (Konfirmasi Akun Induk)
         </label>
 
         <div class="form-group" style="margin-bottom:8px;">
@@ -1229,25 +1227,22 @@
           <label>3. Pilih Tujuan Pembayaran (SeaBank / DANA)</label>
           <div class="wallet-grid-2">
             <button type="button" class="wallet-channel-btn active" id="btnChannelSeaBank" onclick="selectRenewalChannel('SeaBank')">
-              <span class="wallet-logo-badge">
-                <svg width="30" height="22" viewBox="0 0 36 26" fill="none">
-                  <rect width="36" height="26" rx="4" fill="#f8f7f2"/>
-                  <circle cx="15" cy="11.5" r="7.5" fill="#f97316"/>
-                  <text x="15" y="14.4" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.6" font-weight="900" fill="#111827">S</text>
-                  <path d="M5 19.5C9.5 17.5 14 21 19 19" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
-                  <path d="M7.5 22.8C11.8 20.8 16 24 20.5 22.2" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
+              <span class="wallet-logo-badge" style="background:#f0fdf4;border:1px solid #bbf7d0;">
+                <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+                  <circle cx="14" cy="11.5" r="8" fill="#f97316"/>
+                  <text x="14" y="14.6" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.2" font-weight="900" fill="#ffffff">S</text>
+                  <path d="M5.5 21C8.8 19.2 12.2 21.6 15.8 20.1" stroke="#2563eb" stroke-width="2.1" stroke-linecap="round"/>
+                  <path d="M7.5 24C10.8 22.2 14.2 24.5 17.8 23" stroke="#2563eb" stroke-width="2.1" stroke-linecap="round"/>
                 </svg>
               </span>
               <span>SeaBank</span>
             </button>
 
             <button type="button" class="wallet-channel-btn" id="btnChannelDana" onclick="selectRenewalChannel('DANA')">
-              <span class="wallet-logo-badge">
-                <svg width="30" height="22" viewBox="0 0 36 26" fill="none">
-                  <rect width="36" height="26" rx="4" fill="#f8f7f2"/>
-                  <circle cx="14" cy="13" r="8.5" fill="#0ea5e9"/>
-                  <path d="M9.5 11.2C11.5 10.2 13.8 12.6 16.2 11.4C17.3 10.9 18.2 11.1 18.8 11.4V15.1C18.2 14.8 17.3 14.6 16.2 15.1C13.8 16.3 11.5 13.9 9.5 14.9V11.2Z" fill="#ffffff"/>
-                  <text x="27.2" y="15.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="6.2" font-weight="900" fill="#0284c7">DANA</text>
+              <span class="wallet-logo-badge" style="background:#e0f2fe;border:1px solid #bae6fd;">
+                <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+                  <circle cx="14" cy="14" r="11" fill="#0ea5e9"/>
+                  <path d="M8.5 11.8C10.8 10.6 13.2 13.2 15.8 11.8C17.2 11.1 18.6 11.3 19.5 11.8V16.4C18.6 15.9 17.2 15.7 15.8 16.4C13.2 17.8 10.8 15.2 8.5 16.4V11.8Z" fill="#ffffff"/>
                 </svg>
               </span>
               <span>DANA</span>
@@ -1268,18 +1263,17 @@
         </div>
 
         <div class="master-approval-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span style="font-size:11px;font-weight:800;color:#111827;">vW Admin (Persetujuan Nama &amp; Masa Aktif)</span>
-            <button type="button" class="btn-cancel" style="padding:4px 8px;font-size:10.5px;" onclick="openMasterApprovalPinModal()">Masuk vW Admin (PIN)</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span style="font-size:11px;font-weight:800;color:#111827;">Konfirmasi Akun Induk (Pemilik)</span>
+            <button type="button" class="btn-cancel" style="padding:4px 8px;font-size:10.5px;" onclick="openMasterApprovalPinModal()">Buka &amp; Setujui (PIN)</button>
           </div>
-          <div id="pendingNameChangeRequestsList"></div>
           <div id="pendingRenewalRequestsList"></div>
         </div>
       </div>
 
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="closeModal('outletModal')">Tutup</button>
-        <button type="button" class="btn-confirm" id="btnSaveOutletSettings" onclick="saveOutletSettings()">Simpan Pengaturan Gerai</button>
+        <button type="button" class="btn-confirm" onclick="saveOutletSettings()">Simpan Pengaturan Gerai</button>
       </div>
     </div>
   </div>
@@ -1394,12 +1388,8 @@
     const BASE_STORAGE_KEY = "vw_digital_pos_state_v1";
     const RETENTION_30_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
-    const VW_ADMIN_PIN = "10072004-20262030-8821";
-    const REFRESH_PIN = VW_ADMIN_PIN;
-    const OWNER_OPENING_CASH_PIN = VW_ADMIN_PIN;
-    const RENEWAL_PIN = VW_ADMIN_PIN;
-    const NAME_CHANGE_PIN = VW_ADMIN_PIN;
-    const MASTER_ADMIN_PIN = VW_ADMIN_PIN;
+    const REFRESH_PIN = "2630";
+    const OWNER_OPENING_CASH_PIN = "8021";
 
     const ANNUAL_BASE_PRICE = 2199000;
     const PAYMENT_CHANNELS = {
@@ -1418,22 +1408,14 @@
     };
 
     function sanitizeBoothCode(code) {
-      const cleaned = String(code || "BOOTH-01").trim().replace(/\s+/g, " ");
+      const cleaned = String(code || "BOOTH-01").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
       return cleaned || "BOOTH-01";
-    }
-
-    function isMainOwnerBooth(code = activeBoothCode) {
-      const c = String(code || "").trim().toUpperCase();
-      return c === "BOOTH-01" || c === "VW ADMIN" || c === "VW-ADMIN";
     }
 
     const urlBoothParam = new URLSearchParams(window.location.search).get("booth");
     let activeBoothId = null;
     let activeBoothCode = sanitizeBoothCode(urlBoothParam || localStorage.getItem("vw_last_booth_code") || "BOOTH-01");
     let storeName = "vW Digital Pos";
-    let storeNameEditCount = 0;
-    let masterNameEditGrantCount = 0;
-    let nameChangeRequests = [];
     let boothLicenseActive = true;
     let boothExpiresAt = null;
     let activeShiftDbId = null;
@@ -1448,14 +1430,13 @@
     let selectedRenewalChannel = "SeaBank";
     let hasUsedFirstYearDiscount = false;
     let renewalRequests = [];
-    let renewalPinVerified = false;
-    let nameChangePinVerified = false;
+    let masterApprovalUnlocked = false;
 
     const CATEGORIES = ["Semua", "Makanan", "Minuman", "Snack", "Dessert", "Alacarte", "Super Deal"];
     const DINING_MODES = ["Makan di Tempat", "Bawa Pulang", "Pengantaran"];
 
     function getBoothStorageKey(code = activeBoothCode) {
-      return `${BASE_STORAGE_KEY}_${encodeURIComponent(sanitizeBoothCode(code))}`;
+      return `${BASE_STORAGE_KEY}_${sanitizeBoothCode(code)}`;
     }
 
     function normalizeSearchText(str) {
@@ -1601,7 +1582,7 @@
     let diningIndex = 0;
     let taxRate = 0;
     let clientName = "vW Digital Pos";
-    let clientRole = "vW Admin • BOOTH-01";
+    let clientRole = "Admin • BOOTH-01";
     let customerName = "Pelanggan Umum";
 
     let kasirNama = "vW Digital Pos";
@@ -1623,10 +1604,7 @@
       const cleanCode = sanitizeBoothCode(code);
       activeBoothId = null;
       activeBoothCode = cleanCode;
-      storeName = isMainOwnerBooth(cleanCode) ? "vW Digital Pos" : `Tokoh ${cleanCode}`;
-      storeNameEditCount = 0;
-      masterNameEditGrantCount = 0;
-      nameChangeRequests = [];
+      storeName = cleanCode === "BOOTH-01" ? "vW Digital Pos" : `Tokoh ${cleanCode}`;
       boothLicenseActive = true;
       boothExpiresAt = null;
       activeShiftDbId = null;
@@ -1637,7 +1615,7 @@
       diningIndex = 0;
       taxRate = 0;
       clientName = storeName;
-      clientRole = `vW Admin • ${cleanCode}`;
+      clientRole = `Admin • ${cleanCode}`;
       customerName = "Pelanggan Umum";
       kasirNama = storeName;
       kasirFotoUrl = kasirAvatarDefault(storeName);
@@ -1652,164 +1630,6 @@
       salesHistory = [];
       hasUsedFirstYearDiscount = false;
       renewalRequests = [];
-    }
-
-    function canClientEditStoreNameWithoutPin() {
-      if (isMainOwnerBooth(activeBoothCode)) return true;
-      if (storeNameEditCount < 1) return true;
-      return masterNameEditGrantCount > 0;
-    }
-
-    function applyBoothFieldPermissions() {
-      const boothInput = document.getElementById("inputBoothCode");
-      const boothLabel = document.getElementById("boothCodeLabel");
-      const canEditBooth = isMainOwnerBooth(activeBoothCode);
-      if (boothInput) {
-        boothInput.disabled = !canEditBooth;
-        boothInput.value = activeBoothCode;
-      }
-      if (boothLabel) {
-        boothLabel.textContent = canEditBooth
-          ? "Kode Booth (Bisa Diedit ke vW Admin untuk Booth Utama)"
-          : "Kode Booth (Terkunci — Hanya vW Admin yang Mengatur)";
-      }
-    }
-
-    function renderStoreNameQuotaUI() {
-      applyBoothFieldPermissions();
-      const inputName = document.getElementById("inputStoreName");
-      const badge = document.getElementById("nameQuotaBadge");
-      const desc = document.getElementById("nameQuotaDesc");
-      const reqPanel = document.getElementById("requestNameChangePanel");
-      const btnSave = document.getElementById("btnSaveOutletSettings");
-
-      const allowed = canClientEditStoreNameWithoutPin();
-      if (inputName) inputName.disabled = !allowed;
-      if (btnSave) btnSave.disabled = !allowed;
-
-      if (badge && desc && reqPanel) {
-        if (isMainOwnerBooth(activeBoothCode)) {
-          badge.className = "name-quota-badge unlocked";
-          badge.textContent = "Booth Utama • Akses Penuh vW Admin";
-          desc.textContent = "Anda dapat mengubah kode booth (misalnya menjadi vW Admin) dan nama tokoh langsung dari pengaturan ini.";
-          reqPanel.style.display = "none";
-        } else if (storeNameEditCount < 1) {
-          badge.className = "name-quota-badge free";
-          badge.textContent = "Jatah Edit ke-1 Tersedia";
-          desc.textContent = "Nama tokoh dapat diedit 1 kali. Setelah tersimpan, perubahan berikutnya wajib melalui persetujuan + PIN vW Admin.";
-          reqPanel.style.display = "none";
-        } else if (masterNameEditGrantCount > 0) {
-          badge.className = "name-quota-badge unlocked";
-          badge.textContent = `Akses Edit Diizinkan (${masterNameEditGrantCount}x)`;
-          desc.textContent = "vW Admin telah mengizinkan perubahan nama tokoh. Masukkan nama baru lalu klik Simpan Pengaturan Gerai.";
-          reqPanel.style.display = "none";
-        } else {
-          badge.className = "name-quota-badge locked";
-          badge.textContent = `Sudah Diedit ${storeNameEditCount}x • Terkunci`;
-          desc.textContent = "Jatah edit mandiri (1x) sudah terpakai. Ketik nama tokoh baru di atas lalu klik tombol ajukan ke vW Admin.";
-          reqPanel.style.display = "block";
-        }
-      }
-      renderPendingNameChangeRequests();
-    }
-
-    function requestStoreNameChangeToMaster() {
-      const inputEl = document.getElementById("inputStoreName");
-      const proposedName = (inputEl?.value || "").trim();
-      if (!proposedName) {
-        return alert("Silakan isi dulu nama tokoh baru yang diinginkan sebelum mengajukan ke vW Admin.");
-      }
-      if (proposedName === storeName) {
-        return alert("Nama tokoh baru sama dengan nama tokoh saat ini. Masukkan nama baru yang berbeda.");
-      }
-
-      nameChangeRequests.unshift({
-        id: "nmreq-" + Date.now(),
-        booth_code: activeBoothCode,
-        current_name: storeName,
-        requested_name: proposedName,
-        status: "PENDING_VW_ADMIN_PIN",
-        created_at: new Date().toISOString()
-      });
-
-      saveLocalBackup();
-      renderPendingNameChangeRequests();
-      alert(`Pengajuan ubah nama menjadi "${proposedName}" untuk ${activeBoothCode} telah dikirim ke vW Admin.`);
-    }
-
-    function openNameChangePinModal() {
-      openPinModal(
-        "vW Admin • PIN Perubahan Nama Tokoh",
-        "Masukkan PIN vW Admin khusus untuk menyetujui dan menerapkan perubahan nama tokoh klien.",
-        "PIN vW Admin",
-        [NAME_CHANGE_PIN],
-        () => {
-          nameChangePinVerified = true;
-          renderPendingNameChangeRequests();
-          renderStoreNameQuotaUI();
-        }
-      );
-    }
-
-    async function approveNameChangeRequest(reqId) {
-      if (!nameChangePinVerified) {
-        return openNameChangePinModal();
-      }
-      const req = nameChangeRequests.find(r => r.id === reqId);
-      if (!req || req.status === "APPROVED") return;
-
-      req.status = "APPROVED";
-      req.approved_at = new Date().toISOString();
-      nameChangePinVerified = false;
-
-      if (req.requested_name) {
-        storeName = req.requested_name;
-        clientName = req.requested_name;
-        if (!kasirNama) kasirNama = req.requested_name;
-        storeNameEditCount += 1;
-
-        if (activeBoothId) {
-          try {
-            await vwSupabase.from("booths").update({ name: storeName }).eq("id", activeBoothId);
-          } catch (err) {
-            console.warn("Gagal sinkronisasi nama tokoh ke Supabase:", err);
-          }
-        }
-      }
-
-      saveLocalBackup();
-      applyHeaderAndInputsFromState();
-      renderStoreNameQuotaUI();
-      renderPendingNameChangeRequests();
-      alert(`Disetujui vW Admin! Nama tokoh ${activeBoothCode} kini menjadi "${storeName}" dan kembali terkunci.`);
-    }
-
-    function renderPendingNameChangeRequests() {
-      const box = document.getElementById("pendingNameChangeRequestsList");
-      if (!box) return;
-      if (!nameChangeRequests.length) {
-        box.innerHTML = "";
-        return;
-      }
-
-      box.innerHTML = nameChangeRequests.slice(0, 4).map(r => {
-        const approved = r.status === "APPROVED";
-        const actionBtn = approved
-          ? ""
-          : (nameChangePinVerified
-              ? `<button type="button" class="btn-confirm" style="margin-top:6px;padding:5px 10px;font-size:11px;" onclick="approveNameChangeRequest('${r.id}')">Setujui &amp; Terapkan Nama</button>`
-              : `<button type="button" class="btn-cancel" style="margin-top:6px;padding:4px 9px;font-size:10.5px;" onclick="openNameChangePinModal()">Verifikasi PIN Nama Tokoh</button>`);
-
-        return `
-          <div class="pending-req-card" style="background:#eff6ff;border-color:#bfdbfe;">
-            <div style="display:flex;justify-content:space-between;gap:6px;font-weight:700;">
-              <span>Ubah Nama (${r.booth_code}): "${r.current_name}" → "${r.requested_name}"</span>
-              <span style="color:${approved ? "#15803d" : "#1d4ed8"};">${approved ? "Selesai" : "Menunggu"}</span>
-            </div>
-            ${actionBtn}
-          </div>
-        `;
-      }).join("");
     }
 
     function getRenewalPackages() {
@@ -1895,17 +1715,15 @@
         } else if (chosen.isAnnual) {
           hintEl.textContent = `Paket 1 Tahun (${chosen.days} hari) — ${rupiah(chosen.finalPrice)}.`;
         } else {
-          hintEl.textContent = `Paket ${chosen.title} (${chosen.days} hari) • Konfirmasi melalui vW Admin.`;
+          hintEl.textContent = `Paket ${chosen.title} (${chosen.days} hari) • Konfirmasi melalui akun induk.`;
         }
       }
       renderPendingRenewalRequests();
     }
 
     function openOutletModalWithRenewal() {
-      renewalPinVerified = false;
-      nameChangePinVerified = false;
+      masterApprovalUnlocked = false;
       renderRenewalPackages();
-      renderStoreNameQuotaUI();
       openModal("outletModal");
     }
 
@@ -1927,7 +1745,7 @@
         is_annual: chosen.isAnnual,
         payment_method: payMethod,
         channel: selectedRenewalChannel,
-        status: "PENDING_VW_ADMIN_CONFIRMATION",
+        status: "PENDING_MASTER_CONFIRMATION",
         created_at: new Date().toISOString()
       };
 
@@ -1944,7 +1762,7 @@
             discount_amount: chosen.discount,
             payment_method: payMethod,
             bank_channel: selectedRenewalChannel,
-            status: "PENDING_VW_ADMIN_CONFIRMATION"
+            status: "PENDING_MASTER_CONFIRMATION"
           }).select().single();
           if (data?.id) reqItem.dbId = data.id;
         } catch (err) {
@@ -1955,43 +1773,27 @@
       saveLocalBackup();
       renderPendingRenewalRequests();
       alert(
-        `Konfirmasi pembayaran ${selectedRenewalChannel} (${rupiah(chosen.finalPrice)}) untuk ${storeName} (${activeBoothCode}) paket ${chosen.title} telah dikirim ke vW Admin. ` +
-        `Masa aktif akan otomatis bertambah setelah disetujui vW Admin.`
-      );
-    }
-
-    function openRenewalPinModal() {
-      openPinModal(
-        "vW Admin • PIN Perpanjang Masa Aktif",
-        "Masukkan PIN vW Admin khusus untuk menyetujui perpanjangan masa aktif gerai.",
-        "PIN vW Admin",
-        [RENEWAL_PIN],
-        () => {
-          renewalPinVerified = true;
-          renderPendingRenewalRequests();
-        }
+        `Konfirmasi pembayaran ${selectedRenewalChannel} (${rupiah(chosen.finalPrice)}) untuk ${storeName} (${activeBoothCode}) paket ${chosen.title} telah dikirim ke akun induk. ` +
+        `Masa aktif akan otomatis bertambah setelah disetujui akun induk.`
       );
     }
 
     function openMasterApprovalPinModal() {
       openPinModal(
-        "vW Admin • Verifikasi PIN",
-        "Masukkan PIN vW Admin untuk membuka akses persetujuan perpanjangan masa aktif & perubahan nama tokoh.",
-        "PIN vW Admin",
-        [VW_ADMIN_PIN],
+        "Akun Induk • Konfirmasi Perpanjangan",
+        "Masukkan PIN pemilik akun induk untuk menyetujui pembayaran klien dan mengaktifkan masa aktif gerai.",
+        "PIN Akun Induk",
+        [REFRESH_PIN, OWNER_OPENING_CASH_PIN],
         () => {
-          renewalPinVerified = true;
-          nameChangePinVerified = true;
+          masterApprovalUnlocked = true;
           renderPendingRenewalRequests();
-          renderPendingNameChangeRequests();
-          renderStoreNameQuotaUI();
         }
       );
     }
 
     async function approveRenewalRequest(reqId) {
-      if (!renewalPinVerified) {
-        return openRenewalPinModal();
+      if (!masterApprovalUnlocked) {
+        return openMasterApprovalPinModal();
       }
       const idx = renewalRequests.findIndex(r => r.id === reqId);
       if (idx === -1) return;
@@ -2009,7 +1811,7 @@
       boothLicenseActive = true;
       req.status = "APPROVED";
       req.approved_at = new Date().toISOString();
-      renewalPinVerified = false;
+      masterApprovalUnlocked = false;
 
       if (activeBoothId) {
         try {
@@ -2025,7 +1827,7 @@
               .eq("id", req.dbId);
           }
         } catch (err) {
-          console.warn("Gagal sinkronisasi persetujuan vW Admin:", err);
+          console.warn("Gagal sinkronisasi persetujuan akun induk:", err);
         }
       }
 
@@ -2034,7 +1836,7 @@
       renderRenewalPackages();
       renderPendingRenewalRequests();
       saveLocalBackup();
-      alert(`Disetujui vW Admin! Masa aktif ${storeName} (${activeBoothCode}) kini berlaku sampai ${formatExpiryDate(boothExpiresAt)}.`);
+      alert(`Disetujui akun induk! Masa aktif ${storeName} (${activeBoothCode}) kini berlaku sampai ${formatExpiryDate(boothExpiresAt)}.`);
     }
 
     function renderPendingRenewalRequests() {
@@ -2049,9 +1851,9 @@
         const approved = r.status === "APPROVED";
         const actionHtml = approved
           ? ""
-          : (renewalPinVerified
+          : (masterApprovalUnlocked
               ? `<button type="button" class="btn-confirm" style="margin-top:6px;padding:5px 10px;font-size:11px;" onclick="approveRenewalRequest('${r.id}')">Setujui &amp; Aktifkan Masa Aktif</button>`
-              : `<button type="button" class="btn-cancel" style="margin-top:6px;padding:4px 9px;font-size:10.5px;" onclick="openRenewalPinModal()">Verifikasi PIN Perpanjangan</button>`);
+              : `<div style="font-size:10px;color:#92400e;margin-top:4px;">Klik <strong>Buka &amp; Setujui (PIN)</strong> untuk verifikasi akun induk.</div>`);
 
         return `
           <div class="pending-req-card">
@@ -2103,8 +1905,6 @@
         btnPay?.classList.remove("locked-btn");
         if (activeBoothId) {
           setDbBadge(true, `DB: ${storeName} (${activeBoothCode})`, false);
-        } else {
-          setDbBadge(false, `Lokal: ${storeName} (${activeBoothCode})`, false);
         }
       }
       updateLicenseSelectUI();
@@ -2124,8 +1924,7 @@
         pruneOldRecords30Days();
         localStorage.setItem("vw_last_booth_code", activeBoothCode);
         localStorage.setItem(getBoothStorageKey(activeBoothCode), JSON.stringify({
-          activeBoothCode, storeName, storeNameEditCount, masterNameEditGrantCount, nameChangeRequests: nameChangeRequests.slice(0, 30),
-          boothLicenseActive, boothExpiresAt, hasUsedFirstYearDiscount,
+          activeBoothCode, storeName, boothLicenseActive, boothExpiresAt, hasUsedFirstYearDiscount,
           renewalRequests: renewalRequests.slice(0, 50),
           taxRate, clientName, clientRole, customerName, kasirNama, kasirFotoUrl, kasirShift,
           lockedOpeningCash, diningIndex, products, orderItems,
@@ -2146,16 +1945,13 @@
         const d = JSON.parse(raw);
         if (d.activeBoothCode) activeBoothCode = sanitizeBoothCode(d.activeBoothCode);
         if (d.storeName) storeName = d.storeName;
-        if (typeof d.storeNameEditCount === "number") storeNameEditCount = d.storeNameEditCount;
-        if (typeof d.masterNameEditGrantCount === "number") masterNameEditGrantCount = d.masterNameEditGrantCount;
-        if (Array.isArray(d.nameChangeRequests)) nameChangeRequests = d.nameChangeRequests;
         if (typeof d.boothLicenseActive === "boolean") boothLicenseActive = d.boothLicenseActive;
         if (d.boothExpiresAt !== undefined) boothExpiresAt = d.boothExpiresAt;
         if (typeof d.hasUsedFirstYearDiscount === "boolean") hasUsedFirstYearDiscount = d.hasUsedFirstYearDiscount;
         if (Array.isArray(d.renewalRequests)) renewalRequests = d.renewalRequests;
         if (typeof d.taxRate === "number") taxRate = d.taxRate;
         if (d.clientName) clientName = d.clientName;
-        if (d.clientRole) clientRole = `vW Admin • ${activeBoothCode}`;
+        if (d.clientRole) clientRole = d.clientRole;
         if (d.customerName) customerName = d.customerName;
         if (d.kasirNama) kasirNama = d.kasirNama;
         if (d.kasirFotoUrl) kasirFotoUrl = d.kasirFotoUrl;
@@ -2186,7 +1982,7 @@
       if (!pendingPinConfig) return;
       const entered = (document.getElementById("pinAuthInput").value || "").trim();
       if (!(pendingPinConfig.allowedPins || []).includes(entered)) {
-        alert("PIN tidak sesuai.");
+        alert("PIN pemilik tidak sesuai.");
         return;
       }
       const action = pendingPinConfig.onSuccess;
@@ -2197,9 +1993,9 @@
 
     function openRefreshPinModal() {
       openPinModal(
-        "vW Admin • Muat Ulang",
-        "Khusus vW Admin saat server lambat. Data 30 hari tetap tersimpan.",
-        "PIN vW Admin",
+        "PIN Pemilik • Muat Ulang",
+        "Khusus pemilik gerai saat server lambat. Data 30 hari tetap tersimpan.",
+        "PIN Pemilik",
         [REFRESH_PIN],
         () => { saveLocalBackup(); window.location.reload(); }
       );
@@ -2208,9 +2004,9 @@
     function openOpeningCashPinModal() {
       const cash = Math.max(0, Number(document.getElementById("inputOpeningCash").value || 0));
       openPinModal(
-        "vW Admin • Kunci Kas Awal",
+        "PIN Pemilik • Kunci Kas Awal",
         "Kunci kas awal sebesar " + rupiah(cash) + " agar tidak diubah oleh kasir.",
-        "PIN vW Admin",
+        "PIN Pemilik",
         [OWNER_OPENING_CASH_PIN],
         () => executeLockOpeningCash(cash)
       );
@@ -2263,9 +2059,8 @@
     }
 
     function applyHeaderAndInputsFromState() {
-      clientRole = `vW Admin • ${activeBoothCode}`;
       document.getElementById("accountClientName").textContent = storeName || clientName;
-      document.getElementById("accountRoleLabel").textContent = clientRole;
+      document.getElementById("accountRoleLabel").textContent = `Admin • ${activeBoothCode}`;
       document.getElementById("accountAvatar").textContent = (storeName || clientName).charAt(0).toUpperCase() || "V";
       document.getElementById("customerLabel").textContent = customerName;
       document.getElementById("diningModeText").textContent = DINING_MODES[diningIndex] || DINING_MODES[0];
@@ -2289,7 +2084,6 @@
       renderSavedOrdersBar();
       renderRenewalPackages();
       renderPendingRenewalRequests();
-      renderStoreNameQuotaUI();
       applyBoothLockStateUI();
     }
 
@@ -2329,7 +2123,7 @@
 
         activeBoothId = booth.id;
         activeBoothCode = sanitizeBoothCode(booth.code || activeBoothCode);
-        if (booth.name && booth.name !== "Gerai" && storeNameEditCount === 0) {
+        if (booth.name && booth.name !== "Gerai") {
           storeName = booth.name;
         }
         boothLicenseActive = booth.is_active !== false;
@@ -2862,90 +2656,56 @@
         document.getElementById("inputBoothCode").value = activeBoothCode;
         document.getElementById("inputTaxRate").value = taxRate;
         renderRenewalPackages();
-        renderStoreNameQuotaUI();
       }
       document.getElementById(id).classList.add("open");
     }
     function closeModal(id) {
       if (id === "outletModal") {
-        renewalPinVerified = false;
-        nameChangePinVerified = false;
+        masterApprovalUnlocked = false;
         renderPendingRenewalRequests();
-        renderPendingNameChangeRequests();
-        renderStoreNameQuotaUI();
       }
       document.getElementById(id).classList.remove("open");
     }
 
-    async function saveAccountSettings() {
-      if (!canClientEditStoreNameWithoutPin()) {
-        return alert("Perubahan nama tokoh ke-2 dan seterusnya wajib mendapat persetujuan + PIN dari vW Admin.");
-      }
-      const nextName = (document.getElementById("inputClientName").value || "").trim() || storeName || "vW Digital Pos";
-      if (!isMainOwnerBooth(activeBoothCode) && nextName !== storeName) {
-        if (storeNameEditCount < 1) {
-          storeNameEditCount += 1;
-        } else if (masterNameEditGrantCount > 0) {
-          masterNameEditGrantCount -= 1;
-        }
-      }
-      clientName = nextName;
-      storeName = nextName;
-      clientRole = `vW Admin • ${activeBoothCode}`;
-      kasirNama = nextName;
-
-      if (activeBoothId) {
-        try {
-          await vwSupabase.from("booths").update({ name: storeName }).eq("id", activeBoothId);
-        } catch (err) {
-          console.warn("Gagal update nama tokoh ke Supabase:", err);
-        }
-      }
-
+    function saveAccountSettings() {
+      clientName = document.getElementById("inputClientName").value.trim() || storeName || "vW Digital Pos";
+      storeName = clientName;
+      clientRole = document.getElementById("inputClientRole").value.trim() || `Admin • ${activeBoothCode}`;
+      kasirNama = clientName;
       applyHeaderAndInputsFromState();
       saveLocalBackup();
       closeModal("accountModal");
     }
 
     async function saveOutletSettings() {
-      const prevBoothCode = activeBoothCode;
-      const rawBoothInput = (document.getElementById("inputBoothCode").value || "").trim();
-      const nextBoothCode = isMainOwnerBooth(prevBoothCode) ? sanitizeBoothCode(rawBoothInput || prevBoothCode) : prevBoothCode;
-
-      const nextStoreName = (document.getElementById("inputStoreName").value || "").trim() || `Tokoh ${nextBoothCode}`;
+      const nextStoreName = (document.getElementById("inputStoreName").value || "").trim() || `Tokoh ${activeBoothCode}`;
+      const nextBoothCode = sanitizeBoothCode(document.getElementById("inputBoothCode").value || activeBoothCode);
       const nextTax = Math.max(0, Number(document.getElementById("inputTaxRate").value || 0));
 
-      if (!isMainOwnerBooth(nextBoothCode) && nextStoreName !== storeName) {
-        if (!canClientEditStoreNameWithoutPin()) {
-          return alert("Jatah edit nama tokoh 1x sudah terpakai. Ajukan ke vW Admin lalu setujui dengan PIN vW Admin.");
-        }
-        if (storeNameEditCount < 1) {
-          storeNameEditCount += 1;
-        } else if (masterNameEditGrantCount > 0) {
-          masterNameEditGrantCount -= 1;
-        }
+      const boothChanged = nextBoothCode !== activeBoothCode;
+
+      if (boothChanged) {
+        saveLocalBackup();
+        loadLocalBackup(nextBoothCode);
+        storeName = nextStoreName;
+        clientName = nextStoreName;
+        clientRole = `Admin • ${nextBoothCode}`;
+        kasirNama = nextStoreName;
+        kasirFotoUrl = kasirAvatarDefault(nextStoreName);
+        taxRate = nextTax;
+      } else {
+        storeName = nextStoreName;
+        clientName = nextStoreName;
+        clientRole = `Admin • ${nextBoothCode}`;
+        if (!kasirNama) kasirNama = nextStoreName;
+        taxRate = nextTax;
       }
 
-      if (nextBoothCode !== prevBoothCode) {
-        const oldStorageKey = getBoothStorageKey(prevBoothCode);
-        activeBoothCode = nextBoothCode;
+      if (activeBoothId && !boothChanged) {
         try {
-          const oldData = localStorage.getItem(oldStorageKey);
-          if (oldData) localStorage.setItem(getBoothStorageKey(nextBoothCode), oldData);
-        } catch (e) {}
-      }
-
-      storeName = nextStoreName;
-      clientName = nextStoreName;
-      clientRole = `vW Admin • ${activeBoothCode}`;
-      if (!kasirNama) kasirNama = nextStoreName;
-      taxRate = nextTax;
-
-      if (activeBoothId) {
-        try {
-          await vwSupabase.from("booths").update({ code: activeBoothCode, name: storeName }).eq("id", activeBoothId);
+          await vwSupabase.from("booths").update({ name: storeName }).eq("id", activeBoothId);
         } catch (err) {
-          console.warn("Gagal update booth & nama tokoh ke Supabase:", err);
+          console.warn("Gagal update nama tokoh ke Supabase:", err);
         }
       }
 
@@ -2955,6 +2715,7 @@
       renderProducts();
       renderOrderTicket();
       calculateOrderTotals();
+      await syncSupabaseInitial(false);
       closeModal("outletModal");
       alert(`Pengaturan tersimpan: ${storeName} (${activeBoothCode}).`);
     }
@@ -3225,7 +2986,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
       });
     }
   </script>
