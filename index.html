@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#16a34a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="description" content="vW Digital Pos — Aplikasi Kasir Modern untuk Klien & Pemilik" />
   <title>vW Digital Pos</title>
   <style>
@@ -124,6 +127,7 @@
       border: 1px solid #86efac;
       color: var(--green-dark); font-size: 12px; font-weight: 800;
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      object-fit: cover;
     }
 
     .account-meta { display: flex; flex-direction: column; line-height: 1.2; max-width: 180px; }
@@ -252,6 +256,32 @@
       background: #ffffff;
       color: var(--green-dark);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .pass-row-inline {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .pass-row-inline input {
+      flex: 1 1 160px;
+    }
+    .btn-mini-action {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: #111827;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-mini-action.active-saved {
+      border-color: #16a34a;
+      background: #ecfdf5;
+      color: #15803d;
     }
 
     .workspace {
@@ -560,7 +590,7 @@
     #outletModal { z-index: 150; }
 
     .modal-box {
-      width: 100%; max-width: 490px; background: #ffffff; border-radius: 14px;
+      width: 100%; max-width: 520px; background: #ffffff; border-radius: 14px;
       padding: clamp(14px, 2.4vw, 20px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
       max-height: 90dvh; overflow-y: auto; margin: auto;
     }
@@ -590,18 +620,18 @@
     .pkg-grid-2x2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      gap: 6px;
     }
     .pkg-option-card {
       border: 1.5px solid #e5e7eb;
       background: #ffffff;
       border-radius: 9px;
-      padding: 8px 9px;
+      padding: 7px 8px;
       text-align: left;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
       transition: all 0.12s ease;
     }
     .pkg-option-card:hover { border-color: #86efac; }
@@ -609,15 +639,15 @@
       border-color: #16a34a;
       background: #f0fdf4;
     }
-    .pkg-duration { font-size: 12px; font-weight: 800; color: #111827; }
-    .pkg-price-main { font-size: 11.5px; font-weight: 700; color: #15803d; }
+    .pkg-duration { font-size: 11.5px; font-weight: 800; color: #111827; }
+    .pkg-price-main { font-size: 11px; font-weight: 700; color: #15803d; }
     .pkg-price-strike { font-size: 10px; color: #9ca3af; text-decoration: line-through; }
     .pkg-discount-tag {
       display: inline-block;
       width: fit-content;
       background: #fef3c7;
       color: #b45309;
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 800;
       padding: 1px 6px;
       border-radius: 999px;
@@ -675,24 +705,38 @@
       background: #ffffff;
       border: 1px solid #bbf7d0;
       border-radius: 8px;
-      padding: 10px;
-      font-size: 11.5px;
+      padding: 9px 10px;
+      font-size: 11px;
       margin-top: 8px;
-      line-height: 1.45;
+      line-height: 1.4;
     }
 
     .master-approval-box {
       margin-top: 10px;
       border-top: 1px dashed #86efac;
       padding-top: 10px;
+      overflow-x: auto;
     }
-    .pending-req-card {
-      background: #ffffff;
-      border: 1px solid #fde68a;
-      border-radius: 8px;
-      padding: 8px;
-      font-size: 11px;
-      margin-top: 6px;
+
+    .status-badge-success {
+      display: inline-block;
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .status-badge-pending {
+      display: inline-block;
+      background: #fef3c7;
+      color: #b45309;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
     }
 
     .client-link-item {
@@ -852,8 +896,8 @@
   <div class="expired-lock-overlay" id="expiredLockOverlay">
     <div class="expired-lock-card">
       <span class="expired-lock-badge" id="expiredLockBoothTag">AKUN KLIEN • NONAKTIF</span>
-      <h3 class="expired-lock-headline">Update masa aktif akun anda sekarang</h3>
-      <p class="expired-lock-sub" id="expiredLockDetail">Akun vW tidak dapat digunakan karena masa aktif telah berakhir.</p>
+      <h3 class="expired-lock-headline">Masa aktif akun berakhir. Perpanjang sekarang.</h3>
+      <p class="expired-lock-sub" id="expiredLockDetail">Akun vW dikunci sementara karena masa aktif telah habis.</p>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <button type="button" class="btn-confirm" style="width:100%;padding:10px 14px;" onclick="openOutletModalWithRenewal()">
           Perpanjang Masa Aktif
@@ -878,7 +922,7 @@
         </div>
       </div>
       <p class="modal-desc" id="authClientHint">
-        Buat akun terlebih dahulu atau masuk ke akun klien Anda untuk memakai aplikasi kasir vW.
+        Buat akun klien terlebih dahulu atau masuk ke akun Anda. Gunakan kombinasi huruf dan angka untuk sandi akun.
       </p>
 
       <div class="auth-tabs">
@@ -889,15 +933,18 @@
       <div id="clientRegisterForm">
         <div class="form-group">
           <label>Nama Pengelola / Klien</label>
-          <input type="text" id="regClientOwnerName" placeholder="Contoh: Budi Santoso" />
+          <input type="text" id="regClientOwnerName" placeholder="Contoh: Budi Santoso" autocomplete="off" />
         </div>
         <div class="form-group">
           <label>Nama Usaha / Gerai</label>
-          <input type="text" id="regClientStoreName" placeholder="Contoh: Matcha Free Time" />
+          <input type="text" id="regClientStoreName" placeholder="Contoh: Matcha Free Time" autocomplete="off" />
         </div>
         <div class="form-group">
-          <label>PIN Akun Klien (4 - 8 digit)</label>
-          <input type="password" id="regClientPin" maxlength="8" placeholder="Buat PIN rahasia klien" />
+          <label>Sandi / PIN Akun (Wajib Huruf &amp; Angka)</label>
+          <div class="pass-row-inline">
+            <input type="text" id="regClientPin" maxlength="16" placeholder="Contoh: Kasir2026" autocomplete="off" />
+            <button type="button" class="btn-mini-action active-saved" id="btnToggleSaveRegPass" onclick="toggleRememberPassFlag('reg')">Simpan Sandi: Aktif</button>
+          </div>
         </div>
         <button type="button" class="btn-confirm" style="width:100%;" onclick="handleRegisterClientAccount()">
           Buat Akun &amp; Masuk ke Aplikasi vW
@@ -907,11 +954,15 @@
       <div id="clientLoginForm" style="display:none;">
         <div class="form-group">
           <label>Nama Akun Klien Terdaftar</label>
-          <input type="text" id="loginClientOwnerName" placeholder="Masukkan nama akun klien" />
+          <input type="text" id="loginClientOwnerName" placeholder="Masukkan nama akun klien" autocomplete="username" />
         </div>
         <div class="form-group">
-          <label>PIN Akun Klien</label>
-          <input type="password" id="loginClientPin" maxlength="8" placeholder="Masukkan PIN klien" />
+          <label>Sandi / PIN Akun (Huruf &amp; Angka)</label>
+          <div class="pass-row-inline">
+            <input type="text" id="loginClientPin" maxlength="16" placeholder="Contoh: Kasir2026" autocomplete="current-password" />
+            <button type="button" class="btn-mini-action" id="btnSaveLoginPass" onclick="saveLoginPassManual()">Simpan Sandi</button>
+          </div>
+          <div id="savedPassHint" style="font-size:10.5px;color:#15803d;margin-top:4px;"></div>
         </div>
         <button type="button" class="btn-confirm" style="width:100%;" onclick="handleLoginClientAccount()">
           Masuk ke Aplikasi vW
@@ -936,7 +987,7 @@
       </div>
 
       <div class="topbar-right">
-        <button type="button" class="icon-action" onclick="openRefreshPinModal()" title="Muat Ulang (PIN Pemilik)">
+        <button type="button" class="icon-action" onclick="handleRefreshAction()" title="Sinkronisasi &amp; Muat Ulang">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="square" stroke-linejoin="miter">
             <path d="M21 12a9 9 0 0 0-15.5-6.36L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.36L21 16"/><path d="M21 21v-5h-5"/>
           </svg>
@@ -947,7 +998,7 @@
           </svg>
         </button>
         <div class="account-profile" onclick="openModal('accountModal')">
-          <span class="avatar-circle" id="accountAvatar">V</span>
+          <img id="accountAvatarImg" class="avatar-circle" src="" alt="Profil" />
           <div class="account-meta">
             <span class="account-name" id="accountClientName">vW Digital Pos</span>
             <span class="account-role" id="accountRoleLabel">Akun Induk vW</span>
@@ -958,7 +1009,7 @@
     </header>
 
     <div class="license-expired-banner" id="licenseExpiredBanner">
-      <span id="licenseExpiredText">Update masa aktif akun anda sekarang</span>
+      <span id="licenseExpiredText">Masa aktif akun berakhir. Perpanjang sekarang.</span>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn-recheck-license" style="background:#16a34a;" onclick="openOutletModalWithRenewal()">Perpanjang Masa Aktif</button>
         <button type="button" class="btn-recheck-license" onclick="syncSupabaseInitial(true)">Cek Masa Aktif</button>
@@ -1054,7 +1105,7 @@
           <span class="nav-caret">⌄</span>
         </button>
         <div class="sub-menu" id="sub-pengaturan">
-          <button type="button" class="sub-btn" onclick="openModal('accountModal')">Akun</button>
+          <button type="button" class="sub-btn" onclick="openModal('accountModal')">Akun &amp; Foto Profil</button>
           <button type="button" class="sub-btn" onclick="openOutletModalWithRenewal()">PB1, Gerai &amp; Masa Aktif</button>
         </div>
 
@@ -1177,7 +1228,7 @@
               <input type="number" class="owner-cash-input-inline" id="inputOpeningCash" value="0" min="0" placeholder="Nominal kas" />
             </div>
             <div class="aligned-shift-row">
-              <button type="button" class="btn-lock-kas" onclick="openOpeningCashPinModal()">Lock</button>
+              <button type="button" class="btn-lock-kas" onclick="lockOpeningCashDirect()">Lock</button>
               <button type="button" class="btn-jam-masuk" onclick="catatJamMasukKasir()">Jam Masuk</button>
               <button type="button" class="btn-istirahat-izin" onclick="catatAbsensi()">Istirahat / Izin</button>
               <button type="button" class="btn-jam-pulang-outline" onclick="catatJamPulang()">Jam Pulang</button>
@@ -1192,13 +1243,26 @@
             <span class="panel-title">Omzet per Shift (30 Hari)</span>
             <button type="button" class="btn-back-pos" onclick="switchModule('kasir')">← Kasir</button>
           </div>
-          <p style="font-size:12px;">Total Omzet: <strong id="keuanganOmzet" style="color:#16a34a;">Rp 0</strong></p>
-          <p style="font-size:12px;">Jumlah Transaksi: <strong id="keuanganCount">0</strong></p>
-          <div class="shift-omzet-box">
-            <div class="shift-omzet-row"><span>Shift Pagi</span><strong id="omzetShiftPagi">Rp 0</strong></div>
-            <div class="shift-omzet-row"><span>Shift Siang</span><strong id="omzetShiftSiang">Rp 0</strong></div>
-            <div class="shift-omzet-row"><span>Shift Malam</span><strong id="omzetShiftMalam">Rp 0</strong></div>
+          <div class="cash-rekapan-grid">
+            <div class="cash-metric-card">
+              <div class="cash-metric-label">Total Omzet</div>
+              <div class="cash-metric-val" style="color:#16a34a;" id="keuanganOmzet">Rp 0</div>
+            </div>
+            <div class="cash-metric-card">
+              <div class="cash-metric-label">Jumlah Transaksi</div>
+              <div class="cash-metric-val" id="keuanganCount">0</div>
+            </div>
           </div>
+          <table class="data-table">
+            <thead>
+              <tr><th>Shift</th><th>Total Omzet</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Shift Pagi</strong></td><td id="omzetShiftPagi">Rp 0</td></tr>
+              <tr><td><strong>Shift Siang</strong></td><td id="omzetShiftSiang">Rp 0</td></tr>
+              <tr><td><strong>Shift Malam</strong></td><td id="omzetShiftMalam">Rp 0</td></tr>
+            </tbody>
+          </table>
         </div>
 
         <div class="secondary-panel" id="panel-stok">
@@ -1254,21 +1318,6 @@
           <div id="laporanDetailBox"></div>
         </div>
       </section>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="pinAuthModal">
-    <div class="modal-box">
-      <h3 class="modal-title" id="pinAuthTitle">PIN Pemilik</h3>
-      <p id="pinAuthDesc" class="modal-desc">Khusus pemilik vW Digital Pos.</p>
-      <div class="form-group">
-        <label id="pinAuthLabel">PIN Pemilik</label>
-        <input type="password" id="pinAuthInput" maxlength="8" placeholder="••••" />
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn-cancel" onclick="closeModal('pinAuthModal')">Batal</button>
-        <button type="button" class="btn-confirm" onclick="submitPinAuth()">Konfirmasi</button>
-      </div>
     </div>
   </div>
 
@@ -1356,7 +1405,14 @@
 
   <div class="modal-backdrop" id="accountModal">
     <div class="modal-box">
-      <h3 class="modal-title">Pengaturan Akun</h3>
+      <h3 class="modal-title">Pengaturan Akun &amp; Foto Profil</h3>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px;">
+        <img id="accountProfilePhotoPreview" class="kasir-photo-preview" src="" alt="Foto Profil" />
+        <div style="flex:1;">
+          <label style="display:block;font-size:11px;font-weight:700;color:#14532d;margin-bottom:4px;">Foto Profil Akun</label>
+          <input type="file" id="inputAccountProfilePhoto" accept="image/*" onchange="handleAccountProfilePhotoChange(event)" />
+        </div>
+      </div>
       <div class="form-group">
         <label>Nama Akun / Gerai</label>
         <input type="text" id="inputClientName" value="vW Digital Pos" disabled />
@@ -1367,7 +1423,7 @@
       </div>
       <div id="clientAccountSessionInfo" style="display:none;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 10px;font-size:11px;margin-bottom:8px;">
         <div>Akun Klien Aktif: <strong id="activeClientOwnerLabel">-</strong></div>
-        <button type="button" class="btn-cancel" style="margin-top:6px;padding:4px 9px;font-size:10.5px;" onclick="logoutClientSession()">Keluar / Ganti Akun Klien</button>
+        <div style="font-size:10px;color:#4b5563;margin-top:2px;">Sesi login aktif otomatis sampai klik Tutup Shift.</div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="closeModal('accountModal')">Tutup</button>
@@ -1381,16 +1437,16 @@
       <h3 class="modal-title">Gerai, Nama Tokoh &amp; Masa Aktif</h3>
 
       <div class="form-group">
-        <label>Nama Tokoh (1x ubah mandiri, selebihnya lewat PIN Akun Induk)</label>
+        <label>Nama Tokoh (Bebas diubah tanpa PIN)</label>
         <div style="display:flex;gap:6px;align-items:center;">
           <input type="text" id="inputStoreName" value="Matcha Free Time" style="flex:1;" />
-          <button type="button" class="btn-confirm" style="padding:8px 10px;white-space:nowrap;" onclick="requestStoreNameUpdate()">Ubah Nama</button>
+          <button type="button" class="btn-confirm" style="padding:8px 10px;white-space:nowrap;" onclick="requestStoreNameUpdate()">Simpan Nama</button>
         </div>
-        <div id="storeNameChangeStatus" style="font-size:10.5px;color:#4b5563;margin-top:4px;"></div>
+        <div id="storeNameChangeStatus" style="font-size:10.5px;color:#15803d;margin-top:4px;"></div>
       </div>
 
       <div class="form-group">
-        <label>Masa Aktif</label>
+        <label>Status Masa Aktif</label>
         <select id="selectBoothLicense" disabled>
           <option value="true">Aktif</option>
           <option value="false">Terkunci / Habis Masa Aktif</option>
@@ -1399,7 +1455,10 @@
 
       <div class="form-group">
         <label>Berlaku Sampai</label>
-        <input type="text" id="boothExpiresDisplay" value="Mengikuti masa aktif akun" disabled />
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <input type="text" id="boothExpiresDisplay" value="Mengikuti masa aktif akun" disabled style="flex:1;" />
+          <span id="renewalSuccessBadgeContainer"></span>
+        </div>
       </div>
 
       <div class="form-group">
@@ -1419,14 +1478,7 @@
         </div>
 
         <div class="form-group" style="margin-bottom:8px;">
-          <label>2. Metode Pembayaran</label>
-          <select id="renewalPayMethodSelect" onchange="updateRenewalCheckoutUI()">
-            <option value="Transfer">Transfer</option>
-          </select>
-        </div>
-
-        <div class="form-group" style="margin-bottom:8px;">
-          <label>3. Tujuan Pembayaran</label>
+          <label>2. Metode &amp; Tujuan Pembayaran</label>
           <div class="wallet-grid-2">
             <button type="button" class="wallet-channel-btn active" id="btnChannelSeaBank" onclick="selectRenewalChannel('SeaBank')">
               <span class="wallet-logo-frame">
@@ -1445,35 +1497,27 @@
         </div>
 
         <div class="payment-detail-box" id="paymentChannelDetailBox">
-          <div style="font-weight:800;color:#15803d;margin-bottom:4px;" id="channelDetailTitle">Bank : SeaBank</div>
-          <div>A/N : <strong id="channelAccountHolder">Muh Akmal</strong></div>
-          <div>No Rek : <strong id="channelAccountNo">901958896812</strong></div>
+          <div style="font-weight:800;color:#15803d;margin-bottom:3px;" id="channelDetailTitle">Bank : SeaBank</div>
+          <div>A/N : <strong id="channelAccountHolder">Muh Akmal</strong> • No Rek : <strong id="channelAccountNo">901958896812</strong></div>
           <div style="margin-top:4px;">Nominal Tagihan: <strong id="renewalFinalPriceLabel" style="color:#16a34a;font-size:13px;">Rp 0</strong></div>
           <button type="button" class="btn-confirm" style="width:100%;margin-top:8px;" onclick="submitTransferRenewal()">
             Saya Sudah Transfer
           </button>
         </div>
+
+        <div id="renewalSubmissionStatusBox" style="margin-top:8px;overflow-x:auto;"></div>
       </div>
 
       <div class="renew-license-box" id="masterAdminPanel" style="display:none;">
         <div style="font-size:12px;font-weight:800;color:#14532d;margin-bottom:8px;">
-          Kontrol Akun Induk (vW Digital Pos)
+          Kontrol Akun Induk (vW Digital Pos) • Masa Aktif Tanpa Batas
         </div>
 
         <div class="master-approval-box" style="margin-top:0;border-top:none;padding-top:0;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span style="font-size:11px;font-weight:800;color:#111827;">Kontrol &amp; Persetujuan Masa Aktif Klien</span>
-            <button type="button" class="btn-cancel" style="padding:4px 8px;font-size:10.5px;" onclick="openMasaAktifPinModal()">Verifikasi PIN Masa Aktif</button>
+          <div style="font-size:11px;font-weight:800;color:#111827;margin-bottom:6px;">
+            Riwayat &amp; Persetujuan Masa Aktif Klien (Otomatis Hilang 2 Menit Setelah Disetujui)
           </div>
           <div id="pendingRenewalRequestsList"></div>
-        </div>
-
-        <div class="master-approval-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span style="font-size:11px;font-weight:800;color:#111827;">Persetujuan Perubahan Nama Tokoh</span>
-            <button type="button" class="btn-cancel" style="padding:4px 8px;font-size:10.5px;" onclick="openNamaTokohPinModal()">Verifikasi PIN Nama</button>
-          </div>
-          <div id="pendingStoreNameRequestsList"></div>
         </div>
 
         <div class="master-approval-box">
@@ -1583,7 +1627,7 @@
   <div class="modal-backdrop" id="closeOutletModal">
     <div class="modal-box">
       <h3 class="modal-title">Tutup Shift</h3>
-      <p class="modal-desc">Apakah Anda yakin ingin menutup shift dan mengosongkan pesanan aktif?</p>
+      <p class="modal-desc">Menutup shift akan mengosongkan pesanan aktif, mereset sesi kasir/login klien saat ini, dan meminta login kembali untuk sesi berikutnya.</p>
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="closeModal('closeOutletModal')">Batal</button>
         <button type="button" class="btn-confirm" onclick="confirmCloseOutlet()">Ya, Tutup Shift</button>
@@ -1591,25 +1635,18 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const SUPABASE_URL = "https://hwwwxytadrjhgwmukbes.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Sl5jnrQ9hecAOo6ouNLuCg_zlCJ3AbH";
-    const vwSupabase = (window.supabase && typeof window.supabase.createClient === "function")
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
-      : null;
     const RETENTION_30_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+    const AUTO_REFRESH_31_DAYS_MS = 31 * 24 * 60 * 60 * 1000;
+    const APPROVED_HISTORY_TTL_MS = 2 * 60 * 1000;
 
     const MASTER_ACCOUNT_NAME = "vW Digital Pos";
     const MASTER_ROLE_LABEL = "Akun Induk vW";
-    const REFRESH_PIN = "2630";
-    const OWNER_OPENING_CASH_PIN = "8021";
-    const PIN_MASA_AKTIF = "2630";
-    const PIN_NAMA_TOKO = "9182";
 
-    const TAB_SCOPE_SESSION_KEY = "vw_pos_tab_scope_v2";
-    const TAB_CLIENT_SESSION_KEY = "vw_pos_tab_client_id_v2";
-    const CLIENT_ACCOUNTS_REGISTRY_KEY = "vw_pos_client_accounts_registry_v1";
+    const TAB_SCOPE_SESSION_KEY = "vw_pos_tab_scope_v3";
+    const TAB_CLIENT_SESSION_KEY = "vw_pos_tab_client_id_v3";
+    const CLIENT_ACCOUNTS_REGISTRY_KEY = "vw_pos_client_accounts_registry_v2";
+    const SAVED_PASSWORDS_KEY = "vw_pos_saved_client_passwords_v1";
 
     const urlParams = new URLSearchParams(window.location.search);
     const isMasterUrl = urlParams.get("induk") === "1" || urlParams.get("type") === "induk";
@@ -1650,6 +1687,48 @@
 
     let isMasterMode = isMasterModeActive();
     let activeClientId = "";
+    let rememberRegPass = true;
+
+    function injectAppManifestAndIcons() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#16a34a"/><path d="M105 345L232 120L302 242L242 345H105Z" fill="#ffffff" opacity="0.95"/><path d="M268 395L395 170L438 248L352 395H268Z" fill="#dcfce7"/></svg>`;
+        const iconUrl = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(iconSvg);
+        const appName = isMasterMode ? "vW Induk" : "vW Digital Pos";
+        const startUrl = isMasterMode ? "/?induk=1" : "/?app=klien";
+
+        let appleLink = document.querySelector("link[rel='apple-touch-icon']");
+        if (!appleLink) {
+          appleLink = document.createElement("link");
+          appleLink.rel = "apple-touch-icon";
+          document.head.appendChild(appleLink);
+        }
+        appleLink.href = iconUrl;
+
+        const manifestObj = {
+          name: appName,
+          short_name: appName,
+          start_url: startUrl,
+          scope: "/",
+          display: "fullscreen",
+          orientation: "any",
+          background_color: "#f3f5f4",
+          theme_color: "#16a34a",
+          icons: [
+            { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" },
+            { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+        const blobUrl = URL.createObjectURL(blob);
+        let manifestLink = document.querySelector("link[rel='manifest']");
+        if (!manifestLink) {
+          manifestLink = document.createElement("link");
+          manifestLink.rel = "manifest";
+          document.head.appendChild(manifestLink);
+        }
+        manifestLink.href = blobUrl;
+      } catch (e) {}
+    }
 
     function getClientRegistry() {
       try {
@@ -1666,6 +1745,52 @@
       try {
         localStorage.setItem(CLIENT_ACCOUNTS_REGISTRY_KEY, JSON.stringify(reg));
       } catch (e) {}
+    }
+
+    function getSavedPasswordsMap() {
+      try {
+        const raw = localStorage.getItem(SAVED_PASSWORDS_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === "object") ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function savePasswordForOwner(ownerName, secret) {
+      const key = (ownerName || "").trim().toLowerCase();
+      if (!key || !secret) return;
+      const map = getSavedPasswordsMap();
+      map[key] = secret;
+      try {
+        localStorage.setItem(SAVED_PASSWORDS_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function hasAlphaNumericPassword(val) {
+      const s = String(val || "").trim();
+      return s.length >= 4 && /[A-Za-z]/.test(s) && /[0-9]/.test(s);
+    }
+
+    function toggleRememberPassFlag() {
+      rememberRegPass = !rememberRegPass;
+      const btn = document.getElementById("btnToggleSaveRegPass");
+      if (btn) {
+        btn.textContent = rememberRegPass ? "Simpan Sandi: Aktif" : "Simpan Sandi: Off";
+        btn.classList.toggle("active-saved", rememberRegPass);
+      }
+    }
+
+    function saveLoginPassManual() {
+      const owner = (document.getElementById("loginClientOwnerName")?.value || "").trim();
+      const pass = (document.getElementById("loginClientPin")?.value || "").trim();
+      if (!owner || !pass) return alert("Isi Nama Akun Klien dan Sandi terlebih dahulu.");
+      savePasswordForOwner(owner, pass);
+      const hint = document.getElementById("savedPassHint");
+      if (hint) hint.textContent = `Sandi untuk "${owner}" sudah disimpan.`;
+      const btn = document.getElementById("btnSaveLoginPass");
+      if (btn) btn.classList.add("active-saved");
     }
 
     function getSavedActiveClientId() {
@@ -1708,6 +1833,22 @@
       const loginForm = document.getElementById("clientLoginForm");
       if (regForm) regForm.style.display = isReg ? "block" : "none";
       if (loginForm) loginForm.style.display = isReg ? "none" : "block";
+
+      if (!isReg) {
+        const reg = getClientRegistry();
+        const savedMap = getSavedPasswordsMap();
+        const existingOwner = (document.getElementById("loginClientOwnerName")?.value || "").trim().toLowerCase();
+        const candidate = existingOwner
+          ? Object.values(reg).find(u => (u.ownerName || "").toLowerCase() === existingOwner)
+          : Object.values(reg)[Object.values(reg).length - 1];
+        if (candidate) {
+          setElValue("loginClientOwnerName", candidate.ownerName || "");
+          const savedPass = savedMap[(candidate.ownerName || "").toLowerCase()] || candidate.pin || "";
+          setElValue("loginClientPin", savedPass);
+          const hint = document.getElementById("savedPassHint");
+          if (hint && savedPass) hint.textContent = `Sandi tersimpan otomatis untuk "${candidate.ownerName}".`;
+        }
+      }
     }
 
     function showClientAuthOverlayIfNeeded() {
@@ -1718,7 +1859,7 @@
         return;
       }
       setElText("authClientBadge", "Aplikasi Khusus Klien • vW Digital Pos");
-      setElText("authClientHint", "Buat akun klien terlebih dahulu atau masuk ke akun Anda agar data dan sesi tidak tercampur dengan klien lain maupun akun induk.");
+      setElText("authClientHint", "Buat akun klien atau masuk menggunakan sandi gabungan huruf dan angka.");
       overlay.classList.add("active");
     }
 
@@ -1727,8 +1868,9 @@
       const ownerName = (document.getElementById("regClientOwnerName")?.value || "").trim();
       const bizName = (document.getElementById("regClientStoreName")?.value || "").trim();
       const pin = (document.getElementById("regClientPin")?.value || "").trim();
-      if (!ownerName || pin.length < 4) {
-        return alert("Isi Nama Pengelola / Klien dan PIN minimal 4 digit.");
+      if (!ownerName) return alert("Nama Pengelola / Klien wajib diisi.");
+      if (!hasAlphaNumericPassword(pin)) {
+        return alert("Sandi / PIN wajib minimal 4 karakter dan mengandung huruf serta angka (contoh: Kasir2026).");
       }
 
       const reg = getClientRegistry();
@@ -1751,19 +1893,23 @@
         loggedIn: true,
         licenseActive: true,
         expiresAt: defaultExpiry,
+        renewalSuccess: false,
         createdAt: new Date().toISOString()
       };
       saveClientRegistry(reg);
+      if (rememberRegPass) savePasswordForOwner(ownerName, pin);
 
       activeClientId = targetId;
       setSavedActiveClientId(targetId);
 
       loadLocalBackup();
       storeName = initialStore;
+      kasirNama = ownerName;
       clientName = `${ownerName} • ${storeName}`;
       clientRole = "Akun Klien vW";
       boothLicenseActive = true;
       boothExpiresAt = defaultExpiry;
+      renewalSuccessFlag = false;
 
       applyHeaderAndInputsFromState();
       renderCategories();
@@ -1779,7 +1925,10 @@
       const ownerInput = (document.getElementById("loginClientOwnerName")?.value || "").trim();
       const pinInput = (document.getElementById("loginClientPin")?.value || "").trim();
       if (!ownerInput || !pinInput) {
-        return alert("Masukkan Nama Akun Klien dan PIN.");
+        return alert("Masukkan Nama Akun Klien dan Sandi.");
+      }
+      if (!hasAlphaNumericPassword(pinInput)) {
+        return alert("Sandi harus terdiri dari gabungan huruf dan angka.");
       }
 
       const reg = getClientRegistry();
@@ -1791,37 +1940,24 @@
         return alert("Akun klien tidak ditemukan. Silakan buat akun terlebih dahulu.");
       }
       if (found.pin !== pinInput) {
-        return alert("PIN akun klien salah.");
+        return alert("Sandi akun klien salah.");
       }
 
       found.loggedIn = true;
       reg[found.id] = found;
       saveClientRegistry(reg);
+      savePasswordForOwner(found.ownerName, pinInput);
 
       activeClientId = found.id;
       setSavedActiveClientId(found.id);
 
       loadLocalBackup();
+      if (!kasirNama) kasirNama = found.ownerName;
       applyHeaderAndInputsFromState();
       renderCategories();
       renderProducts();
       renderOrderTicket();
       saveLocalBackup();
-      showClientAuthOverlayIfNeeded();
-    }
-
-    function logoutClientSession() {
-      if (isMasterMode) return;
-      if (activeClientId) {
-        const reg = getClientRegistry();
-        if (reg[activeClientId]) {
-          reg[activeClientId].loggedIn = false;
-          saveClientRegistry(reg);
-        }
-      }
-      activeClientId = "";
-      setSavedActiveClientId("");
-      closeModal("accountModal");
       showClientAuthOverlayIfNeeded();
     }
 
@@ -1852,15 +1988,14 @@
       if (dnImg) dnImg.src = buildDanaLogoDataUrl();
     }
 
-    let activeBoothId = null;
     let boothLicenseActive = true;
     let boothExpiresAt = null;
-    let activeShiftDbId = null;
+    let renewalSuccessFlag = false;
+    let lastAutoRefreshAt = Date.now();
     let dbIngredients = [];
     let dbRecipes = [];
     let pendingVariantProduct = null;
     let latestReceiptTrx = null;
-    let pendingPinConfig = null;
     let isPaying = false;
     let isApprovingRenewal = false;
 
@@ -1874,9 +2009,6 @@
     let selectedRenewalChannel = "SeaBank";
     let hasUsedFirstYearDiscount = false;
     let renewalRequests = [];
-    let storeNameRequests = [];
-    let masaAktifPinUnlocked = true;
-    let namaTokohPinUnlocked = false;
 
     const CATEGORIES = ["Semua", "Makanan", "Minuman", "Snack", "Dessert", "Alacarte", "Super Deal"];
     const DINING_MODES = ["Makan di Tempat", "Bawa Pulang", "Pengantaran"];
@@ -1887,7 +2019,7 @@
     }
 
     function getMasterQueueKey() {
-      return "vw_digital_pos_master_queue_v1";
+      return "vw_digital_pos_master_queue_v2";
     }
 
     function canAccessMasterPanel() {
@@ -1900,8 +2032,8 @@
       const show = canAccessMasterPanel();
       panel.style.display = show ? "block" : "none";
       if (show) {
+        purgeExpiredApprovedRenewals();
         renderPendingRenewalRequests();
-        renderPendingStoreNameRequests();
         renderClientAccountLinks();
       }
     }
@@ -1920,7 +2052,7 @@
     }
 
     function kasirAvatarDefault(name) {
-      const initial = (name || "K").trim().charAt(0).toUpperCase() || "K";
+      const initial = (name || "V").trim().charAt(0).toUpperCase() || "V";
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#dcfce7"/><text x="32" y="39" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="800" fill="#16a34a">${initial}</text></svg>`;
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
@@ -1961,7 +2093,7 @@
           bitIdx++;
         }
       }
-      const cell = 7, pad = 14, totalPx = size * cell + pad * 2;
+      const cell = 8, pad = 16, totalPx = size * cell + pad * 2;
       const canvas = document.createElement("canvas");
       canvas.width = totalPx; canvas.height = totalPx;
       const ctx = canvas.getContext("2d");
@@ -1969,16 +2101,6 @@
       ctx.fillStyle = "#111827";
       for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (matrix[r][c]) ctx.fillRect(pad + c * cell, pad + r * cell, cell, cell);
       return canvas.toDataURL("image/png");
-    }
-
-    function openQrUniversalLink(trx) {
-      const payload = buildReceiptPlainText(trx);
-      const dataUrl = generateLocalQrDataUrl(payload);
-      const win = window.open("", "_blank", "noopener,noreferrer");
-      if (win && win.document) {
-        win.document.write(`<!DOCTYPE html><html lang="id"><head><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>QR Struk ${trx.receiptNo || "vW"}</title><style>body{font-family:sans-serif;text-align:center;padding:24px;background:#f8fafc;color:#111827}img{max-width:260px;width:70vw;height:auto;border:1px solid #e2e8f0;border-radius:12px;padding:10px;background:#fff}pre{text-align:left;max-width:340px;margin:16px auto;background:#fff;padding:12px;border-radius:10px;border:1px solid #e2e8f0;font-size:12px;white-space:pre-wrap}</style></head><body><h3>QR Struk Digital • vW Digital Pos</h3><img src="${dataUrl}" alt="QR Struk"><pre>${payload.replace(/</g, "&lt;")}</pre></body></html>`);
-        win.document.close();
-      }
     }
 
     function compressImageFile(file, maxSize = 240, quality = 0.72) {
@@ -2027,7 +2149,6 @@
     let clientName = MASTER_ACCOUNT_NAME;
     let clientRole = MASTER_ROLE_LABEL;
     let storeName = MASTER_ACCOUNT_NAME;
-    let storeNameChangeCount = 0;
     let customerName = "Pelanggan Umum";
 
     let kasirNama = MASTER_ACCOUNT_NAME;
@@ -2050,6 +2171,8 @@
         clientName = MASTER_ACCOUNT_NAME;
         clientRole = MASTER_ROLE_LABEL;
         storeName = MASTER_ACCOUNT_NAME;
+        boothLicenseActive = true;
+        boothExpiresAt = null;
       } else {
         const acc = getClientAccountById(activeClientId);
         if (acc) {
@@ -2060,6 +2183,7 @@
           clientRole = "Akun Klien vW";
           if (typeof acc.licenseActive === "boolean") boothLicenseActive = acc.licenseActive;
           if (acc.expiresAt) boothExpiresAt = acc.expiresAt;
+          if (typeof acc.renewalSuccess === "boolean") renewalSuccessFlag = acc.renewalSuccess;
         } else {
           clientName = "Akun Klien vW";
           clientRole = "Akun Klien vW";
@@ -2069,10 +2193,47 @@
     }
 
     function ensureDefaultExpiryIfMissing() {
+      if (isMasterMode) {
+        boothExpiresAt = null;
+        return;
+      }
       if (!boothExpiresAt) {
         boothExpiresAt = new Date(Date.now() + RETENTION_30_DAYS_MS).toISOString();
       }
     }
+
+    function runAutoRefresh31DaysIfDue(showNotice = false) {
+      const now = Date.now();
+      if (!lastAutoRefreshAt) lastAutoRefreshAt = now;
+      if ((now - lastAutoRefreshAt) >= AUTO_REFRESH_31_DAYS_MS || showNotice) {
+        lastAutoRefreshAt = now;
+        pruneOldRecords30Days();
+        purgeExpiredApprovedRenewals();
+        applyBoothLockStateUI();
+        saveLocalBackup();
+      }
+    }
+
+    function purgeExpiredApprovedRenewals() {
+      const now = Date.now();
+      const beforeLen = renewalRequests.length;
+      renewalRequests = renewalRequests.filter(r => {
+        if (r.status !== "APPROVED") return true;
+        const approvedAtMs = r.approvedAt ? new Date(r.approvedAt).getTime() : 0;
+        if (!approvedAtMs) return false;
+        return (now - approvedAtMs) < APPROVED_HISTORY_TTL_MS;
+      });
+      if (renewalRequests.length !== beforeLen) {
+        saveMasterQueues();
+      }
+    }
+
+    setInterval(() => {
+      purgeExpiredApprovedRenewals();
+      if (canAccessMasterPanel() && document.getElementById("outletModal")?.classList.contains("open")) {
+        renderPendingRenewalRequests();
+      }
+    }, 10000);
 
     function getRenewalPackages() {
       const firstYearDiscountActive = !hasUsedFirstYearDiscount;
@@ -2125,28 +2286,39 @@
           ? `Promo Tahun Pertama: hemat ${rupiah(chosen.discount)} (diskon 10% dari ${rupiah(chosen.basePrice)}).`
           : `Paket ${chosen.title} (${chosen.days} hari) • Menunggu konfirmasi Akun Induk.`;
       }
+      renderClientRenewalStatusTable();
       if (canAccessMasterPanel()) renderPendingRenewalRequests();
     }
 
     function openOutletModalWithRenewal() {
       loadLocalBackup();
       loadMasterQueues();
+      purgeExpiredApprovedRenewals();
       applyHeaderAndInputsFromState();
       renderRenewalPackages();
       renderStoreNameControls();
       ensureDefaultExpiryIfMissing();
-      setElValue("boothExpiresDisplay", formatExpiryDate(boothExpiresAt));
+      setElValue("boothExpiresDisplay", isMasterMode ? "Tanpa Batas (Akun Induk)" : formatExpiryDate(boothExpiresAt));
+      renderExpirySuccessBadge();
       openModal("outletModal");
       syncMasterPanelVisibility();
-      syncRenewalRequestsFromSupabase();
       syncSupabaseInitial(false);
+    }
+
+    function renderExpirySuccessBadge() {
+      const container = document.getElementById("renewalSuccessBadgeContainer");
+      if (!container) return;
+      if (!isMasterMode && renewalSuccessFlag && isBoothContractValid()) {
+        container.innerHTML = `<span class="status-badge-success">Sukses</span>`;
+      } else {
+        container.innerHTML = "";
+      }
     }
 
     function saveMasterQueues() {
       try {
         localStorage.setItem(getMasterQueueKey(), JSON.stringify({
-          renewalRequests: renewalRequests.slice(0, 100),
-          storeNameRequests: storeNameRequests.slice(0, 100)
+          renewalRequests: renewalRequests.slice(0, 100)
         }));
       } catch (e) {}
     }
@@ -2157,62 +2329,43 @@
         if (!raw) return;
         const q = JSON.parse(raw);
         if (Array.isArray(q.renewalRequests)) renewalRequests = q.renewalRequests;
-        if (Array.isArray(q.storeNameRequests)) storeNameRequests = q.storeNameRequests;
+        purgeExpiredApprovedRenewals();
       } catch (e) {}
     }
 
-    async function syncRenewalRequestsFromSupabase() {
-      if (!vwSupabase) return;
-      try {
-        const { data, error } = await vwSupabase
-          .from("renewal_requests")
-          .select("*")
-          .order("created_at", { ascending: false })
-          .limit(80);
-        if (error || !Array.isArray(data)) return;
-
-        const pkgTitleMap = { "1m": "1 Bulan", "2m": "2 Bulan", "5m": "5 Bulan", "1y": "1 Tahun" };
-        const remoteMapped = data.map(row => {
-          const monthsVal = Number(row.months || 0);
-          const inferredPkg = row.package_id
-            || (monthsVal === 1 ? "1m" : monthsVal === 2 ? "2m" : monthsVal === 12 ? "1y" : "5m");
-          const daysVal = Number(row.days_added || (monthsVal ? monthsVal * 30 : 150));
-          return {
-            id: "db-ren-" + row.id,
-            dbId: row.id,
-            client_id: row.booth_code || "",
-            owner_name: row.booth_code || "Akun Klien",
-            store_name: row.booth_code || "Akun Klien",
-            package_id: inferredPkg,
-            package_title: pkgTitleMap[inferredPkg] || `${daysVal} Hari`,
-            months: monthsVal || (inferredPkg === "1y" ? 12 : inferredPkg === "2m" ? 2 : inferredPkg === "1m" ? 1 : 5),
-            days_added: daysVal,
-            amount_paid: Number(row.amount_paid || 0),
-            discount_amount: Number(row.discount_amount || 0),
-            is_annual: inferredPkg === "1y",
-            payment_method: row.payment_method || "Transfer",
-            channel: row.bank_channel || "SeaBank",
-            status: row.status || "PENDING_MASTER_CONFIRMATION",
-            created_at: row.created_at || new Date().toISOString()
-          };
-        });
-
-        const remoteDbIds = new Set(remoteMapped.map(r => String(r.dbId)));
-        const localOnly = renewalRequests.filter(r => !r.dbId);
-        const localApprovedFallback = renewalRequests.filter(r => r.dbId && !remoteDbIds.has(String(r.dbId)) && r.status === "APPROVED");
-
-        renewalRequests = [...remoteMapped, ...localOnly, ...localApprovedFallback].sort(
-          (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-        );
-        saveMasterQueues();
-        if (canAccessMasterPanel()) renderPendingRenewalRequests();
-      } catch (e) {}
+    function renderClientRenewalStatusTable() {
+      const box = document.getElementById("renewalSubmissionStatusBox");
+      if (!box) return;
+      const cid = isMasterMode ? "MASTER" : (activeClientId || "klien-umum");
+      const myReqs = renewalRequests.filter(r => r.client_id === cid);
+      if (!myReqs.length) {
+        box.innerHTML = "";
+        return;
+      }
+      box.innerHTML = `
+        <table class="data-table">
+          <thead>
+            <tr><th>Paket</th><th>Tujuan</th><th>Nominal</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            ${myReqs.slice(0, 5).map(r => {
+              const isOk = r.status === "APPROVED";
+              return `<tr>
+                <td><strong>${r.package_title}</strong></td>
+                <td>${r.channel}</td>
+                <td>${rupiah(r.amount_paid)}</td>
+                <td><span class="${isOk ? "status-badge-success" : "status-badge-pending"}">${isOk ? "Sukses" : "Menunggu"}</span></td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
     }
 
     async function submitTransferRenewal() {
       const pkgs = getRenewalPackages();
       const chosen = pkgs.find(p => p.id === selectedRenewalPkgId) || pkgs[1];
-      const payMethod = document.getElementById("renewalPayMethodSelect")?.value || "Transfer";
+      const payMethod = "Transfer";
       const acc = !isMasterMode ? getClientAccountById(activeClientId) : null;
       const clientLabel = isMasterMode ? MASTER_ACCOUNT_NAME : (acc?.ownerName || clientName);
       const cid = isMasterMode ? "MASTER" : (activeClientId || "klien-umum");
@@ -2232,53 +2385,20 @@
         payment_method: payMethod,
         channel: selectedRenewalChannel,
         status: "PENDING_MASTER_CONFIRMATION",
-        created_at: new Date().toISOString()
+        created_at: new Date().toISOString(),
+        approvedAt: null
       };
 
       renewalRequests.unshift(reqItem);
       saveMasterQueues();
       saveLocalBackup();
-
-      try {
-        if (vwSupabase) {
-          const { data } = await vwSupabase.from("renewal_requests").insert({
-            booth_id: activeBoothId || null,
-            booth_code: cid,
-            package_id: chosen.id,
-            months: chosen.months,
-            days_added: chosen.days,
-            amount_paid: chosen.finalPrice,
-            discount_amount: chosen.discount,
-            payment_method: payMethod,
-            bank_channel: selectedRenewalChannel,
-            status: "PENDING_MASTER_CONFIRMATION"
-          }).select().maybeSingle();
-          if (data?.id) {
-            reqItem.dbId = data.id;
-            reqItem.id = "db-ren-" + data.id;
-            saveMasterQueues();
-          }
-        }
-      } catch (e) {}
-
+      renderClientRenewalStatusTable();
       if (canAccessMasterPanel()) renderPendingRenewalRequests();
-      alert(`Pengajuan ${chosen.title} (${selectedRenewalChannel} • ${rupiah(chosen.finalPrice)}) untuk "${clientLabel}" sudah masuk ke Akun Induk.`);
-    }
-
-    function openMasaAktifPinModal() {
-      if (!canAccessMasterPanel()) return;
-      openPinModal(
-        `Akun Induk (${MASTER_ACCOUNT_NAME}) • PIN Masa Aktif`,
-        "Masukkan PIN khusus Masa Aktif milik Akun Induk.",
-        "PIN Masa Aktif",
-        [PIN_MASA_AKTIF],
-        () => { masaAktifPinUnlocked = true; renderPendingRenewalRequests(); }
-      );
+      alert(`Pengajuan ${chosen.title} (${selectedRenewalChannel} • ${rupiah(chosen.finalPrice)}) untuk "${clientLabel}" tercatat.`);
     }
 
     async function approveRenewalRequest(reqId) {
       if (!canAccessMasterPanel() || isApprovingRenewal) return;
-      if (!masaAktifPinUnlocked) return openMasaAktifPinModal();
       const req = renewalRequests.find(r => r.id === reqId);
       if (!req || req.status === "APPROVED") return;
 
@@ -2305,9 +2425,10 @@
         const nextExpIso = new Date(baseMs + daysToAdd * 86400000).toISOString();
 
         if (targetCid === "MASTER") {
-          boothExpiresAt = nextExpIso;
+          boothExpiresAt = null;
           boothLicenseActive = true;
-          setElValue("boothExpiresDisplay", formatExpiryDate(boothExpiresAt));
+          renewalSuccessFlag = true;
+          setElValue("boothExpiresDisplay", "Tanpa Batas (Akun Induk)");
           applyBoothLockStateUI();
           saveLocalBackup();
         } else {
@@ -2315,6 +2436,7 @@
           if (reg[targetCid]) {
             reg[targetCid].expiresAt = nextExpIso;
             reg[targetCid].licenseActive = true;
+            reg[targetCid].renewalSuccess = true;
             saveClientRegistry(reg);
           }
           try {
@@ -2323,19 +2445,32 @@
             const parsed = raw ? JSON.parse(raw) : {};
             parsed.boothExpiresAt = nextExpIso;
             parsed.boothLicenseActive = true;
+            parsed.renewalSuccessFlag = true;
             localStorage.setItem(cKey, JSON.stringify(parsed));
           } catch (e) {}
-        }
-
-        if (vwSupabase && req.dbId) {
-          try { await vwSupabase.from("renewal_requests").update({ status: "APPROVED" }).eq("id", req.dbId); } catch (e) {}
+          if (!isMasterMode && activeClientId === targetCid) {
+            boothExpiresAt = nextExpIso;
+            boothLicenseActive = true;
+            renewalSuccessFlag = true;
+            setElValue("boothExpiresDisplay", formatExpiryDate(boothExpiresAt));
+            renderExpirySuccessBadge();
+            applyBoothLockStateUI();
+          }
         }
 
         req.status = "APPROVED";
+        req.approvedAt = new Date().toISOString();
         saveMasterQueues();
         renderRenewalPackages();
         renderPendingRenewalRequests();
-        alert(`Masa aktif "${req.owner_name || targetCid}" diperpanjang (+${daysToAdd} hari) sampai ${formatExpiryDate(nextExpIso)}.`);
+        renderClientRenewalStatusTable();
+
+        setTimeout(() => {
+          purgeExpiredApprovedRenewals();
+          if (canAccessMasterPanel()) renderPendingRenewalRequests();
+        }, APPROVED_HISTORY_TTL_MS + 500);
+
+        alert(`Masa aktif "${req.owner_name || targetCid}" diperpanjang (+${daysToAdd} hari). Riwayat akan otomatis hilang setelah 2 menit.`);
       } finally {
         isApprovingRenewal = false;
         renderPendingRenewalRequests();
@@ -2345,17 +2480,32 @@
     function renderPendingRenewalRequests() {
       const box = document.getElementById("pendingRenewalRequestsList");
       if (!box || !canAccessMasterPanel()) return;
+      purgeExpiredApprovedRenewals();
       if (!renewalRequests.length) {
-        box.innerHTML = `<div style="font-size:10.5px;color:#6b7280;margin-top:4px;">Belum ada pengajuan masa aktif.</div>`;
+        box.innerHTML = `<div style="font-size:10.5px;color:#6b7280;margin-top:4px;">Belum ada pengajuan masa aktif aktif.</div>`;
         return;
       }
-      box.innerHTML = renewalRequests.slice(0, 20).map(r => {
-        const approved = r.status === "APPROVED";
-        const act = approved ? "" : (masaAktifPinUnlocked
-          ? `<button type="button" class="btn-confirm" ${isApprovingRenewal ? "disabled" : ""} style="margin-top:6px;padding:5px 10px;font-size:11px;" onclick="approveRenewalRequest('${r.id}')">${isApprovingRenewal ? "Memproses..." : "Setujui Masa Aktif"}</button>`
-          : `<div style="font-size:10px;color:#92400e;margin-top:4px;">Verifikasi <strong>PIN Masa Aktif</strong> untuk menyetujui.</div>`);
-        return `<div class="pending-req-card"><div style="display:flex;justify-content:space-between;gap:6px;font-weight:700;"><span>${r.owner_name || r.client_id} • ${r.package_title} (${r.channel})</span><span style="color:${approved ? "#15803d" : "#b45309"};">${approved ? "Aktif" : "Menunggu"}</span></div><div style="color:#4b5563;margin-top:2px;">Nominal: <strong>${rupiah(r.amount_paid)}</strong></div>${act}</div>`;
-      }).join("");
+      box.innerHTML = `
+        <table class="data-table">
+          <thead>
+            <tr><th>Akun</th><th>Paket</th><th>Nominal</th><th>Status &amp; Aksi</th></tr>
+          </thead>
+          <tbody>
+            ${renewalRequests.slice(0, 20).map(r => {
+              const approved = r.status === "APPROVED";
+              const actionHtml = approved
+                ? `<span class="status-badge-success">Sukses</span>`
+                : `<button type="button" class="btn-confirm" ${isApprovingRenewal ? "disabled" : ""} style="padding:4px 8px;font-size:10.5px;" onclick="approveRenewalRequest('${r.id}')">Setujui</button>`;
+              return `<tr>
+                <td><strong>${r.owner_name || r.client_id}</strong><br><span style="font-size:10px;color:#6b7280;">${r.channel}</span></td>
+                <td>${r.package_title}</td>
+                <td>${rupiah(r.amount_paid)}</td>
+                <td>${actionHtml}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
     }
 
     function renderStoreNameControls() {
@@ -2366,24 +2516,23 @@
         inputEl.disabled = isMasterMode;
       }
       if (statusEl) {
-        if (isMasterMode) {
-          statusEl.textContent = "Akun Induk terkunci pada nama vW Digital Pos.";
-        } else if (storeNameChangeCount === 0) {
-          statusEl.textContent = "Jatah ubah nama mandiri: 1x tersisa (setelah 1x lewat persetujuan PIN Akun Induk).";
-        } else {
-          statusEl.textContent = `Sudah diubah ${storeNameChangeCount}x. Perubahan berikutnya menunggu persetujuan PIN Akun Induk.`;
-        }
+        statusEl.textContent = isMasterMode
+          ? "Akun Induk aktif dengan identitas vW Digital Pos."
+          : "Nama tokoh dapat diubah bebas kapan saja tanpa PIN.";
       }
-      if (canAccessMasterPanel()) renderPendingStoreNameRequests();
     }
 
-    function applyStoreNameDirect(newName) {
-      storeName = newName;
-      storeNameChangeCount += 1;
-      if (!isMasterMode && activeClientId) {
+    function requestStoreNameUpdate() {
+      if (isMasterMode) {
+        return alert("Akun Induk menggunakan nama vW Digital Pos.");
+      }
+      const nextName = (document.getElementById("inputStoreName")?.value || "").trim();
+      if (!nextName) return alert("Nama tokoh tidak boleh kosong.");
+      storeName = nextName;
+      if (activeClientId) {
         const reg = getClientRegistry();
         if (reg[activeClientId]) {
-          reg[activeClientId].storeName = newName;
+          reg[activeClientId].storeName = nextName;
           saveClientRegistry(reg);
         }
       }
@@ -2391,105 +2540,7 @@
       applyHeaderAndInputsFromState();
       renderStoreNameControls();
       saveLocalBackup();
-    }
-
-    function requestStoreNameUpdate() {
-      if (isMasterMode) {
-        return alert("Akun Induk terkunci pada nama vW Digital Pos.");
-      }
-      const nextName = (document.getElementById("inputStoreName")?.value || "").trim();
-      if (!nextName) return alert("Nama tokoh tidak boleh kosong.");
-      if (nextName === storeName) return alert("Nama tokoh sama dengan nama saat ini.");
-
-      if (storeNameChangeCount === 0) {
-        applyStoreNameDirect(nextName);
-        return alert(`Nama tokoh diperbarui menjadi "${nextName}" (jatah 1x terpakai).`);
-      }
-
-      const acc = getClientAccountById(activeClientId);
-      const reqItem = {
-        id: "nm-" + Date.now(),
-        client_id: activeClientId || "klien-umum",
-        owner_name: acc?.ownerName || clientName,
-        old_name: storeName,
-        new_name: nextName,
-        status: "PENDING_MASTER_PIN",
-        created_at: new Date().toISOString()
-      };
-      storeNameRequests.unshift(reqItem);
-      saveMasterQueues();
-      saveLocalBackup();
-      renderStoreNameControls();
-
-      if (canAccessMasterPanel()) {
-        renderPendingStoreNameRequests();
-        openNamaTokohPinModal(reqItem.id);
-      } else {
-        alert(`Jatah 1x ubah nama sudah terpakai. Pengajuan "${nextName}" dikirim ke Akun Induk.`);
-      }
-    }
-
-    function openNamaTokohPinModal(targetReqId = null) {
-      if (!canAccessMasterPanel()) return;
-      openPinModal(
-        `Akun Induk (${MASTER_ACCOUNT_NAME}) • PIN Nama Tokoh`,
-        "Masukkan PIN khusus Perubahan Nama Tokoh milik Akun Induk.",
-        "PIN Nama Tokoh",
-        [PIN_NAMA_TOKO],
-        () => {
-          namaTokohPinUnlocked = true;
-          renderPendingStoreNameRequests();
-          if (targetReqId) approveStoreNameRequest(targetReqId);
-        }
-      );
-    }
-
-    function approveStoreNameRequest(reqId) {
-      if (!canAccessMasterPanel()) return;
-      if (!namaTokohPinUnlocked) return openNamaTokohPinModal(reqId);
-      const req = storeNameRequests.find(r => r.id === reqId);
-      if (!req || req.status === "APPROVED") return;
-      req.status = "APPROVED";
-      namaTokohPinUnlocked = false;
-      saveMasterQueues();
-
-      if (req.client_id) {
-        const reg = getClientRegistry();
-        if (reg[req.client_id]) {
-          reg[req.client_id].storeName = req.new_name;
-          saveClientRegistry(reg);
-        }
-        try {
-          const cKey = `vw_digital_pos_state_v1__CLIENT__${req.client_id}`;
-          const raw = localStorage.getItem(cKey);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            parsed.storeName = req.new_name;
-            localStorage.setItem(cKey, JSON.stringify(parsed));
-          }
-        } catch (e) {}
-      }
-
-      renderStoreNameControls();
-      renderPendingStoreNameRequests();
-      saveLocalBackup();
-      alert(`Nama tokoh "${req.owner_name || req.client_id}" diubah menjadi "${req.new_name}".`);
-    }
-
-    function renderPendingStoreNameRequests() {
-      const box = document.getElementById("pendingStoreNameRequestsList");
-      if (!box || !canAccessMasterPanel()) return;
-      if (!storeNameRequests.length) {
-        box.innerHTML = `<div style="font-size:10.5px;color:#6b7280;margin-top:4px;">Belum ada pengajuan perubahan nama lanjutan.</div>`;
-        return;
-      }
-      box.innerHTML = storeNameRequests.slice(0, 20).map(r => {
-        const approved = r.status === "APPROVED";
-        const act = approved ? "" : (namaTokohPinUnlocked
-          ? `<button type="button" class="btn-confirm" style="margin-top:6px;padding:4px 9px;font-size:10.5px;" onclick="approveStoreNameRequest('${r.id}')">Setujui Nama Tokoh</button>`
-          : `<div style="font-size:10px;color:#92400e;margin-top:4px;">Verifikasi <strong>PIN Nama Tokoh</strong> untuk menyetujui.</div>`);
-        return `<div class="pending-req-card"><div style="display:flex;justify-content:space-between;gap:6px;font-weight:700;"><span>${r.owner_name || r.client_id}: "${r.old_name}" → "${r.new_name}"</span><span style="color:${approved ? "#15803d" : "#b45309"};">${approved ? "Disetujui" : "Menunggu"}</span></div>${act}</div>`;
-      }).join("");
+      alert(`Nama tokoh berhasil diperbarui menjadi "${nextName}".`);
     }
 
     function buildAppUrl(queryStr) {
@@ -2544,6 +2595,7 @@
     }
 
     function isBoothContractValid() {
+      if (isMasterMode) return true;
       if (boothLicenseActive === false) return false;
       if (boothExpiresAt) {
         const expMs = new Date(boothExpiresAt).getTime();
@@ -2553,6 +2605,7 @@
     }
 
     function formatExpiryDate(isoStr) {
+      if (isMasterMode) return "Tanpa Batas (Akun Induk)";
       if (!isoStr) return "Aktif";
       const dt = new Date(isoStr);
       if (Number.isNaN(dt.getTime())) return "Aktif";
@@ -2570,15 +2623,15 @@
       const outletModalOpen = document.getElementById("outletModal")?.classList.contains("open");
 
       if (!valid) {
-        if (bannerText) bannerText.textContent = "Update masa aktif akun anda sekarang";
+        if (bannerText) bannerText.textContent = "Masa aktif akun berakhir. Perpanjang sekarang.";
         banner?.classList.add("active");
         btnPay?.classList.add("locked-btn");
         setDbBadge(true, "Masa Aktif Habis", true);
-        if (lockTag) lockTag.textContent = isMasterMode ? "AKUN INDUK • NONAKTIF" : "AKUN KLIEN • NONAKTIF";
+        if (lockTag) lockTag.textContent = "AKUN KLIEN • NONAKTIF";
         if (lockDetail) {
           lockDetail.textContent = boothExpiresAt
-            ? `Berakhir pada ${formatExpiryDate(boothExpiresAt)}. Akun vW otomatis dikunci.`
-            : "Akun vW otomatis dikunci sampai masa aktif diperpanjang.";
+            ? `Berakhir pada ${formatExpiryDate(boothExpiresAt)}. Masa aktif akun berakhir. Perpanjang sekarang.`
+            : "Masa aktif akun berakhir. Perpanjang sekarang.";
         }
         if (lockOverlay && !outletModalOpen && (isMasterMode || isClientLoggedIn())) {
           lockOverlay.classList.add("active");
@@ -2590,6 +2643,7 @@
         setDbBadge(true, isMasterMode ? "DB: Akun Induk" : "DB: Akun Klien", false);
       }
       updateLicenseSelectUI();
+      renderExpirySuccessBadge();
     }
 
     function pruneOldRecords30Days() {
@@ -2606,8 +2660,9 @@
         syncIdentityState();
         pruneOldRecords30Days();
         localStorage.setItem(getCurrentStorageKey(), JSON.stringify({
-          isMasterMode, activeClientId, boothLicenseActive, boothExpiresAt, hasUsedFirstYearDiscount,
-          storeName, storeNameChangeCount,
+          isMasterMode, activeClientId, boothLicenseActive, boothExpiresAt, renewalSuccessFlag,
+          lastAutoRefreshAt, hasUsedFirstYearDiscount,
+          storeName,
           taxRate, clientName, clientRole, customerName, kasirNama, kasirFotoUrl, kasirShift,
           lockedOpeningCash, diningIndex, products, orderItems,
           savedOrders: savedOrders.slice(0, 50),
@@ -2622,7 +2677,7 @@
       isMasterMode = isMasterModeActive();
       activeClientId = isMasterMode ? "" : getSavedActiveClientId();
       storeName = isMasterMode ? MASTER_ACCOUNT_NAME : "Gerai Klien";
-      storeNameChangeCount = 0;
+      renewalSuccessFlag = false;
 
       if (!isMasterMode && activeClientId) {
         const acc = getClientAccountById(activeClientId);
@@ -2630,6 +2685,7 @@
           storeName = acc.storeName || `${acc.ownerName} Store`;
           boothLicenseActive = acc.licenseActive !== false;
           if (acc.expiresAt) boothExpiresAt = acc.expiresAt;
+          renewalSuccessFlag = Boolean(acc.renewalSuccess);
         }
       }
 
@@ -2639,9 +2695,10 @@
         const d = JSON.parse(raw);
         if (typeof d.boothLicenseActive === "boolean") boothLicenseActive = d.boothLicenseActive;
         if (d.boothExpiresAt !== undefined) boothExpiresAt = d.boothExpiresAt;
+        if (typeof d.renewalSuccessFlag === "boolean") renewalSuccessFlag = d.renewalSuccessFlag;
+        if (typeof d.lastAutoRefreshAt === "number") lastAutoRefreshAt = d.lastAutoRefreshAt;
         if (typeof d.hasUsedFirstYearDiscount === "boolean") hasUsedFirstYearDiscount = d.hasUsedFirstYearDiscount;
         if (d.storeName) storeName = isMasterMode ? MASTER_ACCOUNT_NAME : d.storeName;
-        if (typeof d.storeNameChangeCount === "number") storeNameChangeCount = d.storeNameChangeCount;
         if (typeof d.taxRate === "number") taxRate = d.taxRate;
         if (typeof d.customerName === "string" && d.customerName) customerName = d.customerName;
         if (typeof d.kasirNama === "string") kasirNama = d.kasirNama;
@@ -2664,9 +2721,9 @@
       if (document.visibilityState === "visible") {
         loadLocalBackup();
         loadMasterQueues();
+        runAutoRefresh31DaysIfDue(false);
         applyHeaderAndInputsFromState();
         showClientAuthOverlayIfNeeded();
-        syncRenewalRequestsFromSupabase();
       }
     });
 
@@ -2680,58 +2737,20 @@
       }
     });
 
-    function openPinModal(title, desc, labelText, allowedPins, onSuccess) {
-      pendingPinConfig = { allowedPins, onSuccess };
-      setElText("pinAuthTitle", title);
-      setElText("pinAuthDesc", desc);
-      setElText("pinAuthLabel", labelText);
-      setElValue("pinAuthInput", "");
-      openModal("pinAuthModal");
-      setTimeout(() => document.getElementById("pinAuthInput")?.focus(), 50);
+    function handleRefreshAction() {
+      runAutoRefresh31DaysIfDue(true);
+      saveLocalBackup();
+      applyHeaderAndInputsFromState();
+      renderCategories();
+      renderProducts();
+      renderOrderTicket();
+      refreshSecondaryTables();
+      alert("Data & status masa aktif telah disegarkan.");
     }
 
-    function submitPinAuth() {
-      if (!pendingPinConfig) return;
-      const entered = (document.getElementById("pinAuthInput")?.value || "").trim();
-      if (!(pendingPinConfig.allowedPins || []).includes(entered)) return alert("PIN Akun Induk tidak sesuai.");
-      const action = pendingPinConfig.onSuccess;
-      pendingPinConfig = null;
-      closeModal("pinAuthModal");
-      if (typeof action === "function") action();
-    }
-
-    function openRefreshPinModal() {
-      if (isMasterMode) {
-        saveLocalBackup();
-        window.location.reload();
-        return;
-      }
-      openPinModal(
-        `Akun Induk (${MASTER_ACCOUNT_NAME}) • Muat Ulang`,
-        "Khusus pemilik vW saat memuat ulang paksa. Data 30 hari tetap tersimpan.",
-        "PIN Akun Induk",
-        [REFRESH_PIN],
-        () => { saveLocalBackup(); window.location.reload(); }
-      );
-    }
-
-    function openOpeningCashPinModal() {
+    async function lockOpeningCashDirect() {
       if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
       const cash = Math.max(0, Number(document.getElementById("inputOpeningCash")?.value || 0));
-      if (isMasterMode) {
-        executeLockOpeningCash(cash);
-        return;
-      }
-      openPinModal(
-        `Akun Induk (${MASTER_ACCOUNT_NAME}) • Kunci Kas Awal`,
-        "Kunci kas awal sebesar " + rupiah(cash) + " agar tidak diubah sembarangan.",
-        "PIN Akun Induk",
-        [OWNER_OPENING_CASH_PIN],
-        () => executeLockOpeningCash(cash)
-      );
-    }
-
-    async function executeLockOpeningCash(cash) {
       lockedOpeningCash = cash;
       setElText("lockedOpeningCashLabel", rupiah(lockedOpeningCash));
       saveLocalBackup();
@@ -2744,19 +2763,11 @@
       const nowObj = new Date();
       const jam = nowObj.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       attendanceRecords.unshift({
-        nama: kasirNama, foto: kasirFotoUrl, shift: kasirShift,
+        nama: kasirNama || "-", foto: kasirFotoUrl, shift: kasirShift,
         jenis: "Jam Masuk", openingCash: lockedOpeningCash, jam, timestamp: nowObj.getTime()
       });
       renderAttendanceLog();
       saveLocalBackup();
-      if (activeBoothId && vwSupabase) {
-        try {
-          const { data } = await vwSupabase.from("shift_attendances").insert({
-            booth_id: activeBoothId, staff_name: kasirNama, shift_name: kasirShift, opening_cash: lockedOpeningCash, status: "OPEN"
-          }).select().maybeSingle();
-          if (data?.id) activeShiftDbId = data.id;
-        } catch (e) {}
-      }
     }
 
     function computeCashSummary30Days() {
@@ -2775,12 +2786,11 @@
       ensureDefaultExpiryIfMissing();
       setElText("accountClientName", clientName);
       setElText("accountRoleLabel", clientRole);
-      setElText("accountAvatar", clientName.charAt(0).toUpperCase() || "V");
       setElText("customerLabel", customerName);
       setElText("diningModeText", DINING_MODES[diningIndex] || DINING_MODES[0]);
       setElValue("inputClientName", clientName);
       setElValue("inputClientRole", clientRole);
-      setElValue("boothExpiresDisplay", formatExpiryDate(boothExpiresAt));
+      setElValue("boothExpiresDisplay", isMasterMode ? "Tanpa Batas (Akun Induk)" : formatExpiryDate(boothExpiresAt));
       setElValue("inputTaxRate", taxRate);
       setElValue("inputCustomerName", customerName);
       setElValue("inputKasirNama", kasirNama);
@@ -2802,12 +2812,13 @@
         }
       }
 
-      if (!kasirFotoUrl) kasirFotoUrl = kasirAvatarDefault(kasirNama || "K");
+      if (!kasirFotoUrl) kasirFotoUrl = kasirAvatarDefault(kasirNama || clientName);
       renderKasirPhoto();
       renderAttendanceLog();
       renderSavedOrdersBar();
       renderRenewalPackages();
       renderStoreNameControls();
+      renderExpirySuccessBadge();
       applyBoothLockStateUI();
       syncMasterPanelVisibility();
     }
@@ -2830,25 +2841,13 @@
     }
 
     async function syncSupabaseInitial(showFeedback = false) {
+      purgeExpiredApprovedRenewals();
       applyBoothLockStateUI();
-      if (!vwSupabase) {
-        if (showFeedback) {
-          alert(isBoothContractValid()
-            ? "Status akun aktif."
-            : "Update masa aktif akun anda sekarang");
-        }
-        return;
-      }
-      try {
-        await syncRenewalRequestsFromSupabase();
-        if (showFeedback) {
-          alert(isBoothContractValid()
-            ? `Masa aktif berlaku hingga ${formatExpiryDate(boothExpiresAt)}.`
-            : "Update masa aktif akun anda sekarang"
-          );
-        }
-      } catch (e) {
-        applyBoothLockStateUI();
+      if (showFeedback) {
+        alert(isBoothContractValid()
+          ? (isMasterMode ? "Akun Induk aktif tanpa batas." : `Masa aktif berlaku hingga ${formatExpiryDate(boothExpiresAt)}.`)
+          : "Masa aktif akun berakhir. Perpanjang sekarang."
+        );
       }
     }
 
@@ -3163,8 +3162,8 @@
         <div class="receipt-total-row"><span>Kembalian</span><span>${rupiah(trx.change || 0)}</span></div>
         <div class="receipt-qr-box">
           <div class="qr-scan-title">Pindai QR</div>
-          <div class="qr-scan-sub">Bukti transaksi (bisa dibuka di semua HP)</div>
-          <img class="receipt-qr-img" src="${qrUrl}" alt="Kode QR Struk" onclick="openReceiptByIndex(0)" title="Ketuk untuk buka tampilan penuh" />
+          <div class="qr-scan-sub">Bukti transaksi (bisa dibuka di semua HP/tablet)</div>
+          <img class="receipt-qr-img" src="${qrUrl}" alt="Kode QR Struk" onclick="openReceiptByIndex(0)" title="Ketuk untuk memperbesar" />
           <div class="qr-bottom-caption">Struk digital</div>
           <div class="receipt-hemat-sampah">hemat sampah</div>
         </div>
@@ -3186,7 +3185,7 @@
 
     async function confirmPayment() {
       if (isPaying || !isBoothContractValid()) { applyBoothLockStateUI(); return; }
-      const { totalHarga, pb1, pembulatan, grandTotal } = calculateOrderTotals();
+      const { totalHarga, pb1, grandTotal } = calculateOrderTotals();
       const cash = Number(document.getElementById("payCashInput")?.value || 0);
       const payMethod = document.getElementById("payMethodSelect")?.value || "Tunai (Cash)";
       if (cash < grandTotal) return alert("Nominal tunai kurang dari total tagihan.");
@@ -3224,7 +3223,7 @@
     }
 
     function openModal(id) {
-      if (id !== "outletModal" && id !== "pinAuthModal" && id !== "accountModal" && !isBoothContractValid()) {
+      if (id !== "outletModal" && id !== "accountModal" && !isBoothContractValid()) {
         applyBoothLockStateUI();
         return;
       }
@@ -3235,12 +3234,15 @@
         syncIdentityState();
         setElValue("inputClientName", clientName);
         setElValue("inputClientRole", clientRole);
+        const accPrev = document.getElementById("accountProfilePhotoPreview");
+        if (accPrev) accPrev.src = kasirFotoUrl || kasirAvatarDefault(clientName);
       }
       if (id === "outletModal") {
         document.getElementById("expiredLockOverlay")?.classList.remove("active");
         applyWalletLogos();
         renderRenewalPackages();
         renderStoreNameControls();
+        renderExpirySuccessBadge();
         syncMasterPanelVisibility();
       }
       document.getElementById(id)?.classList.add("open");
@@ -3250,6 +3252,19 @@
       document.getElementById(id)?.classList.remove("open");
       if (id === "outletModal" && !isBoothContractValid()) {
         applyBoothLockStateUI();
+      }
+    }
+
+    async function handleAccountProfilePhotoChange(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const compressed = await compressImageFile(file, 240, 0.8);
+      if (compressed) {
+        kasirFotoUrl = compressed;
+        const accPrev = document.getElementById("accountProfilePhotoPreview");
+        if (accPrev) accPrev.src = compressed;
+        renderKasirPhoto();
+        saveLocalBackup();
       }
     }
 
@@ -3315,9 +3330,23 @@
       const now = new Date();
       recordShiftCashSnapshot(now, now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }));
       orderItems = [];
-      activeShiftDbId = null;
-      saveLocalBackup(); renderOrderTicket(); closeModal("closeOutletModal");
-      alert("Shift telah ditutup.");
+      saveLocalBackup();
+      renderOrderTicket();
+      closeModal("closeOutletModal");
+
+      if (!isMasterMode && activeClientId) {
+        const reg = getClientRegistry();
+        if (reg[activeClientId]) {
+          reg[activeClientId].loggedIn = false;
+          saveClientRegistry(reg);
+        }
+        activeClientId = "";
+        setSavedActiveClientId("");
+        switchClientAuthMode("login");
+        showClientAuthOverlayIfNeeded();
+      } else {
+        alert("Shift telah ditutup.");
+      }
     }
 
     function syncKasirNama() {
@@ -3325,7 +3354,7 @@
       kasirNama = val.trim();
       setElText("shiftKasirName", kasirNama || "Belum ada kasir aktif");
       if (!kasirFotoUrl || kasirFotoUrl.startsWith("data:image/svg+xml")) {
-        kasirFotoUrl = kasirAvatarDefault(kasirNama || "K");
+        kasirFotoUrl = kasirAvatarDefault(kasirNama || clientName);
         renderKasirPhoto();
       }
       saveLocalBackup();
@@ -3348,8 +3377,11 @@
     }
 
     function renderKasirPhoto() {
+      const avatarSrc = kasirFotoUrl || kasirAvatarDefault(kasirNama || clientName);
       const img = document.getElementById("kasirPhotoImg");
-      if (img) img.src = kasirFotoUrl || kasirAvatarDefault(kasirNama || "K");
+      if (img) img.src = avatarSrc;
+      const topAv = document.getElementById("accountAvatarImg");
+      if (topAv) topAv.src = avatarSrc;
     }
 
     function renderAttendanceLog() {
@@ -3462,7 +3494,9 @@
     }
 
     window.addEventListener("load", () => {
+      injectAppManifestAndIcons();
       applyWalletLogos();
+      runAutoRefresh31DaysIfDue(false);
       showClientAuthOverlayIfNeeded();
       applyBoothLockStateUI();
       if (isMasterMode && !getSavedActiveClientId()) {
@@ -3470,8 +3504,10 @@
       }
     });
 
+    injectAppManifestAndIcons();
     loadMasterQueues();
     loadLocalBackup();
+    runAutoRefresh31DaysIfDue(false);
     applyHeaderAndInputsFromState();
     showClientAuthOverlayIfNeeded();
     renderCategories();
