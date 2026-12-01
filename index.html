@@ -282,13 +282,12 @@
       flex: 1 1 130px;
     }
     .btn-eye-pin {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 8px;
       border: 1px solid #d1d5db;
       background: #f9fafb;
       color: #111827;
-      font-size: 14px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -298,6 +297,11 @@
     .btn-eye-pin:hover {
       background: #f0fdf4;
       border-color: #86efac;
+      color: var(--green-dark);
+    }
+    .btn-eye-pin svg {
+      width: 17px;
+      height: 17px;
     }
     .btn-mini-action {
       padding: 7px 10px;
@@ -995,7 +999,7 @@
           <label>Sandi / PIN Akun (Wajib Huruf &amp; Angka)</label>
           <div class="pass-row-inline">
             <input type="password" id="regClientPin" maxlength="16" placeholder="Contoh: Kasir2026" autocomplete="off" />
-            <button type="button" class="btn-eye-pin" id="btnEyeRegPin" onclick="togglePinVisibility('regClientPin', 'btnEyeRegPin')" title="Tampilkan / Sembunyikan PIN">👁</button>
+            <button type="button" class="btn-eye-pin" id="btnEyeRegPin" onclick="togglePinVisibility('regClientPin', 'btnEyeRegPin')" title="Tampilkan / Sembunyikan PIN"></button>
             <button type="button" class="btn-mini-action active-saved" id="btnToggleSaveRegPass" onclick="toggleRememberPassFlag()">Simpan Sandi: Aktif</button>
           </div>
         </div>
@@ -1013,7 +1017,7 @@
           <label>Sandi / PIN Akun (Huruf &amp; Angka)</label>
           <div class="pass-row-inline">
             <input type="password" id="loginClientPin" maxlength="16" placeholder="Contoh: Kasir2026" autocomplete="current-password" />
-            <button type="button" class="btn-eye-pin" id="btnEyeLoginPin" onclick="togglePinVisibility('loginClientPin', 'btnEyeLoginPin')" title="Tampilkan / Sembunyikan PIN">👁</button>
+            <button type="button" class="btn-eye-pin" id="btnEyeLoginPin" onclick="togglePinVisibility('loginClientPin', 'btnEyeLoginPin')" title="Tampilkan / Sembunyikan PIN"></button>
             <button type="button" class="btn-mini-action" id="btnSaveLoginPass" onclick="saveLoginPassManual()">Simpan Sandi</button>
           </div>
           <div id="savedPassHint" style="font-size:10.5px;color:#15803d;margin-top:4px;"></div>
@@ -1468,7 +1472,7 @@
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px;">
         <img id="accountProfilePhotoPreview" class="kasir-photo-preview" src="" alt="Foto Profil Akun Toko" />
         <div style="flex:1;">
-          <label style="display:block;font-size:11px;font-weight:700;color:#14532d;margin-bottom:4px;">Foto Profil Akun Toko (Terdeteksi di Akun Induk)</label>
+          <label style="display:block;font-size:11px;font-weight:700;color:#14532d;margin-bottom:4px;">Foto Profil Akun Toko (Terpisah dari Foto Kasir &amp; Terdeteksi di Akun Induk)</label>
           <input type="file" id="inputAccountProfilePhoto" accept="image/*" onchange="handleAccountProfilePhotoChange(event)" />
         </div>
       </div>
@@ -1486,7 +1490,8 @@
       </div>
       <div id="clientAccountSessionInfo" style="display:none;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 10px;font-size:11px;margin-bottom:8px;">
         <div>Akun Klien Aktif: <strong id="activeClientOwnerLabel">-</strong></div>
-        <div style="font-size:10px;color:#4b5563;margin-top:2px;">Sesi login aktif otomatis sampai klik Tutup Shift.</div>
+        <div style="font-size:10px;color:#4b5563;margin-top:2px;">Tetap masuk otomatis saat berpindah aplikasi sampai klik Tutup Shift.</div>
+        <button type="button" class="client-link-btn" style="margin-top:6px;" onclick="openClientStandaloneApp()">Buka Mode Aplikasi (Tanpa Bar Browser)</button>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="closeModal('accountModal')">Tutup</button>
@@ -1709,6 +1714,8 @@
 
     const TAB_SCOPE_SESSION_KEY = "vw_pos_tab_scope_v3";
     const TAB_CLIENT_SESSION_KEY = "vw_pos_tab_client_id_v3";
+    const LAST_CLIENT_SESSION_KEY = "vw_pos_last_logged_client_id_v1";
+    const MASTER_AVATAR_STORAGE_KEY = "vw_digital_pos_master_avatar_v1";
     const CLIENT_ACCOUNTS_REGISTRY_KEY = "vw_pos_client_accounts_registry_v2";
     const SAVED_PASSWORDS_KEY = "vw_pos_saved_client_passwords_v1";
 
@@ -1753,6 +1760,23 @@
     let activeClientId = "";
     let rememberRegPass = true;
 
+    function getEyeSvgMarkup(isOpen) {
+      if (isOpen) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>`;
+      }
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    }
+
+    function applyModernEyeIcons() {
+      const regInp = document.getElementById("regClientPin");
+      const regBtn = document.getElementById("btnEyeRegPin");
+      if (regBtn && regInp) regBtn.innerHTML = getEyeSvgMarkup(regInp.type === "text");
+
+      const loginInp = document.getElementById("loginClientPin");
+      const loginBtn = document.getElementById("btnEyeLoginPin");
+      if (loginBtn && loginInp) loginBtn.innerHTML = getEyeSvgMarkup(loginInp.type === "text");
+    }
+
     function togglePinVisibility(inputId, btnId) {
       const inp = document.getElementById(inputId);
       const btn = document.getElementById(btnId);
@@ -1760,8 +1784,18 @@
       const show = inp.type === "password";
       inp.type = show ? "text" : "password";
       if (btn) {
-        btn.textContent = show ? "🙈" : "👁";
+        btn.innerHTML = getEyeSvgMarkup(show);
         btn.title = show ? "Sembunyikan PIN" : "Tampilkan PIN";
+      }
+    }
+
+    function openClientStandaloneApp() {
+      const url = buildAppUrl("?app=klien");
+      try {
+        const w = window.open(url, "vWClientStandaloneApp", "noopener,noreferrer");
+        if (!w) window.location.href = url;
+      } catch (e) {
+        window.location.href = url;
       }
     }
 
@@ -1785,7 +1819,8 @@
           short_name: appName,
           start_url: startUrl,
           scope: "/",
-          display: "standalone",
+          display: "fullscreen",
+          display_override: ["fullscreen", "standalone"],
           orientation: "any",
           background_color: "#f3f5f4",
           theme_color: "#16a34a",
@@ -1872,18 +1907,27 @@
     function getSavedActiveClientId() {
       if (isMasterMode) return "";
       try {
-        return (sessionStorage.getItem(TAB_CLIENT_SESSION_KEY) || "").trim();
-      } catch (e) {
-        return "";
-      }
+        const sessId = (sessionStorage.getItem(TAB_CLIENT_SESSION_KEY) || "").trim();
+        if (sessId) return sessId;
+      } catch (e) {}
+      try {
+        const lastId = (localStorage.getItem(LAST_CLIENT_SESSION_KEY) || "").trim();
+        if (lastId) {
+          const acc = getClientAccountById(lastId);
+          if (acc && acc.loggedIn === true) return lastId;
+        }
+      } catch (e) {}
+      return "";
     }
 
     function setSavedActiveClientId(cid) {
       try {
         if (cid && !isMasterMode) {
           sessionStorage.setItem(TAB_CLIENT_SESSION_KEY, cid);
+          localStorage.setItem(LAST_CLIENT_SESSION_KEY, cid);
         } else {
           sessionStorage.removeItem(TAB_CLIENT_SESSION_KEY);
+          localStorage.removeItem(LAST_CLIENT_SESSION_KEY);
         }
       } catch (e) {}
     }
@@ -1925,6 +1969,7 @@
           if (hint && savedPass) hint.textContent = `Sandi tersimpan otomatis untuk "${candidate.ownerName}".`;
         }
       }
+      applyModernEyeIcons();
     }
 
     function showClientAuthOverlayIfNeeded() {
@@ -1941,7 +1986,7 @@
       setElText(
         "authClientHint",
         hasAnyRegisteredAccount
-          ? "Akun klien sudah terdaftar. Silakan masuk menggunakan sandi gabungan huruf dan angka."
+          ? "Akun klien sudah terdaftar. Silakan masuk ke akun Anda."
           : "Buat akun klien terlebih dahulu menggunakan sandi gabungan huruf dan angka."
       );
       overlay.classList.add("active");
@@ -1963,7 +2008,9 @@
       if (!targetId || targetId === "klien-") targetId = "klien-" + Date.now();
 
       if (reg[targetId]) {
-        return alert("Nama akun klien ini sudah terdaftar. Silakan masuk lewat tab Masuk Akun.");
+        switchClientAuthMode("login");
+        setElValue("loginClientOwnerName", ownerName);
+        return alert("Akun klien ini sudah terdaftar. Anda diarahkan ke tab Masuk Akun.");
       }
 
       const initialStore = bizName || `${ownerName} Store`;
@@ -2151,6 +2198,22 @@
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
 
+    function getPersistedMasterAvatar() {
+      try {
+        const av = localStorage.getItem(MASTER_AVATAR_STORAGE_KEY);
+        if (av && av.startsWith("data:image/")) return av;
+      } catch (e) {}
+      return kasirAvatarDefault(MASTER_ACCOUNT_NAME);
+    }
+
+    function savePersistedMasterAvatar(dataUrl) {
+      try {
+        if (dataUrl && dataUrl.startsWith("data:image/")) {
+          localStorage.setItem(MASTER_AVATAR_STORAGE_KEY, dataUrl);
+        }
+      } catch (e) {}
+    }
+
     function generateLocalQrDataUrl(textPayload) {
       const raw = String(textPayload || "vW Digital Pos").slice(0, 260);
       const size = 25;
@@ -2243,7 +2306,7 @@
     let clientName = MASTER_ACCOUNT_NAME;
     let clientRole = MASTER_ROLE_LABEL;
     let storeName = MASTER_ACCOUNT_NAME;
-    let accountPhotoUrl = kasirAvatarDefault(MASTER_ACCOUNT_NAME);
+    let accountPhotoUrl = getPersistedMasterAvatar();
     let customerName = "Pelanggan Umum";
 
     let kasirNama = MASTER_ACCOUNT_NAME;
@@ -2266,7 +2329,7 @@
         clientName = MASTER_ACCOUNT_NAME;
         clientRole = MASTER_ROLE_LABEL;
         storeName = MASTER_ACCOUNT_NAME;
-        if (!accountPhotoUrl) accountPhotoUrl = kasirAvatarDefault(MASTER_ACCOUNT_NAME);
+        accountPhotoUrl = getPersistedMasterAvatar();
         boothLicenseActive = true;
         boothExpiresAt = null;
       } else {
@@ -2277,7 +2340,7 @@
           }
           if (acc.accountPhoto) {
             accountPhotoUrl = acc.accountPhoto;
-          } else if (!accountPhotoUrl) {
+          } else if (!accountPhotoUrl || accountPhotoUrl === getPersistedMasterAvatar()) {
             accountPhotoUrl = kasirAvatarDefault(storeName || acc.ownerName);
           }
           clientName = acc.ownerName || "Akun Klien vW";
@@ -2290,7 +2353,9 @@
           clientName = "Akun Klien vW";
           clientRole = "Akun Klien vW";
           if (!storeName || storeName === MASTER_ACCOUNT_NAME) storeName = "Gerai Klien";
-          if (!accountPhotoUrl) accountPhotoUrl = kasirAvatarDefault(storeName);
+          if (!accountPhotoUrl || accountPhotoUrl === getPersistedMasterAvatar()) {
+            accountPhotoUrl = kasirAvatarDefault(storeName);
+          }
         }
       }
     }
@@ -2802,6 +2867,7 @@
     function saveLocalBackup() {
       try {
         syncIdentityState();
+        if (isMasterMode) savePersistedMasterAvatar(accountPhotoUrl);
         pruneOldRecords30Days();
         localStorage.setItem(getCurrentStorageKey(), JSON.stringify({
           isMasterMode, activeClientId, boothLicenseActive, boothExpiresAt, renewalSuccessFlag,
@@ -2821,7 +2887,7 @@
       isMasterMode = isMasterModeActive();
       activeClientId = isMasterMode ? "" : getSavedActiveClientId();
       storeName = isMasterMode ? MASTER_ACCOUNT_NAME : "Gerai Klien";
-      accountPhotoUrl = kasirAvatarDefault(storeName);
+      accountPhotoUrl = isMasterMode ? getPersistedMasterAvatar() : kasirAvatarDefault(storeName);
       renewalSuccessFlag = false;
       lastAutoRefreshAt = Date.now();
 
@@ -2847,7 +2913,11 @@
         if (typeof d.lastAutoRefreshAt === "number") lastAutoRefreshAt = d.lastAutoRefreshAt;
         if (typeof d.hasUsedFirstYearDiscount === "boolean") hasUsedFirstYearDiscount = d.hasUsedFirstYearDiscount;
         if (d.storeName) storeName = isMasterMode ? MASTER_ACCOUNT_NAME : d.storeName;
-        if (d.accountPhotoUrl) accountPhotoUrl = d.accountPhotoUrl;
+        if (isMasterMode) {
+          accountPhotoUrl = getPersistedMasterAvatar();
+        } else if (d.accountPhotoUrl) {
+          accountPhotoUrl = d.accountPhotoUrl;
+        }
         if (typeof d.taxRate === "number") taxRate = d.taxRate;
         if (typeof d.customerName === "string" && d.customerName) customerName = d.customerName;
         if (typeof d.kasirNama === "string") kasirNama = d.kasirNama;
@@ -2878,11 +2948,18 @@
 
     window.addEventListener("storage", (ev) => {
       if (!ev.key) return;
-      if (ev.key === getCurrentStorageKey() || ev.key === getMasterQueueKey() || ev.key === CLIENT_ACCOUNTS_REGISTRY_KEY) {
+      if (
+        ev.key === getCurrentStorageKey() ||
+        ev.key === getMasterQueueKey() ||
+        ev.key === CLIENT_ACCOUNTS_REGISTRY_KEY ||
+        ev.key === MASTER_AVATAR_STORAGE_KEY ||
+        ev.key === LAST_CLIENT_SESSION_KEY
+      ) {
         loadLocalBackup();
         loadMasterQueues();
         applyHeaderAndInputsFromState();
         renderOrderTicket();
+        showClientAuthOverlayIfNeeded();
       }
     });
 
@@ -2963,7 +3040,7 @@
         }
       }
 
-      if (!accountPhotoUrl) accountPhotoUrl = kasirAvatarDefault(storeName || clientName);
+      if (!accountPhotoUrl) accountPhotoUrl = isMasterMode ? getPersistedMasterAvatar() : kasirAvatarDefault(storeName || clientName);
       if (!kasirFotoUrl) kasirFotoUrl = kasirAvatarDefault(kasirNama || clientName);
       renderKasirPhoto();
       renderAttendanceLog();
@@ -3388,7 +3465,7 @@
         setElValue("inputAccountStorePreview", storeName);
         setElValue("inputClientRole", clientRole);
         const accPrev = document.getElementById("accountProfilePhotoPreview");
-        if (accPrev) accPrev.src = accountPhotoUrl || kasirAvatarDefault(storeName || clientName);
+        if (accPrev) accPrev.src = accountPhotoUrl || (isMasterMode ? getPersistedMasterAvatar() : kasirAvatarDefault(storeName || clientName));
       }
       if (id === "outletModal") {
         document.getElementById("expiredLockOverlay")?.classList.remove("active");
@@ -3414,7 +3491,9 @@
       const compressed = await compressImageFile(file, 240, 0.8);
       if (compressed) {
         accountPhotoUrl = compressed;
-        if (!isMasterMode && activeClientId) {
+        if (isMasterMode) {
+          savePersistedMasterAvatar(compressed);
+        } else if (activeClientId) {
           const reg = getClientRegistry();
           if (reg[activeClientId]) {
             reg[activeClientId].accountPhoto = compressed;
@@ -3537,7 +3616,9 @@
 
     function renderKasirPhoto() {
       const kasirAvatarSrc = kasirFotoUrl || kasirAvatarDefault(kasirNama || clientName);
-      const accountAvatarSrc = accountPhotoUrl || kasirAvatarDefault(storeName || clientName);
+      const accountAvatarSrc = isMasterMode
+        ? getPersistedMasterAvatar()
+        : (accountPhotoUrl || kasirAvatarDefault(storeName || clientName));
       const img = document.getElementById("kasirPhotoImg");
       if (img) img.src = kasirAvatarSrc;
       const topAv = document.getElementById("accountAvatarImg");
@@ -3676,6 +3757,7 @@
 
     window.addEventListener("load", () => {
       injectAppManifestAndIcons();
+      applyModernEyeIcons();
       applyWalletLogos();
       runAutoRefresh31DaysIfDue(false);
       showClientAuthOverlayIfNeeded();
@@ -3686,6 +3768,7 @@
     });
 
     injectAppManifestAndIcons();
+    applyModernEyeIcons();
     loadMasterQueues();
     loadLocalBackup();
     runAutoRefresh31DaysIfDue(false);
