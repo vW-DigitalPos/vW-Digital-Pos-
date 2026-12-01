@@ -7,6 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="vW Digital Pos" />
   <meta name="description" content="vW Digital Pos — Aplikasi Kasir Modern untuk Klien & Pemilik" />
   <title>vW Digital Pos</title>
   <style>
@@ -21,6 +22,7 @@
       --text-light: #9ca3af;
       --green: #22c55e;
       --green-dark: #16a34a;
+      --green-deep: #0f5132;
       --soft-green-bg: #ecfdf5;
       --red: #ef4444;
     }
@@ -84,8 +86,8 @@
     .brand-logo-img {
       width: 30px;
       height: 30px;
-      object-fit: contain;
-      border-radius: 7px;
+      object-fit: cover;
+      border-radius: 8px;
       flex-shrink: 0;
       display: block;
     }
@@ -1002,7 +1004,7 @@
   <div class="client-auth-overlay" id="clientAuthOverlay">
     <div class="client-auth-card">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-        <img class="brand-logo-img vw-custom-logo-slot" src="" alt="Logo vW Digital Pos" style="width:42px;height:42px;" />
+        <img class="brand-logo-img vw-vw-logo-slot" src="" alt="Logo vW" style="width:42px;height:42px;" />
         <div>
           <h3 class="modal-title" style="margin:0;">vW Digital Pos • Akun Klien</h3>
           <div style="font-size:11px;color:#15803d;font-weight:700;" id="authClientBadge">Aplikasi Khusus Klien</div>
@@ -1069,7 +1071,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <div class="brand-box">
-          <img class="brand-logo-img vw-custom-logo-slot" src="" alt="Logo vW Digital Pos" />
+          <img class="brand-logo-img vw-vw-logo-slot" src="" alt="Logo vW" />
           <span class="brand-title">vW Digital Pos</span>
         </div>
         <button type="button" class="menu-toggle-btn" onclick="toggleSidebar()" title="Menu">☰</button>
@@ -1883,8 +1885,8 @@
           if (vwServiceWorkerReg && typeof vwServiceWorkerReg.showNotification === "function") {
             await vwServiceWorkerReg.showNotification(title, {
               body,
-              icon: getVwUploadedLogoDataUrl(192),
-              badge: getVwUploadedLogoDataUrl(128),
+              icon: getVwMonogramLogoDataUrl(192),
+              badge: getVwMonogramLogoDataUrl(128),
               tag: payload.tag || payload.id || "vw-notif",
               renotify: true,
               vibrate: [200, 100, 200],
@@ -1894,7 +1896,7 @@
           }
           new Notification(title, {
             body,
-            icon: getVwUploadedLogoDataUrl(192),
+            icon: getVwMonogramLogoDataUrl(192),
             tag: payload.tag || payload.id || "vw-notif"
           });
         } catch (e) {}
@@ -2021,56 +2023,34 @@
       checkRenewalReminderNotification(false);
     }, 4000);
 
-    function buildVwUploadedLogoSvg(sizePx = 512) {
+    function buildVwMonogramLogoSvg(sizePx = 512) {
       const w = sizePx;
       const h = sizePx;
-      const rx = Math.round(w * 0.22);
-      const fontSize = Math.round(w * 0.105);
-      const waveTopY = Math.round(h * 0.78);
-      const waveMidY = Math.round(h * 0.84);
-      const waveBotY = Math.round(h * 0.89);
+      const rx = Math.round(w * 0.24);
+      const fontSize = Math.round(w * 0.34);
 
       return `
         <svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
           <defs>
-            <linearGradient id="vwCardBg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#fbf7e8"/>
-              <stop offset="100%" stop-color="#f6f0dc"/>
-            </linearGradient>
-            <linearGradient id="vwRibbonBright" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#22a33a"/>
-              <stop offset="100%" stop-color="#137328"/>
-            </linearGradient>
-            <linearGradient id="vwRibbonDeep" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#15802d"/>
-              <stop offset="100%" stop-color="#0b4d1b"/>
+            <linearGradient id="vwMonogramBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#16a34a"/>
+              <stop offset="100%" stop-color="#0f5132"/>
             </linearGradient>
           </defs>
-          <rect x="0" y="0" width="${w}" height="${h}" rx="${rx}" fill="url(#vwCardBg)"/>
-
-          <!-- Ribbon W / vW mark -->
-          <polygon points="${w*0.325},${h*0.35} ${w*0.405},${h*0.445} ${w*0.355},${h*0.485} ${w*0.315},${h*0.435}" fill="url(#vwRibbonDeep)"/>
-          <path d="M${w*0.325} ${h*0.425} L${w*0.475} ${h*0.185} C${w*0.49} ${h*0.16} ${w*0.525} ${h*0.165} ${w*0.535} ${h*0.195} L${w*0.59} ${h*0.36} L${w*0.525} ${h*0.415} L${w*0.495} ${h*0.31} L${w*0.39} ${h*0.485} Z" fill="url(#vwRibbonBright)"/>
-          <polygon points="${w*0.435},${h*0.41} ${w*0.495},${h*0.31} ${w*0.565},${h*0.46} ${w*0.505},${h*0.495}" fill="url(#vwRibbonDeep)"/>
-          <path d="M${w*0.51} ${h*0.495} L${w*0.655} ${h*0.18} C${w*0.668} ${h*0.155} ${w*0.705} ${h*0.16} ${w*0.715} ${h*0.19} L${w*0.64} ${h*0.475} C${w*0.632} ${h*0.498} ${w*0.605} ${h*0.505} ${w*0.585} ${h*0.495} Z" fill="url(#vwRibbonDeep)"/>
-
-          <!-- Wordmark -->
-          <text x="50%" y="${h*0.65}" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="${fontSize}" font-weight="800" letter-spacing="-0.02em" fill="#0d4f1d">vW Digital Pos</text>
-
-          <!-- Bottom green wave accent -->
-          <path d="M0 ${waveMidY} Q ${w*0.46} ${waveBotY} ${w} ${waveTopY} L${w} ${h} Q ${w*0.5} ${h} 0 ${h} Z" fill="#16a34a"/>
-          <path d="M0 ${waveBotY} Q ${w*0.44} ${h*0.92} ${w} ${waveMidY} L${w} ${h} L0 ${h} Z" fill="#0c531e"/>
+          <rect x="0" y="0" width="${w}" height="${h}" rx="${rx}" fill="url(#vwMonogramBg)"/>
+          <rect x="${Math.round(w * 0.07)}" y="${Math.round(h * 0.07)}" width="${Math.round(w * 0.86)}" height="${Math.round(h * 0.86)}" rx="${Math.round(rx * 0.82)}" fill="none" stroke="#bbf7d0" stroke-opacity="0.45" stroke-width="${Math.max(2, Math.round(w * 0.014))}"/>
+          <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="${fontSize}" font-weight="900" letter-spacing="-0.06em" fill="#ffffff">vW</text>
         </svg>
       `.trim();
     }
 
-    function getVwUploadedLogoDataUrl(sizePx = 256) {
-      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(buildVwUploadedLogoSvg(sizePx));
+    function getVwMonogramLogoDataUrl(sizePx = 256) {
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(buildVwMonogramLogoSvg(sizePx));
     }
 
     function applyVwLogoToSlots() {
-      const src = getVwUploadedLogoDataUrl(256);
-      document.querySelectorAll(".vw-custom-logo-slot").forEach(img => {
+      const src = getVwMonogramLogoDataUrl(256);
+      document.querySelectorAll(".vw-vw-logo-slot").forEach(img => {
         img.src = src;
       });
     }
@@ -2155,20 +2135,15 @@
       }
     }
 
-    // Tidak lagi membuka popup baru otomatis agar tidak memicu "Pop-up diblokir" yang gerak-gerak di HP
     function openClientStandaloneApp(forceNewPopup = false) {
       tryHideMobileAddressBar();
     }
 
-    function buildModernPosAppIconSvg(sizePx = 512) {
-      return buildVwUploadedLogoSvg(sizePx);
-    }
-
     function injectAppManifestAndIcons() {
       try {
-        const iconSvg = buildModernPosAppIconSvg(512);
+        const iconSvg = buildVwMonogramLogoSvg(512);
         const iconUrl = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(iconSvg);
-        const appName = isMasterMode ? "vW Induk" : "vW Digital Pos";
+        const appName = "vW Digital Pos";
         const startUrl = isMasterMode ? "/?induk=1" : "/?app=klien";
 
         let appleLink = document.querySelector("link[rel='apple-touch-icon']");
@@ -2188,7 +2163,7 @@
           display: "standalone",
           display_override: ["standalone", "minimal-ui"],
           orientation: "any",
-          background_color: "#fbf7e8",
+          background_color: "#f8faf9",
           theme_color: "#16a34a",
           icons: [
             { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" },
@@ -2229,7 +2204,6 @@
       } catch (e) {}
     }
 
-    // Dibiarkan statis agar posisi UI / popup browser tidak bergeser naik-turun
     function tryHideMobileAddressBar() {}
 
     function getClientRegistry() {
@@ -2576,7 +2550,7 @@
     }
 
     function brandLogoSvgMarkup(sizePx = 26) {
-      return `<img src="${getVwUploadedLogoDataUrl(128)}" alt="Logo vW Digital Pos" style="width:${sizePx}px;height:${sizePx}px;object-fit:contain;border-radius:6px;flex-shrink:0;" />`;
+      return `<img src="${getVwMonogramLogoDataUrl(128)}" alt="Logo vW" style="width:${sizePx}px;height:${sizePx}px;object-fit:cover;border-radius:7px;flex-shrink:0;" />`;
     }
 
     function svgThumb(bg, accent, label) {
