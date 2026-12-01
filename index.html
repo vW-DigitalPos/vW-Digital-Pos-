@@ -105,7 +105,7 @@
       border-radius: 7px;
       flex-shrink: 0;
       display: block;
-      box-shadow: 0 2px 6px rgba(15, 76, 44, 0.18);
+      box-shadow: 0 2px 6px rgba(15, 76, 44, 0.14);
     }
     .brand-title {
       font-size: clamp(14px, 1.8vw, 16px);
@@ -2126,7 +2126,7 @@
       checkRenewalReminderNotification(false);
     }, 4000);
 
-    // Logo gaya 102912.jpg (kotak hijau dengan dua bilah miring/pita di atas latar terang, ukuran pas saat jadi aplikasi)
+    // Logo persis seperti yang dilingkari di gambar (dua bilah/chevron miring bersebelahan) dengan palet hijau vW Digital Pos
     function buildVwMonogramLogoSvg(sizePx = 512) {
       const w = sizePx;
       const h = sizePx;
@@ -2134,27 +2134,28 @@
       return `
         <svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 128 128">
           <defs>
-            <linearGradient id="vwAppBg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#f8faf9"/>
-              <stop offset="100%" stop-color="#eef3f0"/>
+            <linearGradient id="vwLogoBg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="60%" stop-color="#eefaf2"/>
+              <stop offset="100%" stop-color="#dcfce7"/>
             </linearGradient>
-            <linearGradient id="vwBadgeGreen" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#199a4b"/>
-              <stop offset="100%" stop-color="#117a3a"/>
+            <linearGradient id="vwMarkLeft" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#15803d"/>
+              <stop offset="100%" stop-color="#22c55e"/>
+            </linearGradient>
+            <linearGradient id="vwMarkRight" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#0f4c2c"/>
+              <stop offset="100%" stop-color="#16a34a"/>
             </linearGradient>
           </defs>
 
-          <!-- Latar terang bersih agar tidak mepet/kebesaran di launcher & splash -->
-          <rect x="0" y="0" width="128" height="128" fill="url(#vwAppBg)"/>
+          <rect x="0" y="0" width="128" height="128" rx="28" fill="url(#vwLogoBg)"/>
 
-          <!-- Kotak hijau berjarak proporsional (seperti 102912.jpg) -->
-          <rect x="28" y="28" width="72" height="72" rx="6" fill="url(#vwBadgeGreen)"/>
+          <!-- Bilah miring kiri (lebih tinggi, seperti puncak chevron kiri di lingkaran) -->
+          <polygon points="24,84 53,36 69,36 40,84" fill="url(#vwMarkLeft)"/>
 
-          <!-- Bilah miring kiri (putih terang) -->
-          <polygon points="44,78 58,45 69,45 55,78" fill="#ffffff"/>
-
-          <!-- Bilah miring kanan (hijau muda lembut) -->
-          <polygon points="64,78 78,52 87,52 73,78" fill="#d9f9e5"/>
+          <!-- Bilah miring kanan bersebelahan (lebih pendek, seperti sisi chevron kanan di lingkaran) -->
+          <polygon points="56,84 82,47 104,47 78,84" fill="url(#vwMarkRight)"/>
         </svg>
       `.trim();
     }
@@ -2325,7 +2326,7 @@
           display: "standalone",
           display_override: ["standalone", "fullscreen", "minimal-ui"],
           orientation: "any",
-          background_color: "#f8faf9",
+          background_color: "#f5f1e6",
           theme_color: "#15803d",
           icons: [
             { src: iconUrl, sizes: "192x192", type: "image/png", purpose: "any" },
