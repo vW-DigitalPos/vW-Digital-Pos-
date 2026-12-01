@@ -1181,11 +1181,11 @@
     <div class="modal-box">
       <h3 class="modal-title">Pengaturan Akun</h3>
       <div class="form-group">
-        <label>Nama Akun (Terkunci Akun Induk)</label>
+        <label>Nama Akun / Gerai</label>
         <input type="text" id="inputClientName" value="vW Digital Pos" disabled />
       </div>
       <div class="form-group">
-        <label>Peran &amp; Gerai (Terkunci Akun Induk)</label>
+        <label>Peran &amp; Kode Gerai</label>
         <input type="text" id="inputClientRole" value="Admin•Booth-00" disabled />
       </div>
       <div class="modal-footer">
@@ -1657,10 +1657,17 @@
     let salesHistory = [];
 
     function enforceMasterIdentityLock() {
-      clientName = MASTER_ACCOUNT_NAME;
-      clientRole = MASTER_ROLE_LABEL;
+      const accMeta = CLIENT_ACCOUNTS.find(c => c.code === activeBoothCode) || CLIENT_ACCOUNTS[0];
       if (activeBoothCode === "BOOTH-00") {
+        clientName = MASTER_ACCOUNT_NAME;
+        clientRole = MASTER_ROLE_LABEL;
         storeName = MASTER_ACCOUNT_NAME;
+      } else {
+        if (!storeName || storeName === MASTER_ACCOUNT_NAME) {
+          storeName = accMeta.defaultStoreName;
+        }
+        clientName = storeName;
+        clientRole = accMeta.roleLabel || ("Klien • " + activeBoothCode);
       }
     }
 
@@ -2221,6 +2228,10 @@
     }
 
     function loadLocalBackup() {
+      const urlBooth = (new URLSearchParams(window.location.search).get("booth") || "").trim().toUpperCase();
+      if (CLIENT_ACCOUNTS.some(c => c.code === urlBooth)) {
+        activeBoothCode = urlBooth;
+      }
       const accMeta = CLIENT_ACCOUNTS.find(c => c.code === activeBoothCode) || CLIENT_ACCOUNTS[0];
       storeName = accMeta.defaultStoreName;
       storeNameChangeCount = 0;
@@ -2228,7 +2239,6 @@
         const raw = localStorage.getItem(getStorageKeyForBooth(activeBoothCode));
         if (!raw) return enforceMasterIdentityLock();
         const d = JSON.parse(raw);
-        if (d.activeBoothCode) activeBoothCode = d.activeBoothCode;
         if (typeof d.boothLicenseActive === "boolean") boothLicenseActive = d.boothLicenseActive;
         if (d.boothExpiresAt !== undefined) boothExpiresAt = d.boothExpiresAt;
         if (typeof d.hasUsedFirstYearDiscount === "boolean") hasUsedFirstYearDiscount = d.hasUsedFirstYearDiscount;
