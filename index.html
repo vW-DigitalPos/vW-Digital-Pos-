@@ -821,6 +821,20 @@
     }
     .client-link-btn:hover { background: #dcfce7; }
 
+    .notif-control-bar {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+    }
+
     .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .btn-cancel { padding: 8px 12px; border-radius: 8px; border: 1px solid #d1d5db; background: #ffffff; font-size: 11.5px; font-weight: 600; cursor: pointer; }
     .btn-confirm { padding: 8px 14px; border-radius: 8px; border: none; background: var(--green); color: #ffffff; font-size: 11.5px; font-weight: 700; cursor: pointer; }
@@ -1045,8 +1059,8 @@
       </div>
 
       <div class="client-app-mode-bar">
-        <span style="font-size:10.5px;color:#14532d;font-weight:600;">Mode Aplikasi Klien Tanpa Bar URL</span>
-        <button type="button" class="client-link-btn" onclick="openClientStandaloneApp()">Buka Mode Aplikasi</button>
+        <span style="font-size:10.5px;color:#14532d;font-weight:600;">Notifikasi Teks &amp; Suara HP</span>
+        <button type="button" class="client-link-btn" id="btnEnableNotifAuth" onclick="requestSystemNotificationPermission(true)">Aktifkan Notif</button>
       </div>
     </div>
   </div>
@@ -1507,7 +1521,17 @@
         <label>Tipe Aplikasi</label>
         <input type="text" id="inputClientRole" value="Akun Induk vW" disabled />
       </div>
-      <div id="clientAccountSessionInfo" style="display:none;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 10px;font-size:11px;margin-bottom:8px;">
+      <div class="notif-control-bar">
+        <div>
+          <strong>Notifikasi Teks &amp; Suara HP:</strong>
+          <span id="notifPermissionStatusText">Belum dicek</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="client-link-btn" onclick="requestSystemNotificationPermission(true)">Izinkan Notif</button>
+          <button type="button" class="client-link-btn" onclick="testNotificationSoundAndAlert()">Tes Suara</button>
+        </div>
+      </div>
+      <div id="clientAccountSessionInfo" style="display:none;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 10px;font-size:11px;margin-top:8px;">
         <div>Akun Klien Aktif: <strong id="activeClientOwnerLabel">-</strong></div>
         <div style="font-size:10px;color:#4b5563;margin-top:2px;">Tetap masuk otomatis saat berpindah aplikasi sampai klik Tutup Shift.</div>
         <button type="button" class="client-link-btn" style="margin-top:6px;" onclick="openClientStandaloneApp()">Buka Mode Aplikasi (Tanpa Bar URL)</button>
@@ -1551,6 +1575,17 @@
       <div class="form-group">
         <label>Tarif PB1 (%)</label>
         <input type="number" id="inputTaxRate" value="0" min="0" max="30" />
+      </div>
+
+      <div class="notif-control-bar" style="margin-bottom:8px;">
+        <div>
+          <strong>Notifikasi Perpanjangan (Teks &amp; Suara):</strong>
+          <span id="notifPermissionStatusOutlet">Belum dicek</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="client-link-btn" onclick="requestSystemNotificationPermission(true)">Aktifkan Notif</button>
+          <button type="button" class="client-link-btn" onclick="triggerRenewalReminderNow()">Ingatkan Sekarang</button>
+        </div>
       </div>
 
       <div class="renew-license-box" id="renewalSectionBox">
@@ -1737,6 +1772,254 @@
     const MASTER_AVATAR_STORAGE_KEY = "vw_digital_pos_master_avatar_v1";
     const CLIENT_ACCOUNTS_REGISTRY_KEY = "vw_pos_client_accounts_registry_v2";
     const SAVED_PASSWORDS_KEY = "vw_pos_saved_client_passwords_v1";
+    const NOTIF_SIGNAL_KEY = "vw_digital_pos_notif_signal_v1";
+    const LAST_SEEN_NOTIF_ID_KEY = "vw_digital_pos_last_seen_notif_id_v1";
+    const RENEWAL_REMINDER_INTERVAL_MS = 30 * 60 * 1000;
+
+    let vwServiceWorkerReg = null;
+    let vwBroadcastChannel = null;
+    let lastNotifiedExpiryKey = "";
+    let lastRenewalReminderAt = 0;
+
+    try {
+      if ("BroadcastChannel" in window) {
+        vwBroadcastChannel = new BroadcastChannel("vw_digital_pos_channel_v1");
+        vwBroadcastChannel.onmessage = (ev) => {
+          if (ev?.data?.type === "VW_ALERT") {
+            consumeAlertPayload(ev.data.payload);
+          }
+        };
+      }
+    } catch (e) {}
+
+    function playNotificationChime(pattern = "alert") {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const notes = pattern === "approved"
+          ? [587.33, 783.99, 1046.5]
+          : [880, 659.25, 880];
+
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.28, now + idx * 0.16 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.16 + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.16);
+          osc.stop(now + idx * 0.16 + 0.26);
+        });
+
+        if ("vibrate" in navigator) {
+          navigator.vibrate(pattern === "approved" ? [150, 80, 220] : [250, 100, 250]);
+        }
+        setTimeout(() => {
+          try { ctx.close(); } catch (e) {}
+        }, 1200);
+      } catch (e) {}
+    }
+
+    function updateNotifStatusLabels() {
+      const perm = ("Notification" in window) ? Notification.permission : "unsupported";
+      const label = perm === "granted"
+        ? "Aktif (Teks & Suara)"
+        : (perm === "denied" ? "Diblokir di Pengaturan HP" : "Belum Diizinkan");
+      setElText("notifPermissionStatusText", label);
+      setElText("notifPermissionStatusOutlet", label);
+    }
+
+    async function requestSystemNotificationPermission(showToast = false) {
+      updateNotifStatusLabels();
+      if (!("Notification" in window)) {
+        if (showToast) alert("Browser ini tidak mendukung notifikasi sistem. Suara notifikasi tetap aktif saat aplikasi terbuka/latar belakang.");
+        return "unsupported";
+      }
+      if (Notification.permission === "granted") {
+        updateNotifStatusLabels();
+        if (showToast) {
+          playNotificationChime("approved");
+          alert("Notifikasi teks & suara HP sudah aktif.");
+        }
+        return "granted";
+      }
+      try {
+        const res = await Notification.requestPermission();
+        updateNotifStatusLabels();
+        if (res === "granted") {
+          playNotificationChime("approved");
+          showSystemTextAndSoundNotification({
+            id: "perm-" + Date.now(),
+            targetClientId: "*",
+            soundType: "approved",
+            title: "vW Digital Pos",
+            body: "Notifikasi teks & suara perpanjangan masa aktif sudah aktif."
+          });
+          if (showToast) alert("Notifikasi teks & suara berhasil diaktifkan.");
+        } else if (showToast) {
+          alert("Izin notifikasi belum diberikan. Aktifkan di izin situs/aplikasi browser HP Anda.");
+        }
+        return res;
+      } catch (e) {
+        updateNotifStatusLabels();
+        return Notification.permission;
+      }
+    }
+
+    async function showSystemTextAndSoundNotification(payload) {
+      if (!payload) return;
+      playNotificationChime(payload.soundType || "alert");
+
+      const title = payload.title || "vW Digital Pos";
+      const body = payload.body || "Ada pembaruan masa aktif akun.";
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          if (vwServiceWorkerReg && typeof vwServiceWorkerReg.showNotification === "function") {
+            await vwServiceWorkerReg.showNotification(title, {
+              body,
+              icon: getVwUploadedLogoDataUrl(192),
+              badge: getVwUploadedLogoDataUrl(128),
+              tag: payload.tag || payload.id || "vw-notif",
+              renotify: true,
+              vibrate: [200, 100, 200],
+              data: { url: window.location.href }
+            });
+            return;
+          }
+          new Notification(title, {
+            body,
+            icon: getVwUploadedLogoDataUrl(192),
+            tag: payload.tag || payload.id || "vw-notif"
+          });
+        } catch (e) {}
+      }
+    }
+
+    function consumeAlertPayload(payload) {
+      if (!payload || !payload.id) return;
+      const myCid = isMasterMode ? "MASTER" : (activeClientId || "");
+      const target = payload.targetClientId || "*";
+      if (target !== "*" && myCid && target !== myCid) return;
+      if (!isMasterMode && target === "MASTER") return;
+
+      let lastSeen = "";
+      try { lastSeen = localStorage.getItem(LAST_SEEN_NOTIF_ID_KEY) || ""; } catch (e) {}
+      if (lastSeen === payload.id) return;
+      try { localStorage.setItem(LAST_SEEN_NOTIF_ID_KEY, payload.id); } catch (e) {}
+
+      showSystemTextAndSoundNotification(payload);
+    }
+
+    function broadcastAlertToClientsAndMaster(payload) {
+      const fullPayload = {
+        id: payload.id || ("notif-" + Date.now() + "-" + Math.random().toString(16).slice(2, 6)),
+        targetClientId: payload.targetClientId || "*",
+        soundType: payload.soundType || "alert",
+        title: payload.title || "vW Digital Pos",
+        body: payload.body || "",
+        tag: payload.tag || "vw-status",
+        createdAt: Date.now()
+      };
+      try { localStorage.setItem(LAST_SEEN_NOTIF_ID_KEY, fullPayload.id); } catch (e) {}
+      try { localStorage.setItem(NOTIF_SIGNAL_KEY, JSON.stringify(fullPayload)); } catch (e) {}
+      try {
+        if (vwBroadcastChannel) {
+          vwBroadcastChannel.postMessage({ type: "VW_ALERT", payload: fullPayload });
+        }
+      } catch (e) {}
+      showSystemTextAndSoundNotification(fullPayload);
+    }
+
+    function checkStoredNotificationSignal() {
+      try {
+        const raw = localStorage.getItem(NOTIF_SIGNAL_KEY);
+        if (!raw) return;
+        const payload = JSON.parse(raw);
+        if (!payload || !payload.id) return;
+        if (Date.now() - Number(payload.createdAt || 0) > 6 * 3600 * 1000) return;
+        consumeAlertPayload(payload);
+      } catch (e) {}
+    }
+
+    function checkRenewalReminderNotification(forceNow = false) {
+      if (isMasterMode) return;
+      if (!isMasterMode && !isClientLoggedIn()) return;
+      const now = Date.now();
+      const valid = isBoothContractValid();
+
+      if (!valid) {
+        const key = "expired-" + (boothExpiresAt || "none");
+        if (forceNow || (lastNotifiedExpiryKey !== key && now - lastRenewalReminderAt >= RENEWAL_REMINDER_INTERVAL_MS)) {
+          lastNotifiedExpiryKey = key;
+          lastRenewalReminderAt = now;
+          broadcastAlertToClientsAndMaster({
+            targetClientId: activeClientId || "*",
+            soundType: "alert",
+            tag: "vw-renewal-due",
+            title: "Perpanjang Masa Aktif • vW Digital Pos",
+            body: `Masa aktif toko "${storeName}" telah berakhir. Segera perpanjang masa aktif Anda.`
+          });
+        }
+        return;
+      }
+
+      if (boothExpiresAt) {
+        const remMs = new Date(boothExpiresAt).getTime() - now;
+        if (remMs > 0 && remMs <= EXPIRY_WARN_5_DAYS_MS) {
+          const remDays = Math.max(1, Math.ceil(remMs / 86400000));
+          const key = `warn-${remDays}-${boothExpiresAt}`;
+          if (forceNow || (lastNotifiedExpiryKey !== key && now - lastRenewalReminderAt >= RENEWAL_REMINDER_INTERVAL_MS)) {
+            lastNotifiedExpiryKey = key;
+            lastRenewalReminderAt = now;
+            broadcastAlertToClientsAndMaster({
+              targetClientId: activeClientId || "*",
+              soundType: "alert",
+              tag: "vw-renewal-due",
+              title: "Pengingat Perpanjang Masa Aktif",
+              body: `Masa aktif "${storeName}" tersisa ${remDays} hari lagi. Siapkan perpanjangan masa aktif.`
+            });
+          }
+        }
+      }
+    }
+
+    function triggerRenewalReminderNow() {
+      requestSystemNotificationPermission(false).finally(() => {
+        const expLabel = boothExpiresAt ? formatExpiryDate(boothExpiresAt) : "segera";
+        broadcastAlertToClientsAndMaster({
+          targetClientId: isMasterMode ? "*" : (activeClientId || "*"),
+          soundType: "alert",
+          tag: "vw-renewal-manual",
+          title: "Pengingat Perpanjang Masa Aktif",
+          body: `Toko "${storeName}" • Berlaku sampai: ${expLabel}. Buka menu Masa Aktif untuk perpanjang.`
+        });
+        alert("Notifikasi teks & suara perpanjangan masa aktif dikirim.");
+      });
+    }
+
+    function testNotificationSoundAndAlert() {
+      requestSystemNotificationPermission(false).finally(() => {
+        broadcastAlertToClientsAndMaster({
+          targetClientId: isMasterMode ? "*" : (activeClientId || "*"),
+          soundType: "approved",
+          tag: "vw-test-sound",
+          title: "Tes Notifikasi vW Digital Pos",
+          body: "Suara & teks notifikasi berfungsi dengan baik."
+        });
+      });
+    }
+
+    setInterval(() => {
+      loadMasterQueues();
+      checkStoredNotificationSignal();
+      checkRenewalReminderNotification(false);
+    }, 4000);
 
     function buildVwUploadedLogoSvg(sizePx = 512) {
       const w = sizePx;
@@ -1866,33 +2149,15 @@
       try {
         return window.matchMedia("(display-mode: fullscreen)").matches ||
           window.matchMedia("(display-mode: standalone)").matches ||
-          window.navigator.standalone === true ||
-          (typeof window.name === "string" && window.name.startsWith("vWClientStandaloneApp"));
+          window.navigator.standalone === true;
       } catch (e) {
         return false;
       }
     }
 
+    // Tidak lagi membuka popup baru otomatis agar tidak memicu "Pop-up diblokir" yang gerak-gerak di HP
     function openClientStandaloneApp(forceNewPopup = false) {
-      const url = buildAppUrl("?app=klien");
-      if (!forceNewPopup && isStandaloneAppWindow()) return;
-      try {
-        const w = window.open(
-          url,
-          "vWClientStandaloneApp",
-          "fullscreen=yes,location=no,toolbar=no,menubar=no,status=no,scrollbars=yes"
-        );
-        if (w) {
-          try { w.focus(); } catch (e) {}
-          if (window.opener && !window.opener.closed) {
-            try { window.close(); } catch (e) {}
-          }
-        } else {
-          window.location.href = url;
-        }
-      } catch (e) {
-        window.location.href = url;
-      }
+      tryHideMobileAddressBar();
     }
 
     function buildModernPosAppIconSvg(sizePx = 512) {
@@ -1920,8 +2185,8 @@
           id: isMasterMode ? "vw-digital-pos-induk" : "vw-digital-pos-klien",
           start_url: startUrl,
           scope: "/",
-          display: "fullscreen",
-          display_override: ["fullscreen", "standalone", "minimal-ui"],
+          display: "standalone",
+          display_override: ["standalone", "minimal-ui"],
           orientation: "any",
           background_color: "#fbf7e8",
           theme_color: "#16a34a",
@@ -1941,23 +2206,31 @@
         manifestLink.href = blobUrl;
 
         if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost")) {
-          const swCode = `self.addEventListener('install', e => self.skipWaiting()); self.addEventListener('activate', e => e.waitUntil(self.clients.claim())); self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));`;
+          const swCode = `
+            self.addEventListener('install', e => self.skipWaiting());
+            self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
+            self.addEventListener('notificationclick', event => {
+              event.notification.close();
+              event.waitUntil(
+                clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+                  if (list.length > 0) return list[0].focus();
+                  return clients.openWindow ? clients.openWindow('/') : null;
+                })
+              );
+            });
+          `;
           const swBlob = new Blob([swCode], { type: "application/javascript" });
           const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl, { scope: "/" }).catch(() => {});
+          navigator.serviceWorker.register(swUrl, { scope: "/" })
+            .then(reg => { vwServiceWorkerReg = reg; })
+            .catch(() => {});
         }
       } catch (e) {}
     }
 
-    function tryHideMobileAddressBar() {
-      try {
-        if (!isStandaloneAppWindow()) {
-          setTimeout(() => {
-            window.scrollTo(0, 1);
-          }, 120);
-        }
-      } catch (e) {}
-    }
+    // Dibiarkan statis agar posisi UI / popup browser tidak bergeser naik-turun
+    function tryHideMobileAddressBar() {}
 
     function getClientRegistry() {
       try {
@@ -2172,7 +2445,7 @@
       renderOrderTicket();
       saveLocalBackup();
       showClientAuthOverlayIfNeeded();
-      openClientStandaloneApp(false);
+      requestSystemNotificationPermission(false);
     }
 
     function handleLoginClientAccount() {
@@ -2218,7 +2491,7 @@
       renderOrderTicket();
       saveLocalBackup();
       showClientAuthOverlayIfNeeded();
-      openClientStandaloneApp(false);
+      requestSystemNotificationPermission(false);
     }
 
     function setElText(id, text) {
@@ -2660,6 +2933,7 @@
     }
 
     async function submitTransferRenewal() {
+      await requestSystemNotificationPermission(false);
       const pkgs = getRenewalPackages();
       const chosen = pkgs.find(p => p.id === selectedRenewalPkgId) || pkgs[1];
       const payMethod = "Transfer";
@@ -2693,6 +2967,15 @@
       saveLocalBackup();
       renderClientRenewalStatusTable();
       if (canAccessMasterPanel()) renderPendingRenewalRequests();
+
+      broadcastAlertToClientsAndMaster({
+        targetClientId: "*",
+        soundType: "alert",
+        tag: "vw-renewal-request",
+        title: "Pengajuan Perpanjang Masa Aktif",
+        body: `${clientLabel} (${storeName}) mengajukan paket ${chosen.title} (${rupiah(chosen.finalPrice)}) via ${selectedRenewalChannel}.`
+      });
+
       alert(`Pengajuan ${chosen.title} (${selectedRenewalChannel} • ${rupiah(chosen.finalPrice)}) untuk toko "${storeName}" tercatat.`);
     }
 
@@ -2764,12 +3047,20 @@
         renderPendingRenewalRequests();
         renderClientRenewalStatusTable();
 
+        broadcastAlertToClientsAndMaster({
+          targetClientId: targetCid,
+          soundType: "approved",
+          tag: "vw-renewal-approved-" + req.id,
+          title: "Perpanjangan Masa Aktif Disetujui",
+          body: `Masa aktif "${req.store_name || req.owner_name || targetCid}" (+${daysToAdd} hari) telah disetujui hingga ${formatExpiryDate(nextExpIso)}.`
+        });
+
         setTimeout(() => {
           purgeExpiredApprovedRenewals();
           if (canAccessMasterPanel()) renderPendingRenewalRequests();
         }, APPROVED_HISTORY_TTL_MS + 500);
 
-        alert(`Masa aktif "${req.owner_name || targetCid}" diperpanjang (+${daysToAdd} hari dari sisa waktu aktif). Riwayat otomatis hilang setelah 2 menit.`);
+        alert(`Masa aktif "${req.owner_name || targetCid}" diperpanjang (+${daysToAdd} hari dari sisa waktu aktif). Notifikasi teks & suara telah dikirim.`);
       } finally {
         isApprovingRenewal = false;
         renderPendingRenewalRequests();
@@ -3062,12 +3353,18 @@
         runAutoRefresh31DaysIfDue(false);
         applyHeaderAndInputsFromState();
         showClientAuthOverlayIfNeeded();
+        checkStoredNotificationSignal();
+        checkRenewalReminderNotification(false);
+        updateNotifStatusLabels();
         tryHideMobileAddressBar();
       }
     });
 
     window.addEventListener("storage", (ev) => {
       if (!ev.key) return;
+      if (ev.key === NOTIF_SIGNAL_KEY) {
+        checkStoredNotificationSignal();
+      }
       if (
         ev.key === getCurrentStorageKey() ||
         ev.key === getMasterQueueKey() ||
@@ -3085,6 +3382,8 @@
 
     function handleRefreshAction() {
       runAutoRefresh31DaysIfDue(true);
+      checkStoredNotificationSignal();
+      checkRenewalReminderNotification(false);
       saveLocalBackup();
       applyHeaderAndInputsFromState();
       renderCategories();
@@ -3131,6 +3430,7 @@
       syncIdentityState();
       ensureDefaultExpiryIfMissing();
       applyVwLogoToSlots();
+      updateNotifStatusLabels();
       setElText("accountClientName", clientName);
       setElText("accountRoleLabel", clientRole);
       setElText("customerLabel", customerName);
@@ -3192,6 +3492,8 @@
 
     async function syncSupabaseInitial(showFeedback = false) {
       purgeExpiredApprovedRenewals();
+      checkStoredNotificationSignal();
+      checkRenewalReminderNotification(false);
       applyBoothLockStateUI();
       if (showFeedback) {
         alert(isBoothContractValid()
@@ -3512,7 +3814,7 @@
         <div class="receipt-total-row"><span>Kembalian</span><span>${rupiah(trx.change || 0)}</span></div>
         <div class="receipt-qr-box">
           <div class="qr-scan-title">Pindai QR</div>
-          <div class="qr-scan-sub">Bukti transaksi (bisa dibuka di semua HP/tablet)</div>
+          <div class="qr-scan-sub">ini penting buat anda</div>
           <img class="receipt-qr-img" src="${qrUrl}" alt="Kode QR Struk" onclick="openReceiptByIndex(0)" title="Ketuk untuk memperbesar" />
           <div class="qr-bottom-caption">Struk digital</div>
           <div class="receipt-hemat-sampah">hemat sampah</div>
@@ -3582,6 +3884,7 @@
       });
       if (id === "accountModal") {
         syncIdentityState();
+        updateNotifStatusLabels();
         setElValue("inputClientName", clientName);
         setElValue("inputAccountStorePreview", storeName);
         setElValue("inputClientRole", clientRole);
@@ -3591,6 +3894,7 @@
       if (id === "outletModal") {
         document.getElementById("expiredLockOverlay")?.classList.remove("active");
         applyWalletLogos();
+        updateNotifStatusLabels();
         renderRenewalPackages();
         renderStoreNameControls();
         renderExpirySuccessBadge();
@@ -3899,21 +4203,18 @@
       injectAppManifestAndIcons();
       applyModernEyeIcons();
       applyWalletLogos();
+      updateNotifStatusLabels();
       runAutoRefresh31DaysIfDue(false);
       showClientAuthOverlayIfNeeded();
       applyBoothLockStateUI();
-      tryHideMobileAddressBar();
-      if (!isMasterMode && isClientLoggedIn()) {
-        openClientStandaloneApp(false);
-      }
-      if (isMasterMode && !getSavedActiveClientId()) {
-        openOutletModalWithRenewal();
-      }
+      checkStoredNotificationSignal();
+      checkRenewalReminderNotification(false);
     });
 
     applyVwLogoToSlots();
     injectAppManifestAndIcons();
     applyModernEyeIcons();
+    updateNotifStatusLabels();
     loadMasterQueues();
     loadLocalBackup();
     runAutoRefresh31DaysIfDue(false);
