@@ -2,7 +2,7 @@
   "name": "vW Digital Pos",
   "short_name": "vW POS",
   "description": "Aplikasi kasir digital vW Digital Pos untuk pencatatan pesanan, pembayaran, stok, absensi shift, dan rekapan transaksi.",
-  "start_url": "/",
+  "start_url": "/?app=klien",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f3f5f4",
