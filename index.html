@@ -321,6 +321,19 @@
       color: #15803d;
     }
 
+    .client-app-mode-bar {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .workspace {
       display: grid;
       grid-template-columns: minmax(150px, 192px) minmax(250px, 0.96fr) minmax(300px, 1.48fr);
@@ -1026,6 +1039,11 @@
           Masuk ke Aplikasi vW
         </button>
       </div>
+
+      <div class="client-app-mode-bar">
+        <span style="font-size:10.5px;color:#14532d;font-weight:600;">Mode Aplikasi Klien Tanpa Bar URL</span>
+        <button type="button" class="client-link-btn" onclick="openClientStandaloneApp()">Buka Mode Aplikasi</button>
+      </div>
     </div>
   </div>
 
@@ -1491,7 +1509,7 @@
       <div id="clientAccountSessionInfo" style="display:none;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 10px;font-size:11px;margin-bottom:8px;">
         <div>Akun Klien Aktif: <strong id="activeClientOwnerLabel">-</strong></div>
         <div style="font-size:10px;color:#4b5563;margin-top:2px;">Tetap masuk otomatis saat berpindah aplikasi sampai klik Tutup Shift.</div>
-        <button type="button" class="client-link-btn" style="margin-top:6px;" onclick="openClientStandaloneApp()">Buka Mode Aplikasi (Tanpa Bar Browser)</button>
+        <button type="button" class="client-link-btn" style="margin-top:6px;" onclick="openClientStandaloneApp()">Buka Mode Aplikasi (Tanpa Bar URL)</button>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="closeModal('accountModal')">Tutup</button>
@@ -1789,11 +1807,34 @@
       }
     }
 
-    function openClientStandaloneApp() {
-      const url = buildAppUrl("?app=klien");
+    function isStandaloneAppWindow() {
       try {
-        const w = window.open(url, "vWClientStandaloneApp", "fullscreen=yes,location=no,toolbar=no,menubar=no,status=no");
-        if (!w) window.location.href = url;
+        return window.matchMedia("(display-mode: fullscreen)").matches ||
+          window.matchMedia("(display-mode: standalone)").matches ||
+          window.navigator.standalone === true ||
+          (typeof window.name === "string" && window.name.startsWith("vWClientStandaloneApp"));
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function openClientStandaloneApp(forceNewPopup = false) {
+      const url = buildAppUrl("?app=klien");
+      if (!forceNewPopup && isStandaloneAppWindow()) return;
+      try {
+        const w = window.open(
+          url,
+          "vWClientStandaloneApp",
+          "fullscreen=yes,location=no,toolbar=no,menubar=no,status=no,scrollbars=yes"
+        );
+        if (w) {
+          try { w.focus(); } catch (e) {}
+          if (window.opener && !window.opener.closed) {
+            try { window.close(); } catch (e) {}
+          }
+        } else {
+          window.location.href = url;
+        }
       } catch (e) {
         window.location.href = url;
       }
@@ -1818,12 +1859,10 @@
           </defs>
           <rect x="0" y="0" width="${sizePx}" height="${sizePx}" rx="${rOuter}" fill="#ecfdf5"/>
           <rect x="${pad}" y="${pad}" width="${inner}" height="${inner}" rx="${rInner}" fill="url(#posBgGrad)"/>
-          <!-- Modern POS terminal & receipt accent -->
           <rect x="${Math.round(sizePx * 0.27)}" y="${Math.round(sizePx * 0.25)}" width="${Math.round(sizePx * 0.46)}" height="${Math.round(sizePx * 0.36)}" rx="${Math.round(sizePx * 0.05)}" fill="url(#posCardGrad)"/>
           <line x1="${Math.round(sizePx * 0.34)}" y1="${Math.round(sizePx * 0.34)}" x2="${Math.round(sizePx * 0.66)}" y2="${Math.round(sizePx * 0.34)}" stroke="#16a34a" stroke-width="${Math.max(4, Math.round(sizePx * 0.022))}" stroke-linecap="round"/>
           <line x1="${Math.round(sizePx * 0.34)}" y1="${Math.round(sizePx * 0.43)}" x2="${Math.round(sizePx * 0.58)}" y2="${Math.round(sizePx * 0.43)}" stroke="#22c55e" stroke-width="${Math.max(4, Math.round(sizePx * 0.02))}" stroke-linecap="round"/>
           <circle cx="${Math.round(sizePx * 0.64)}" cy="${Math.round(sizePx * 0.52)}" r="${Math.max(5, Math.round(sizePx * 0.028))}" fill="#15803d"/>
-          <!-- vW mark on POS keypad/base -->
           <rect x="${Math.round(sizePx * 0.31)}" y="${Math.round(sizePx * 0.65)}" width="${Math.round(sizePx * 0.38)}" height="${Math.round(sizePx * 0.11)}" rx="${Math.round(sizePx * 0.04)}" fill="#dcfce7"/>
           <path d="M${Math.round(sizePx * 0.37)} ${Math.round(sizePx * 0.735)}L${Math.round(sizePx * 0.43)} ${Math.round(sizePx * 0.675)}L${Math.round(sizePx * 0.48)} ${Math.round(sizePx * 0.735)}L${Math.round(sizePx * 0.54)} ${Math.round(sizePx * 0.675)}L${Math.round(sizePx * 0.61)} ${Math.round(sizePx * 0.735)}" fill="none" stroke="#14532d" stroke-width="${Math.max(4, Math.round(sizePx * 0.022))}" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
@@ -1882,10 +1921,7 @@
 
     function tryHideMobileAddressBar() {
       try {
-        const isStandalone = window.matchMedia("(display-mode: fullscreen)").matches ||
-          window.matchMedia("(display-mode: standalone)").matches ||
-          window.navigator.standalone === true;
-        if (!isStandalone) {
+        if (!isStandaloneAppWindow()) {
           setTimeout(() => {
             window.scrollTo(0, 1);
           }, 120);
@@ -2106,7 +2142,7 @@
       renderOrderTicket();
       saveLocalBackup();
       showClientAuthOverlayIfNeeded();
-      alert(`Akun klien "${ownerName}" berhasil dibuat dan aktif.`);
+      openClientStandaloneApp(false);
     }
 
     function handleLoginClientAccount() {
@@ -2152,6 +2188,7 @@
       renderOrderTicket();
       saveLocalBackup();
       showClientAuthOverlayIfNeeded();
+      openClientStandaloneApp(false);
     }
 
     function setElText(id, text) {
@@ -3834,6 +3871,9 @@
       showClientAuthOverlayIfNeeded();
       applyBoothLockStateUI();
       tryHideMobileAddressBar();
+      if (!isMasterMode && isClientLoggedIn()) {
+        openClientStandaloneApp(false);
+      }
       if (isMasterMode && !getSavedActiveClientId()) {
         openOutletModalWithRenewal();
       }
