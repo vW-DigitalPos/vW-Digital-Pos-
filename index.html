@@ -2126,7 +2126,7 @@
       checkRenewalReminderNotification(false);
     }, 4000);
 
-    // Logo 3D Glossy Neo-Gen Z vW (tetap menjaga struktur bilah vW & palet krem-emerald-hutan)
+    // Logo vW berbentuk pita/bilah melengkung mirip 103156_2.png di atas latar krem + gelombang hijau bawah
     function buildVwMonogramLogoSvg(sizePx = 512) {
       const w = sizePx;
       const h = sizePx;
@@ -2134,86 +2134,106 @@
       return `
         <svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 128 128">
           <defs>
-            <linearGradient id="vwGenZCard" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="52%" stop-color="#fbf7ec"/>
-              <stop offset="100%" stop-color="#ebe3ce"/>
+            <linearGradient id="vwBgCream" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fffdf4"/>
+              <stop offset="65%" stop-color="#fbf5e2"/>
+              <stop offset="100%" stop-color="#f3ead2"/>
             </linearGradient>
-            <radialGradient id="vwGenZGlow" cx="24%" cy="18%" r="65%">
-              <stop offset="0%" stop-color="#86efac" stop-opacity="0.45"/>
-              <stop offset="60%" stop-color="#22c55e" stop-opacity="0.08"/>
-              <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="vwRibbonGlossLeft" x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0%" stop-color="#15803d"/>
-              <stop offset="50%" stop-color="#22c55e"/>
-              <stop offset="100%" stop-color="#6ee7b7"/>
-            </linearGradient>
-            <linearGradient id="vwRibbonGlossMid" x1="0" y1="0" x2="0.8" y2="1">
-              <stop offset="0%" stop-color="#16a34a"/>
-              <stop offset="65%" stop-color="#14532d"/>
-              <stop offset="100%" stop-color="#072916"/>
-            </linearGradient>
-            <linearGradient id="vwRibbonGlossRight" x1="0" y1="1" x2="1" y2="0">
+            <linearGradient id="vwRibbonBright" x1="0" y1="1" x2="1" y2="0">
               <stop offset="0%" stop-color="#15803d"/>
               <stop offset="55%" stop-color="#22c55e"/>
-              <stop offset="100%" stop-color="#a7f3d0"/>
+              <stop offset="100%" stop-color="#4ade80"/>
             </linearGradient>
-            <linearGradient id="vwRibbonFoldDark" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#0b3b21"/>
-              <stop offset="100%" stop-color="#051c0f"/>
+            <linearGradient id="vwRibbonMid" x1="0.2" y1="0" x2="0.8" y2="1">
+              <stop offset="0%" stop-color="#16a34a"/>
+              <stop offset="65%" stop-color="#14532d"/>
+              <stop offset="100%" stop-color="#092e18"/>
             </linearGradient>
-            <linearGradient id="vwBottomWave3D" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#0a361e"/>
-              <stop offset="55%" stop-color="#15803d"/>
-              <stop offset="100%" stop-color="#34d399"/>
+            <linearGradient id="vwRibbonDeep" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#15803d"/>
+              <stop offset="100%" stop-color="#082a16"/>
             </linearGradient>
-            <filter id="vw3dDepth" x="-16%" y="-16%" width="136%" height="138%">
-              <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#062413" flood-opacity="0.28"/>
+            <linearGradient id="vwWaveBack" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#16a34a"/>
+              <stop offset="100%" stop-color="#22c55e"/>
+            </linearGradient>
+            <linearGradient id="vwWaveFront" x1="0" y1="0" x2="1" y2="0.4">
+              <stop offset="0%" stop-color="#09381d"/>
+              <stop offset="60%" stop-color="#14532d"/>
+              <stop offset="100%" stop-color="#15803d"/>
+            </linearGradient>
+            <filter id="vwRibbonShadow" x="-15%" y="-15%" width="130%" height="135%">
+              <feDropShadow dx="0" dy="3" stdDeviation="2.4" flood-color="#072614" flood-opacity="0.22"/>
             </filter>
           </defs>
 
-          <!-- Latar 3D krem lembut + ambient glow -->
-          <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#vwGenZCard)"/>
-          <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#vwGenZGlow)"/>
-          <rect x="4.75" y="4.75" width="118.5" height="118.5" rx="29.25" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.85"/>
-          <rect x="4.5" y="4.5" width="119" height="119" rx="29.5" fill="none" stroke="#dfd4b8" stroke-width="1"/>
+          <!-- Latar krem penuh (menghindari kotak putih/terpotong di launcher HP) -->
+          <rect x="0" y="0" width="128" height="128" fill="url(#vwBgCream)"/>
 
-          <!-- Gelombang bawah 3D -->
-          <path d="M4,102 Q66,89 124,105 L124,94 Q124,124 94,124 L34,124 Q4,124 4,94 Z" fill="url(#vwBottomWave3D)"/>
-          <path d="M8,101 Q66,88 120,104" fill="none" stroke="#86efac" stroke-width="1.4" opacity="0.65"/>
+          <!-- Gelombang bawah dua lapis -->
+          <path d="M0,104 Q66,91 128,99 L128,128 L0,128 Z" fill="url(#vwWaveBack)"/>
+          <path d="M0,107 Q58,122 128,103 L128,128 L0,128 Z" fill="url(#vwWaveFront)"/>
 
-          <!-- Aksen Gen Z floating orb -->
-          <circle cx="103" cy="23" r="5" fill="#22c55e" opacity="0.85"/>
-          <circle cx="101.5" cy="21.5" r="1.8" fill="#ffffff" opacity="0.9"/>
-
-          <!-- Monogram vW 3D berlapis -->
-          <g filter="url(#vw3dDepth)">
-            <!-- Bilah 1 (kiri bawah ke puncak tengah) -->
-            <polygon points="23,67 54,27 66,38 35,78" fill="url(#vwRibbonGlossLeft)"/>
-            <line x1="25" y1="67" x2="54" y2="29" stroke="#d1fae5" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/>
-
-            <!-- Sudut lipatan 3D kiri bawah -->
-            <polygon points="23,67 35,78 44,91 31,81" fill="url(#vwRibbonFoldDark)"/>
-
-            <!-- Bilah 2 (puncak tengah turun ke lembah vW) -->
-            <polygon points="54,27 66,38 56,91 44,91" fill="url(#vwRibbonGlossMid)"/>
-            <polygon points="49,59 62,55 56,91 44,91" fill="url(#vwRibbonFoldDark)" opacity="0.68"/>
-
-            <!-- Bilah 3 (lembah vW naik ke puncak kanan) -->
-            <polygon points="44,91 97,27 111,27 56,91" fill="url(#vwRibbonGlossRight)"/>
-            <line x1="55" y1="88" x2="108" y2="28" stroke="#ecfdf5" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+          <!-- Simbol pita vW bergaya lipatan mulus (tanpa celah putih putus-putus) -->
+          <g filter="url(#vwRibbonShadow)">
+            <!-- Ekor kiri mengarah ke kanan atas -->
+            <path d="M22,52 L34,42 L44,53 L32,63 Z" fill="url(#vwRibbonDeep)"/>
+            <!-- Bilah naik ke puncak kiri-tengah -->
+            <path d="M30,61 L55,30 C57.5,27 61.5,27.5 63.5,31 L74,50 L62,56 L58,47 L40,70 C37.5,73 33,72.5 30.5,69 Z" fill="url(#vwRibbonBright)"/>
+            <!-- Lipatan turun ke lembah tengah -->
+            <path d="M63.5,31 L79,60 C81,64 78.5,69 74,69 L65,69 C61.5,69 59.5,66.5 58.5,63 L55,54 L65,49 L69,58 L75,58 L60,31 Z" fill="url(#vwRibbonMid)"/>
+            <!-- Bilah panjang naik ke puncak kanan atas -->
+            <path d="M65,69 L98,30 C100,27.5 103,27 106,27 L111,27 C114,27 115.5,30.5 113.5,33 L79,73 C77,75.3 74.5,76 71.5,76 L67,76 C64,76 62.5,72 65,69 Z" fill="url(#vwRibbonBright)"/>
           </g>
         </svg>
       `.trim();
     }
 
     function getVwMonogramLogoDataUrl(sizePx = 256) {
-      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(buildVwMonogramLogoSvg(sizePx));
+      const svg = buildVwMonogramLogoSvg(sizePx);
+      try {
+        if (typeof document !== "undefined") {
+          const canvas = document.createElement("canvas");
+          canvas.width = sizePx;
+          canvas.height = sizePx;
+          const ctx = canvas.getContext("2d");
+          if (ctx) {
+            const img = new Image();
+            const svgDataUrl = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+            img.src = svgDataUrl;
+            if (img.complete && img.width > 0) {
+              ctx.drawImage(img, 0, 0, sizePx, sizePx);
+              return canvas.toDataURL("image/png");
+            }
+          }
+        }
+      } catch (e) {}
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function rasterizeLogoToPngDataUrl(sizePx = 512) {
+      return new Promise((resolve) => {
+        const svgUrl = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(buildVwMonogramLogoSvg(sizePx));
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = sizePx;
+            canvas.height = sizePx;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, sizePx, sizePx);
+            resolve(canvas.toDataURL("image/png"));
+          } catch (e) {
+            resolve(svgUrl);
+          }
+        };
+        img.onerror = () => resolve(svgUrl);
+        img.src = svgUrl;
+      });
     }
 
     function applyVwLogoToSlots() {
-      const src = getVwMonogramLogoDataUrl(256);
+      const src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(buildVwMonogramLogoSvg(256));
       document.querySelectorAll(".vw-vw-logo-slot").forEach(img => {
         img.src = src;
       });
@@ -2303,10 +2323,9 @@
       tryHideMobileAddressBar();
     }
 
-    function injectAppManifestAndIcons() {
+    async function injectAppManifestAndIcons() {
       try {
-        const iconSvg = buildVwMonogramLogoSvg(512);
-        const iconUrl = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(iconSvg);
+        const iconUrl = await rasterizeLogoToPngDataUrl(512);
         const appName = "vW Digital Pos";
         const startUrl = isMasterMode ? "/?induk=1" : "/?app=klien";
 
@@ -2318,6 +2337,15 @@
         }
         appleLink.href = iconUrl;
 
+        let favLink = document.querySelector("link[rel='icon']");
+        if (!favLink) {
+          favLink = document.createElement("link");
+          favLink.rel = "icon";
+          document.head.appendChild(favLink);
+        }
+        favLink.type = "image/png";
+        favLink.href = iconUrl;
+
         const manifestObj = {
           name: appName,
           short_name: appName,
@@ -2325,13 +2353,13 @@
           start_url: startUrl,
           scope: "/",
           display: "standalone",
-          display_override: ["standalone", "minimal-ui"],
+          display_override: ["standalone", "fullscreen", "minimal-ui"],
           orientation: "any",
-          background_color: "#f5f1e6",
+          background_color: "#fbf5e2",
           theme_color: "#15803d",
           icons: [
-            { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" },
-            { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+            { src: iconUrl, sizes: "192x192", type: "image/png", purpose: "any" },
+            { src: iconUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
           ]
         };
         const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
