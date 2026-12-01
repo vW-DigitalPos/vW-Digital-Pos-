@@ -1463,18 +1463,31 @@
     const PIN_MASA_AKTIF = "2630";
     const PIN_NAMA_TOKO = "9182";
 
-    // Token akses khusus per booth klien (bisa kamu sesuaikan sebelum dibagikan ke tiap klien)
     const BOOTH_ACCESS_TOKENS = {
       "BOOTH-01": "VW01-KLIEN1",
       "BOOTH-02": "VW02-KLIEN2",
-      "BOOTH-03": "VW03-KLIEN3"
+      "BOOTH-03": "VW03-KLIEN3",
+      "BOOTH-04": "VW04-KLIEN4",
+      "BOOTH-05": "VW05-KLIEN5",
+      "BOOTH-06": "VW06-KLIEN6",
+      "BOOTH-07": "VW07-KLIEN7",
+      "BOOTH-08": "VW08-KLIEN8",
+      "BOOTH-09": "VW09-KLIEN9",
+      "BOOTH-10": "VW10-KLIEN10"
     };
 
     const CLIENT_ACCOUNTS = [
       { code: "BOOTH-00", defaultStoreName: "vW Digital Pos", roleLabel: "Admin•Booth-00", isMaster: true },
       { code: "BOOTH-01", defaultStoreName: "Matcha Free Time", roleLabel: "Klien • BOOTH-01", isMaster: false },
       { code: "BOOTH-02", defaultStoreName: "The Coffee", roleLabel: "Klien • BOOTH-02", isMaster: false },
-      { code: "BOOTH-03", defaultStoreName: "Gerai Klien 03", roleLabel: "Klien • BOOTH-03", isMaster: false }
+      { code: "BOOTH-03", defaultStoreName: "Gerai Klien 03", roleLabel: "Klien • BOOTH-03", isMaster: false },
+      { code: "BOOTH-04", defaultStoreName: "Gerai Klien 04", roleLabel: "Klien • BOOTH-04", isMaster: false },
+      { code: "BOOTH-05", defaultStoreName: "Gerai Klien 05", roleLabel: "Klien • BOOTH-05", isMaster: false },
+      { code: "BOOTH-06", defaultStoreName: "Gerai Klien 06", roleLabel: "Klien • BOOTH-06", isMaster: false },
+      { code: "BOOTH-07", defaultStoreName: "Gerai Klien 07", roleLabel: "Klien • BOOTH-07", isMaster: false },
+      { code: "BOOTH-08", defaultStoreName: "Gerai Klien 08", roleLabel: "Klien • BOOTH-08", isMaster: false },
+      { code: "BOOTH-09", defaultStoreName: "Gerai Klien 09", roleLabel: "Klien • BOOTH-09", isMaster: false },
+      { code: "BOOTH-10", defaultStoreName: "Gerai Klien 10", roleLabel: "Klien • BOOTH-10", isMaster: false }
     ];
 
     const DEVICE_BOUND_BOOTH_KEY = "vw_pos_bound_booth_device_v1";
@@ -1878,7 +1891,7 @@
       openOutletModalDirect();
     }
 
-    function openOutletModalDirect() {
+    async function openOutletModalDirect() {
       loadLocalBackup();
       loadMasterQueues();
       applyHeaderAndInputsFromState();
@@ -1888,8 +1901,9 @@
       setElValue("boothExpiresDisplay", formatExpiryDate(boothExpiresAt));
       openModal("outletModal");
       syncMasterPanelVisibility();
-      syncRenewalRequestsFromSupabase();
-      syncSupabaseInitial(false);
+      await pullBoothLicenseFromSupabase();
+      await syncRenewalRequestsFromSupabase();
+      await syncSupabaseInitial(false);
     }
 
     function saveMasterQueues() {
@@ -1918,7 +1932,7 @@
           .from("renewal_requests")
           .select("*")
           .order("created_at", { ascending: false })
-          .limit(50);
+          .limit(80);
 
         if (error || !Array.isArray(data)) return;
 
@@ -1928,12 +1942,14 @@
           const inferredPkg = row.package_id
             || (monthsVal === 1 ? "1m" : monthsVal === 2 ? "2m" : monthsVal === 12 ? "1y" : "5m");
           const daysVal = Number(row.days_added || (monthsVal ? monthsVal * 30 : 150));
+          const codeNorm = String(row.booth_code || "BOOTH-01").trim().toUpperCase();
+          const accMeta = CLIENT_ACCOUNTS.find(c => c.code === codeNorm);
           return {
             id: "db-ren-" + row.id,
             dbId: row.id,
             booth_id: row.booth_id || null,
-            booth_code: String(row.booth_code || "BOOTH-01").trim().toUpperCase(),
-            store_name: String(row.booth_code || "BOOTH-01").trim().toUpperCase(),
+            booth_code: codeNorm,
+            store_name: accMeta ? accMeta.defaultStoreName : codeNorm,
             package_id: inferredPkg,
             package_title: pkgTitleMap[inferredPkg] || `${daysVal} Hari`,
             months: monthsVal || (inferredPkg === "1y" ? 12 : inferredPkg === "2m" ? 2 : inferredPkg === "1m" ? 1 : 5),
@@ -2104,18 +2120,26 @@
         if (vwSupabase) {
           if (currentTargetBooth?.id || req.booth_id) {
             const targetBoothId = currentTargetBooth?.id || req.booth_id;
-            await vwSupabase
+            const { error: boothUpdErr } = await vwSupabase
               .from("booths")
               .update({ is_active: true, expires_at: nextExpIso })
               .eq("id", targetBoothId);
+            if (boothUpdErr) {
+              alert("Gagal memperbarui masa aktif di database: " + boothUpdErr.message);
+              return;
+            }
           } else {
             const accMeta = CLIENT_ACCOUNTS.find(c => c.code === targetCode) || CLIENT_ACCOUNTS[0];
-            await vwSupabase
+            const { error: boothUpsErr } = await vwSupabase
               .from("booths")
               .upsert(
                 { code: targetCode, name: accMeta.defaultStoreName, is_active: true, expires_at: nextExpIso },
                 { onConflict: "code" }
               );
+            if (boothUpsErr) {
+              alert("Gagal menyimpan masa aktif gerai di database: " + boothUpsErr.message);
+              return;
+            }
           }
 
           if (req.dbId) {
@@ -2160,7 +2184,7 @@
         box.innerHTML = `<div style="font-size:10.5px;color:#6b7280;margin-top:4px;">Belum ada pengajuan masa aktif.</div>`;
         return;
       }
-      box.innerHTML = renewalRequests.slice(0, 8).map(r => {
+      box.innerHTML = renewalRequests.slice(0, 15).map(r => {
         const approved = r.status === "APPROVED";
         const act = approved ? "" : (masaAktifPinUnlocked
           ? `<button type="button" class="btn-confirm" ${isApprovingRenewal ? "disabled" : ""} style="margin-top:6px;padding:5px 10px;font-size:11px;" onclick="approveRenewalRequest('${r.id}')">${isApprovingRenewal ? "Memproses..." : "Setujui Masa Aktif"}</button>`
@@ -2283,7 +2307,7 @@
         box.innerHTML = `<div style="font-size:10.5px;color:#6b7280;margin-top:4px;">Belum ada pengajuan perubahan nama lanjutan.</div>`;
         return;
       }
-      box.innerHTML = storeNameRequests.slice(0, 8).map(r => {
+      box.innerHTML = storeNameRequests.slice(0, 15).map(r => {
         const approved = r.status === "APPROVED";
         const act = approved ? "" : (namaTokohPinUnlocked
           ? `<button type="button" class="btn-confirm" style="margin-top:6px;padding:4px 9px;font-size:10.5px;" onclick="approveStoreNameRequest('${r.id}')">Setujui Nama Tokoh</button>`
@@ -2436,6 +2460,40 @@
       } catch (e) { enforceMasterIdentityLock(); }
     }
 
+    async function pullBoothLicenseFromSupabase() {
+      if (!vwSupabase || !activeBoothCode) return null;
+      try {
+        const { data: rows, error } = await vwSupabase
+          .from("booths")
+          .select("id, code, name, is_active, expires_at")
+          .eq("code", activeBoothCode)
+          .limit(1);
+
+        if (error || !Array.isArray(rows) || rows.length === 0) return null;
+        const booth = rows[0];
+        const prevExp = boothExpiresAt;
+        const prevActive = boothLicenseActive;
+
+        activeBoothId = booth.id;
+        boothLicenseActive = booth.is_active !== false;
+        if (booth.expires_at) {
+          boothExpiresAt = booth.expires_at;
+        }
+        if (booth.name && activeBoothCode !== "BOOTH-00" && storeNameChangeCount === 0) {
+          storeName = booth.name;
+        }
+
+        if (prevExp !== boothExpiresAt || prevActive !== boothLicenseActive) {
+          setElValue("boothExpiresDisplay", formatExpiryDate(boothExpiresAt));
+          applyHeaderAndInputsFromState();
+          saveLocalBackup();
+        }
+        return booth;
+      } catch (e) {
+        return null;
+      }
+    }
+
     function setupRealtimeBoothSync() {
       if (!vwSupabase || typeof vwSupabase.channel !== "function") return;
       try {
@@ -2454,6 +2512,7 @@
               filter: "code=eq." + activeBoothCode
             },
             async () => {
+              await pullBoothLicenseFromSupabase();
               await syncSupabaseInitial(false);
             }
           )
@@ -2466,7 +2525,7 @@
             },
             async () => {
               await syncRenewalRequestsFromSupabase();
-              await syncSupabaseInitial(false);
+              await pullBoothLicenseFromSupabase();
             }
           )
           .subscribe();
@@ -2478,8 +2537,8 @@
         loadLocalBackup();
         loadMasterQueues();
         applyHeaderAndInputsFromState();
+        pullBoothLicenseFromSupabase();
         syncRenewalRequestsFromSupabase();
-        syncSupabaseInitial(false);
       }
     });
 
@@ -2492,6 +2551,12 @@
         renderOrderTicket();
       }
     });
+
+    setInterval(() => {
+      if (document.visibilityState === "visible" && !boothAccessBlocked) {
+        pullBoothLicenseFromSupabase();
+      }
+    }, 30000);
 
     function openPinModal(title, desc, labelText, allowedPins, onSuccess) {
       pendingPinConfig = { allowedPins, onSuccess };
