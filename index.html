@@ -849,7 +849,6 @@
   </style>
 </head>
 <body>
-  <!-- Kunci Otomatis Saat Masa Aktif Habis -->
   <div class="expired-lock-overlay" id="expiredLockOverlay">
     <div class="expired-lock-card">
       <span class="expired-lock-badge" id="expiredLockBoothTag">AKUN KLIEN • NONAKTIF</span>
@@ -866,7 +865,6 @@
     </div>
   </div>
 
-  <!-- Gerbang Buat Akun & Masuk Khusus Klien -->
   <div class="client-auth-overlay" id="clientAuthOverlay">
     <div class="client-auth-card">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
@@ -1259,7 +1257,6 @@
     </div>
   </div>
 
-  <!-- Modal PIN Pemilik -->
   <div class="modal-backdrop" id="pinAuthModal">
     <div class="modal-box">
       <h3 class="modal-title" id="pinAuthTitle">PIN Pemilik</h3>
@@ -1357,7 +1354,6 @@
     </div>
   </div>
 
-  <!-- Modal Pengaturan Akun -->
   <div class="modal-backdrop" id="accountModal">
     <div class="modal-box">
       <h3 class="modal-title">Pengaturan Akun</h3>
@@ -1380,7 +1376,6 @@
     </div>
   </div>
 
-  <!-- Modal Gerai, Nama Tokoh & Masa Aktif -->
   <div class="modal-backdrop" id="outletModal">
     <div class="modal-box">
       <h3 class="modal-title">Gerai, Nama Tokoh &amp; Masa Aktif</h3>
@@ -1460,7 +1455,6 @@
         </div>
       </div>
 
-      <!-- Kontrol Khusus Akun Induk Pemilik vW -->
       <div class="renew-license-box" id="masterAdminPanel" style="display:none;">
         <div style="font-size:12px;font-weight:800;color:#14532d;margin-bottom:8px;">
           Kontrol Akun Induk (vW Digital Pos)
@@ -1613,39 +1607,46 @@
     const PIN_MASA_AKTIF = "2630";
     const PIN_NAMA_TOKO = "9182";
 
-    const CLIENT_APP_SCOPE_KEY = "vw_pos_client_app_scope_v1";
-    const MASTER_APP_SCOPE_KEY = "vw_pos_master_app_scope_v1";
-    const ACTIVE_CLIENT_SESSION_KEY = "vw_pos_active_client_session_v1";
+    const TAB_SCOPE_SESSION_KEY = "vw_pos_tab_scope_v2";
+    const TAB_CLIENT_SESSION_KEY = "vw_pos_tab_client_id_v2";
     const CLIENT_ACCOUNTS_REGISTRY_KEY = "vw_pos_client_accounts_registry_v1";
 
     const urlParams = new URLSearchParams(window.location.search);
     const isMasterUrl = urlParams.get("induk") === "1" || urlParams.get("type") === "induk";
     const isClientUrl = urlParams.get("app") === "klien" || urlParams.get("type") === "klien";
 
-    function applyUrlScopePersistence() {
+    function readWindowScope() {
+      if (isClientUrl) return "klien";
+      if (isMasterUrl) return "induk";
       try {
-        if (isClientUrl) {
-          // Mode klien selalu tegas memisahkan diri dari mode induk di browser/perangkat ini
-          localStorage.setItem(CLIENT_APP_SCOPE_KEY, "1");
-          localStorage.removeItem(MASTER_APP_SCOPE_KEY);
-        } else if (isMasterUrl) {
-          localStorage.setItem(MASTER_APP_SCOPE_KEY, "1");
-          localStorage.removeItem(CLIENT_APP_SCOPE_KEY);
-        }
+        const s = sessionStorage.getItem(TAB_SCOPE_SESSION_KEY);
+        if (s === "klien" || s === "induk") return s;
+      } catch (e) {}
+      if (typeof window.name === "string") {
+        if (window.name.includes("VW_SCOPE:klien")) return "klien";
+        if (window.name.includes("VW_SCOPE:induk")) return "induk";
+      }
+      return "induk";
+    }
+
+    function writeWindowScope(scope) {
+      try {
+        sessionStorage.setItem(TAB_SCOPE_SESSION_KEY, scope);
+      } catch (e) {}
+      try {
+        const baseName = (typeof window.name === "string" ? window.name : "")
+          .replace(/\|?VW_SCOPE:(induk|klien)/g, "")
+          .replace(/^\|+|\|+$/g, "");
+        window.name = (baseName ? baseName + "|" : "") + "VW_SCOPE:" + scope;
       } catch (e) {}
     }
+
+    const initialScope = readWindowScope();
+    writeWindowScope(initialScope);
 
     function isMasterModeActive() {
-      if (isClientUrl) return false;
-      if (isMasterUrl) return true;
-      try {
-        if (localStorage.getItem(CLIENT_APP_SCOPE_KEY) === "1") return false;
-        if (localStorage.getItem(MASTER_APP_SCOPE_KEY) === "1") return true;
-      } catch (e) {}
-      return true;
+      return readWindowScope() !== "klien";
     }
-
-    applyUrlScopePersistence();
 
     let isMasterMode = isMasterModeActive();
     let activeClientId = "";
@@ -1670,7 +1671,7 @@
     function getSavedActiveClientId() {
       if (isMasterMode) return "";
       try {
-        return (localStorage.getItem(ACTIVE_CLIENT_SESSION_KEY) || "").trim();
+        return (sessionStorage.getItem(TAB_CLIENT_SESSION_KEY) || "").trim();
       } catch (e) {
         return "";
       }
@@ -1679,9 +1680,9 @@
     function setSavedActiveClientId(cid) {
       try {
         if (cid && !isMasterMode) {
-          localStorage.setItem(ACTIVE_CLIENT_SESSION_KEY, cid);
+          sessionStorage.setItem(TAB_CLIENT_SESSION_KEY, cid);
         } else {
-          localStorage.removeItem(ACTIVE_CLIENT_SESSION_KEY);
+          sessionStorage.removeItem(TAB_CLIENT_SESSION_KEY);
         }
       } catch (e) {}
     }
@@ -2530,15 +2531,9 @@
     function navigateToScopeUrl(queryStr) {
       saveLocalBackup();
       if (queryStr.includes("app=klien")) {
-        try {
-          localStorage.setItem(CLIENT_APP_SCOPE_KEY, "1");
-          localStorage.removeItem(MASTER_APP_SCOPE_KEY);
-        } catch (e) {}
+        writeWindowScope("klien");
       } else if (queryStr.includes("induk=1")) {
-        try {
-          localStorage.setItem(MASTER_APP_SCOPE_KEY, "1");
-          localStorage.removeItem(CLIENT_APP_SCOPE_KEY);
-        } catch (e) {}
+        writeWindowScope("induk");
       }
       window.location.href = buildAppUrl(queryStr);
     }
