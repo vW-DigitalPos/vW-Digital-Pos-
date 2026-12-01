@@ -158,7 +158,7 @@
     .expired-lock-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.82);
+      background: rgba(15, 23, 42, 0.84);
       backdrop-filter: blur(5px);
       z-index: 140;
       display: none;
@@ -175,7 +175,7 @@
       border-radius: 18px;
       padding: 26px 22px;
       text-align: center;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.32);
       border: 1px solid #fee2e2;
     }
     .expired-lock-badge {
@@ -207,7 +207,7 @@
     .client-auth-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.84);
+      background: rgba(15, 23, 42, 0.86);
       backdrop-filter: blur(4px);
       z-index: 135;
       display: none;
@@ -1622,26 +1622,27 @@
     const isMasterUrl = urlParams.get("induk") === "1" || urlParams.get("type") === "induk";
     const isClientUrl = urlParams.get("app") === "klien" || urlParams.get("type") === "klien";
 
+    function applyUrlScopePersistence() {
+      try {
+        if (isClientUrl) {
+          // Mode klien selalu tegas memisahkan diri dari mode induk di browser/perangkat ini
+          localStorage.setItem(CLIENT_APP_SCOPE_KEY, "1");
+          localStorage.removeItem(MASTER_APP_SCOPE_KEY);
+        } else if (isMasterUrl) {
+          localStorage.setItem(MASTER_APP_SCOPE_KEY, "1");
+          localStorage.removeItem(CLIENT_APP_SCOPE_KEY);
+        }
+      } catch (e) {}
+    }
+
     function isMasterModeActive() {
-      if (isMasterUrl) return true;
       if (isClientUrl) return false;
+      if (isMasterUrl) return true;
       try {
         if (localStorage.getItem(CLIENT_APP_SCOPE_KEY) === "1") return false;
         if (localStorage.getItem(MASTER_APP_SCOPE_KEY) === "1") return true;
       } catch (e) {}
       return true;
-    }
-
-    function applyUrlScopePersistence() {
-      try {
-        if (isMasterUrl) {
-          localStorage.setItem(MASTER_APP_SCOPE_KEY, "1");
-          localStorage.removeItem(CLIENT_APP_SCOPE_KEY);
-        } else if (isClientUrl) {
-          localStorage.setItem(CLIENT_APP_SCOPE_KEY, "1");
-          localStorage.removeItem(MASTER_APP_SCOPE_KEY);
-        }
-      } catch (e) {}
     }
 
     applyUrlScopePersistence();
@@ -1667,6 +1668,7 @@
     }
 
     function getSavedActiveClientId() {
+      if (isMasterMode) return "";
       try {
         return (localStorage.getItem(ACTIVE_CLIENT_SESSION_KEY) || "").trim();
       } catch (e) {
@@ -1676,7 +1678,7 @@
 
     function setSavedActiveClientId(cid) {
       try {
-        if (cid) {
+        if (cid && !isMasterMode) {
           localStorage.setItem(ACTIVE_CLIENT_SESSION_KEY, cid);
         } else {
           localStorage.removeItem(ACTIVE_CLIENT_SESSION_KEY);
@@ -1715,7 +1717,7 @@
         return;
       }
       setElText("authClientBadge", "Aplikasi Khusus Klien • vW Digital Pos");
-      setElText("authClientHint", "Buat akun klien terlebih dahulu atau masuk ke akun Anda agar data dan sesi tidak tercampur dengan klien lain.");
+      setElText("authClientHint", "Buat akun klien terlebih dahulu atau masuk ke akun Anda agar data dan sesi tidak tercampur dengan klien lain maupun akun induk.");
       overlay.classList.add("active");
     }
 
@@ -1734,7 +1736,7 @@
       if (!targetId || targetId === "klien-") targetId = "klien-" + Date.now();
 
       if (reg[targetId]) {
-        return alert("Nama akun klien ini sudah terdaftar di perangkat ini. Silakan masuk lewat tab Masuk Akun.");
+        return alert("Nama akun klien ini sudah terdaftar. Silakan masuk lewat tab Masuk Akun.");
       }
 
       const initialStore = bizName || `${ownerName} Store`;
@@ -2046,7 +2048,7 @@
       if (isMasterMode) {
         clientName = MASTER_ACCOUNT_NAME;
         clientRole = MASTER_ROLE_LABEL;
-        if (!storeName) storeName = MASTER_ACCOUNT_NAME;
+        storeName = MASTER_ACCOUNT_NAME;
       } else {
         const acc = getClientAccountById(activeClientId);
         if (acc) {
@@ -2489,13 +2491,17 @@
       }).join("");
     }
 
+    function buildAppUrl(queryStr) {
+      const origin = window.location.origin && window.location.origin !== "null" ? window.location.origin : "";
+      const pathname = window.location.pathname || "/index.html";
+      return `${origin}${pathname}${queryStr}`;
+    }
+
     function renderClientAccountLinks() {
       const box = document.getElementById("clientAccountLinksList");
       if (!box || !canAccessMasterPanel()) return;
-      const baseOrigin = window.location.origin && window.location.origin !== "null" ? window.location.origin : "";
-      const basePath = window.location.pathname || "/index.html";
-      const clientInstallUrl = `${baseOrigin}${basePath}?app=klien`;
-      const masterUrl = `${baseOrigin}${basePath}?induk=1`;
+      const clientInstallUrl = buildAppUrl("?app=klien");
+      const masterUrl = buildAppUrl("?induk=1");
 
       box.innerHTML = `
         <div class="client-link-item">
@@ -2504,49 +2510,37 @@
             <div style="font-size:10px;color:#4b5563;">${clientInstallUrl}</div>
           </div>
           <div style="display:flex;gap:4px;flex-shrink:0;">
-            <button type="button" class="client-link-btn" onclick="switchToAppScope('klien')">Buka</button>
+            <button type="button" class="client-link-btn" onclick="navigateToScopeUrl('?app=klien')">Buka</button>
             <button type="button" class="client-link-btn" onclick="copyClientLink('${clientInstallUrl}')">Salin Link</button>
           </div>
         </div>
         <div class="client-link-item">
           <div>
-            <strong>Link Aplikasi Akun Induk</strong> (khusus pemilik vW, tanpa login akun)
+            <strong>Link Aplikasi Akun Induk</strong> (khusus pemilik vW, terpisah dari aplikasi klien)
             <div style="font-size:10px;color:#4b5563;">${masterUrl}</div>
           </div>
           <div style="display:flex;gap:4px;flex-shrink:0;">
-            <button type="button" class="client-link-btn" onclick="switchToAppScope('induk')">Buka</button>
+            <button type="button" class="client-link-btn" onclick="navigateToScopeUrl('?induk=1')">Buka</button>
             <button type="button" class="client-link-btn" onclick="copyClientLink('${masterUrl}')">Salin Link</button>
           </div>
         </div>
       `;
     }
 
-    function switchToAppScope(targetScope) {
+    function navigateToScopeUrl(queryStr) {
       saveLocalBackup();
-      if (targetScope === "klien") {
-        isMasterMode = false;
+      if (queryStr.includes("app=klien")) {
         try {
           localStorage.setItem(CLIENT_APP_SCOPE_KEY, "1");
           localStorage.removeItem(MASTER_APP_SCOPE_KEY);
         } catch (e) {}
-        activeClientId = getSavedActiveClientId();
-      } else {
-        isMasterMode = true;
+      } else if (queryStr.includes("induk=1")) {
         try {
           localStorage.setItem(MASTER_APP_SCOPE_KEY, "1");
           localStorage.removeItem(CLIENT_APP_SCOPE_KEY);
         } catch (e) {}
       }
-
-      loadLocalBackup();
-      loadMasterQueues();
-      applyHeaderAndInputsFromState();
-      showClientAuthOverlayIfNeeded();
-      renderCategories();
-      renderProducts();
-      renderOrderTicket();
-      renderStoreNameControls();
-      renderClientAccountLinks();
+      window.location.href = buildAppUrl(queryStr);
     }
 
     async function copyClientLink(url) {
@@ -2651,7 +2645,7 @@
         if (typeof d.boothLicenseActive === "boolean") boothLicenseActive = d.boothLicenseActive;
         if (d.boothExpiresAt !== undefined) boothExpiresAt = d.boothExpiresAt;
         if (typeof d.hasUsedFirstYearDiscount === "boolean") hasUsedFirstYearDiscount = d.hasUsedFirstYearDiscount;
-        if (d.storeName) storeName = d.storeName;
+        if (d.storeName) storeName = isMasterMode ? MASTER_ACCOUNT_NAME : d.storeName;
         if (typeof d.storeNameChangeCount === "number") storeNameChangeCount = d.storeNameChangeCount;
         if (typeof d.taxRate === "number") taxRate = d.taxRate;
         if (typeof d.customerName === "string" && d.customerName) customerName = d.customerName;
