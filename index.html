@@ -1477,12 +1477,12 @@
         </div>
       </div>
       <div class="form-group">
-        <label>Nama Akun</label>
-        <input type="text" id="inputClientName" value="vW Digital Pos" disabled />
+        <label>Nama Akun (Dapat Diedit)</label>
+        <input type="text" id="inputClientName" value="vW Digital Pos" />
       </div>
       <div class="form-group">
-        <label>Nama Toko Aktif</label>
-        <input type="text" id="inputAccountStorePreview" value="vW Digital Pos" disabled />
+        <label>Nama Toko Aktif (Dapat Diedit)</label>
+        <input type="text" id="inputAccountStorePreview" value="vW Digital Pos" />
       </div>
       <div class="form-group">
         <label>Tipe Aplikasi</label>
@@ -1792,16 +1792,47 @@
     function openClientStandaloneApp() {
       const url = buildAppUrl("?app=klien");
       try {
-        const w = window.open(url, "vWClientStandaloneApp", "noopener,noreferrer");
+        const w = window.open(url, "vWClientStandaloneApp", "fullscreen=yes,location=no,toolbar=no,menubar=no,status=no");
         if (!w) window.location.href = url;
       } catch (e) {
         window.location.href = url;
       }
     }
 
+    function buildModernPosAppIconSvg(sizePx = 512) {
+      const pad = Math.round(sizePx * 0.14);
+      const inner = sizePx - pad * 2;
+      const rOuter = Math.round(sizePx * 0.24);
+      const rInner = Math.round(sizePx * 0.19);
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${sizePx}" height="${sizePx}" viewBox="0 0 ${sizePx} ${sizePx}">
+          <defs>
+            <linearGradient id="posBgGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#22c55e"/>
+              <stop offset="100%" stop-color="#15803d"/>
+            </linearGradient>
+            <linearGradient id="posCardGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#f0fdf4"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="${sizePx}" height="${sizePx}" rx="${rOuter}" fill="#ecfdf5"/>
+          <rect x="${pad}" y="${pad}" width="${inner}" height="${inner}" rx="${rInner}" fill="url(#posBgGrad)"/>
+          <!-- Modern POS terminal & receipt accent -->
+          <rect x="${Math.round(sizePx * 0.27)}" y="${Math.round(sizePx * 0.25)}" width="${Math.round(sizePx * 0.46)}" height="${Math.round(sizePx * 0.36)}" rx="${Math.round(sizePx * 0.05)}" fill="url(#posCardGrad)"/>
+          <line x1="${Math.round(sizePx * 0.34)}" y1="${Math.round(sizePx * 0.34)}" x2="${Math.round(sizePx * 0.66)}" y2="${Math.round(sizePx * 0.34)}" stroke="#16a34a" stroke-width="${Math.max(4, Math.round(sizePx * 0.022))}" stroke-linecap="round"/>
+          <line x1="${Math.round(sizePx * 0.34)}" y1="${Math.round(sizePx * 0.43)}" x2="${Math.round(sizePx * 0.58)}" y2="${Math.round(sizePx * 0.43)}" stroke="#22c55e" stroke-width="${Math.max(4, Math.round(sizePx * 0.02))}" stroke-linecap="round"/>
+          <circle cx="${Math.round(sizePx * 0.64)}" cy="${Math.round(sizePx * 0.52)}" r="${Math.max(5, Math.round(sizePx * 0.028))}" fill="#15803d"/>
+          <!-- vW mark on POS keypad/base -->
+          <rect x="${Math.round(sizePx * 0.31)}" y="${Math.round(sizePx * 0.65)}" width="${Math.round(sizePx * 0.38)}" height="${Math.round(sizePx * 0.11)}" rx="${Math.round(sizePx * 0.04)}" fill="#dcfce7"/>
+          <path d="M${Math.round(sizePx * 0.37)} ${Math.round(sizePx * 0.735)}L${Math.round(sizePx * 0.43)} ${Math.round(sizePx * 0.675)}L${Math.round(sizePx * 0.48)} ${Math.round(sizePx * 0.735)}L${Math.round(sizePx * 0.54)} ${Math.round(sizePx * 0.675)}L${Math.round(sizePx * 0.61)} ${Math.round(sizePx * 0.735)}" fill="none" stroke="#14532d" stroke-width="${Math.max(4, Math.round(sizePx * 0.022))}" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      `.trim();
+    }
+
     function injectAppManifestAndIcons() {
       try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#16a34a"/><path d="M105 345L232 120L302 242L242 345H105Z" fill="#ffffff" opacity="0.95"/><path d="M268 395L395 170L438 248L352 395H268Z" fill="#dcfce7"/></svg>`;
+        const iconSvg = buildModernPosAppIconSvg(512);
         const iconUrl = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(iconSvg);
         const appName = isMasterMode ? "vW Induk" : "vW Digital Pos";
         const startUrl = isMasterMode ? "/?induk=1" : "/?app=klien";
@@ -1817,12 +1848,13 @@
         const manifestObj = {
           name: appName,
           short_name: appName,
+          id: isMasterMode ? "vw-digital-pos-induk" : "vw-digital-pos-klien",
           start_url: startUrl,
           scope: "/",
           display: "fullscreen",
-          display_override: ["fullscreen", "standalone"],
+          display_override: ["fullscreen", "standalone", "minimal-ui"],
           orientation: "any",
-          background_color: "#f3f5f4",
+          background_color: "#ecfdf5",
           theme_color: "#16a34a",
           icons: [
             { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" },
@@ -1838,6 +1870,26 @@
           document.head.appendChild(manifestLink);
         }
         manifestLink.href = blobUrl;
+
+        if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost")) {
+          const swCode = `self.addEventListener('install', e => self.skipWaiting()); self.addEventListener('activate', e => e.waitUntil(self.clients.claim())); self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));`;
+          const swBlob = new Blob([swCode], { type: "application/javascript" });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl, { scope: "/" }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function tryHideMobileAddressBar() {
+      try {
+        const isStandalone = window.matchMedia("(display-mode: fullscreen)").matches ||
+          window.matchMedia("(display-mode: standalone)").matches ||
+          window.navigator.standalone === true;
+        if (!isStandalone) {
+          setTimeout(() => {
+            window.scrollTo(0, 1);
+          }, 120);
+        }
       } catch (e) {}
     }
 
@@ -2326,16 +2378,16 @@
 
     function syncIdentityState() {
       if (isMasterMode) {
-        clientName = MASTER_ACCOUNT_NAME;
+        if (!clientName) clientName = MASTER_ACCOUNT_NAME;
         clientRole = MASTER_ROLE_LABEL;
-        storeName = MASTER_ACCOUNT_NAME;
+        if (!storeName) storeName = MASTER_ACCOUNT_NAME;
         accountPhotoUrl = getPersistedMasterAvatar();
         boothLicenseActive = true;
         boothExpiresAt = null;
       } else {
         const acc = getClientAccountById(activeClientId);
         if (acc) {
-          if (!storeName || storeName === MASTER_ACCOUNT_NAME) {
+          if (!storeName) {
             storeName = acc.storeName || `${acc.ownerName} Store`;
           }
           if (acc.accountPhoto) {
@@ -2343,16 +2395,18 @@
           } else if (!accountPhotoUrl || accountPhotoUrl === getPersistedMasterAvatar()) {
             accountPhotoUrl = kasirAvatarDefault(storeName || acc.ownerName);
           }
-          clientName = acc.ownerName || "Akun Klien vW";
+          if (!clientName || clientName === MASTER_ACCOUNT_NAME) {
+            clientName = acc.ownerName || "Akun Klien vW";
+          }
           clientRole = "Akun Klien vW";
           if (typeof acc.licenseActive === "boolean") boothLicenseActive = acc.licenseActive;
           if (acc.expiresAt) boothExpiresAt = acc.expiresAt;
           if (typeof acc.renewalSuccess === "boolean") renewalSuccessFlag = acc.renewalSuccess;
           if (typeof acc.lastAutoRefreshAt === "number") lastAutoRefreshAt = acc.lastAutoRefreshAt;
         } else {
-          clientName = "Akun Klien vW";
+          if (!clientName) clientName = "Akun Klien vW";
           clientRole = "Akun Klien vW";
-          if (!storeName || storeName === MASTER_ACCOUNT_NAME) storeName = "Gerai Klien";
+          if (!storeName) storeName = "Gerai Klien";
           if (!accountPhotoUrl || accountPhotoUrl === getPersistedMasterAvatar()) {
             accountPhotoUrl = kasirAvatarDefault(storeName);
           }
@@ -2704,23 +2758,20 @@
       const statusEl = document.getElementById("storeNameChangeStatus");
       if (inputEl) {
         inputEl.value = storeName;
-        inputEl.disabled = isMasterMode;
+        inputEl.disabled = false;
       }
       if (statusEl) {
-        statusEl.textContent = isMasterMode
-          ? "Akun Induk aktif dengan identitas vW Digital Pos."
-          : "Nama toko dapat diubah bebas kapan saja tanpa PIN.";
+        statusEl.textContent = "Nama toko dapat diubah bebas kapan saja tanpa PIN.";
       }
     }
 
     function requestStoreNameUpdate() {
-      if (isMasterMode) {
-        return alert("Akun Induk menggunakan nama vW Digital Pos.");
-      }
       const nextName = (document.getElementById("inputStoreName")?.value || "").trim();
       if (!nextName) return alert("Nama toko tidak boleh kosong.");
       storeName = nextName;
-      if (activeClientId) {
+      if (isMasterMode) {
+        savePersistedMasterAvatar(accountPhotoUrl);
+      } else if (activeClientId) {
         const reg = getClientRegistry();
         if (reg[activeClientId]) {
           reg[activeClientId].storeName = nextName;
@@ -2912,7 +2963,8 @@
         if (typeof d.renewalSuccessFlag === "boolean") renewalSuccessFlag = d.renewalSuccessFlag;
         if (typeof d.lastAutoRefreshAt === "number") lastAutoRefreshAt = d.lastAutoRefreshAt;
         if (typeof d.hasUsedFirstYearDiscount === "boolean") hasUsedFirstYearDiscount = d.hasUsedFirstYearDiscount;
-        if (d.storeName) storeName = isMasterMode ? MASTER_ACCOUNT_NAME : d.storeName;
+        if (d.clientName) clientName = d.clientName;
+        if (d.storeName) storeName = d.storeName;
         if (isMasterMode) {
           accountPhotoUrl = getPersistedMasterAvatar();
         } else if (d.accountPhotoUrl) {
@@ -2943,6 +2995,7 @@
         runAutoRefresh31DaysIfDue(false);
         applyHeaderAndInputsFromState();
         showClientAuthOverlayIfNeeded();
+        tryHideMobileAddressBar();
       }
     });
 
@@ -3033,7 +3086,7 @@
       if (clientSessionBox) {
         if (!isMasterMode && activeClientId) {
           const acc = getClientAccountById(activeClientId);
-          setElText("activeClientOwnerLabel", acc ? `${acc.ownerName} • Toko: ${storeName}` : storeName);
+          setElText("activeClientOwnerLabel", `${clientName || acc?.ownerName || "-"} • Toko: ${storeName}`);
           clientSessionBox.style.display = "block";
         } else {
           clientSessionBox.style.display = "none";
@@ -3508,8 +3561,26 @@
     }
 
     function saveAccountSettings() {
+      const nextAccName = (document.getElementById("inputClientName")?.value || "").trim();
+      const nextStore = (document.getElementById("inputAccountStorePreview")?.value || "").trim();
+
+      if (nextAccName) clientName = nextAccName;
+      if (nextStore) storeName = nextStore;
+
+      if (!isMasterMode && activeClientId) {
+        const reg = getClientRegistry();
+        if (reg[activeClientId]) {
+          if (nextAccName) reg[activeClientId].ownerName = nextAccName;
+          if (nextStore) reg[activeClientId].storeName = nextStore;
+          saveClientRegistry(reg);
+        }
+      } else if (isMasterMode) {
+        savePersistedMasterAvatar(accountPhotoUrl);
+      }
+
       syncIdentityState();
       applyHeaderAndInputsFromState();
+      renderStoreNameControls();
       saveLocalBackup();
       closeModal("accountModal");
     }
@@ -3762,6 +3833,7 @@
       runAutoRefresh31DaysIfDue(false);
       showClientAuthOverlayIfNeeded();
       applyBoothLockStateUI();
+      tryHideMobileAddressBar();
       if (isMasterMode && !getSavedActiveClientId()) {
         openOutletModalWithRenewal();
       }
