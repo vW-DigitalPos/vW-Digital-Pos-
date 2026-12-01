@@ -82,7 +82,7 @@
       border-radius: 11px;
       background: linear-gradient(135deg, #faf6e9 0%, #eefaf2 100%);
       flex-shrink: 0;
-      box-shadow: 0 1px 2px rgba(15, 76, 44, 0.05);
+      box-shadow: 0 2px 5px rgba(15, 76, 44, 0.08);
     }
 
     .brand-logo-img {
@@ -92,6 +92,7 @@
       border-radius: 8px;
       flex-shrink: 0;
       display: block;
+      box-shadow: 0 2px 6px rgba(15, 76, 44, 0.18);
     }
     .brand-title { font-size: clamp(14px, 1.8vw, 16px); font-weight: 800; color: var(--green-deep); letter-spacing: -0.02em; white-space: nowrap; }
 
@@ -2028,7 +2029,7 @@
       checkRenewalReminderNotification(false);
     }, 4000);
 
-    // Logo bilah ribbon 3D lipatan modern menyerupai vW dengan palet krem-emerald-hutan
+    // Logo bilah ribbon 3D lipatan modern-minimalis urban vW (palet krem-emerald-hutan)
     function buildVwMonogramLogoSvg(sizePx = 512) {
       const w = sizePx;
       const h = sizePx;
@@ -2036,9 +2037,9 @@
       return `
         <svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 120 120">
           <defs>
-            <linearGradient id="vwCreamCard" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#fdfaf0"/>
-              <stop offset="100%" stop-color="#f4eedc"/>
+            <linearGradient id="vwUrbanCard" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fffdf6"/>
+              <stop offset="100%" stop-color="#f2ecdc"/>
             </linearGradient>
             <linearGradient id="vwRibbonBright" x1="0" y1="1" x2="1" y2="0">
               <stop offset="0%" stop-color="#16a34a"/>
@@ -2058,28 +2059,33 @@
               <stop offset="60%" stop-color="#15803d"/>
               <stop offset="100%" stop-color="#22c55e"/>
             </linearGradient>
+            <filter id="vw3dShadow" x="-12%" y="-12%" width="128%" height="128%">
+              <feDropShadow dx="0" dy="3" stdDeviation="2.4" flood-color="#09331c" flood-opacity="0.24"/>
+            </filter>
           </defs>
 
-          <!-- Latar kartu krem hangat membulat -->
-          <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#vwCreamCard)"/>
+          <!-- Latar kartu urban krem membulat -->
+          <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#vwUrbanCard)"/>
+          <rect x="4.5" y="4.5" width="111" height="111" rx="27.5" fill="none" stroke="#e2d9c3" stroke-width="1"/>
 
-          <!-- Aksen lengkungan bawah ala foto -->
+          <!-- Aksen lengkungan bawah -->
           <path d="M4,96 Q62,84 116,100 L116,88 Q116,116 88,116 L32,116 Q4,116 4,88 Z" fill="url(#vwBottomWave)"/>
 
-          <!-- Bilah 1 (kiri bawah ke puncak tengah): lipatan vW pertama -->
-          <polygon points="22,63 51,26 62,36 33,73" fill="url(#vwRibbonBright)"/>
-          <!-- Sudut lipatan bawah kiri -->
-          <polygon points="22,63 33,73 41,85 29,76" fill="url(#vwRibbonDeep)"/>
+          <!-- Monogram vW 3D lipatan bilah -->
+          <g filter="url(#vw3dShadow)">
+            <!-- Bilah 1 (kiri bawah ke puncak tengah) -->
+            <polygon points="22,63 51,26 62,36 33,73" fill="url(#vwRibbonBright)"/>
+            <!-- Sudut lipatan bawah kiri -->
+            <polygon points="22,63 33,73 41,85 29,76" fill="url(#vwRibbonDeep)"/>
 
-          <!-- Bilah 2 (puncak tengah turun ke lembah vW): lipatan diagonal tengah -->
-          <polygon points="51,26 62,36 53,85 41,85" fill="url(#vwRibbonMid)"/>
-          <!-- Bayangan lipatan tengah -->
-          <polygon points="46,56 58,52 53,85 41,85" fill="url(#vwRibbonDeep)" opacity="0.72"/>
+            <!-- Bilah 2 (puncak tengah turun ke lembah vW) -->
+            <polygon points="51,26 62,36 53,85 41,85" fill="url(#vwRibbonMid)"/>
+            <!-- Bayangan lipatan tengah -->
+            <polygon points="46,56 58,52 53,85 41,85" fill="url(#vwRibbonDeep)" opacity="0.72"/>
 
-          <!-- Bilah 3 (lembah vW naik ke puncak kanan): bilah panjang tegas -->
-          <polygon points="41,85 92,26 105,26 53,85" fill="url(#vwRibbonBright)"/>
-          <!-- Sisi bawah bilah kanan -->
-          <polygon points="41,85 53,85 53,85 41,85" fill="url(#vwRibbonDeep)"/>
+            <!-- Bilah 3 (lembah vW naik ke puncak kanan) -->
+            <polygon points="41,85 92,26 105,26 53,85" fill="url(#vwRibbonBright)"/>
+          </g>
         </svg>
       `.trim();
     }
