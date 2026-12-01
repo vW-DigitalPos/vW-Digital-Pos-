@@ -156,6 +156,27 @@
       cursor: pointer;
     }
 
+    .booth-mismatch-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.85);
+      z-index: 150;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .booth-mismatch-overlay.active { display: flex; }
+    .booth-mismatch-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+
     .workspace {
       display: grid;
       grid-template-columns: minmax(150px, 192px) minmax(250px, 0.96fr) minmax(300px, 1.48fr);
@@ -671,7 +692,7 @@
 
     @media print {
       body { background: #ffffff !important; }
-      .pos-shell, .modal-backdrop:not(#receiptModal) { display: none !important; }
+      .pos-shell, .modal-backdrop:not(#receiptModal), .booth-mismatch-overlay { display: none !important; }
       #receiptModal { display: block !important; position: static !important; background: #ffffff !important; padding: 0 !important; }
       #receiptModal .modal-box { box-shadow: none !important; max-width: 100% !important; width: 100% !important; padding: 0 !important; border-radius: 0 !important; }
       #receiptModal .modal-title, #receiptModal .modal-footer { display: none !important; }
@@ -741,6 +762,16 @@
   </style>
 </head>
 <body>
+  <div class="booth-mismatch-overlay" id="boothMismatchOverlay">
+    <div class="booth-mismatch-card">
+      <h3 class="modal-title" style="color:#b91c1c;">Akses Booth Terkunci</h3>
+      <p class="modal-desc" id="boothMismatchDesc">Perangkat ini sudah terikat ke booth klien lain. Anda tidak dapat mengakses booth lain lewat perubahan URL.</p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;">
+        <button type="button" class="btn-confirm" onclick="returnToBoundBooth()">Kembali ke Booth Saya</button>
+      </div>
+    </div>
+  </div>
+
   <div class="pos-shell">
     <header class="topbar">
       <div class="topbar-left">
@@ -1432,12 +1463,53 @@
     const PIN_MASA_AKTIF = "2630";
     const PIN_NAMA_TOKO = "9182";
 
+    // Token akses khusus per booth klien (bisa kamu sesuaikan sebelum dibagikan ke tiap klien)
+    const BOOTH_ACCESS_TOKENS = {
+      "BOOTH-01": "VW01-KLIEN1",
+      "BOOTH-02": "VW02-KLIEN2",
+      "BOOTH-03": "VW03-KLIEN3"
+    };
+
     const CLIENT_ACCOUNTS = [
       { code: "BOOTH-00", defaultStoreName: "vW Digital Pos", roleLabel: "Admin•Booth-00", isMaster: true },
       { code: "BOOTH-01", defaultStoreName: "Matcha Free Time", roleLabel: "Klien • BOOTH-01", isMaster: false },
       { code: "BOOTH-02", defaultStoreName: "The Coffee", roleLabel: "Klien • BOOTH-02", isMaster: false },
       { code: "BOOTH-03", defaultStoreName: "Gerai Klien 03", roleLabel: "Klien • BOOTH-03", isMaster: false }
     ];
+
+    const DEVICE_BOUND_BOOTH_KEY = "vw_pos_bound_booth_device_v1";
+
+    function getBoundDeviceBooth() {
+      try {
+        const val = (localStorage.getItem(DEVICE_BOUND_BOOTH_KEY) || "").trim().toUpperCase();
+        return CLIENT_ACCOUNTS.some(c => c.code === val) ? val : "";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function setBoundDeviceBooth(code) {
+      try {
+        if (code && CLIENT_ACCOUNTS.some(c => c.code === code)) {
+          localStorage.setItem(DEVICE_BOUND_BOOTH_KEY, code);
+        }
+      } catch (e) {}
+    }
+
+    function returnToBoundBooth() {
+      const bound = getBoundDeviceBooth() || "BOOTH-00";
+      const token = BOOTH_ACCESS_TOKENS[bound] || "";
+      const url = new URL(window.location.href);
+      url.searchParams.delete("induk");
+      if (bound === "BOOTH-00") {
+        url.searchParams.delete("booth");
+        url.searchParams.delete("token");
+      } else {
+        url.searchParams.set("booth", bound);
+        if (token) url.searchParams.set("token", token);
+      }
+      window.location.replace(url.toString());
+    }
 
     function setElText(id, text) {
       const el = document.getElementById(id);
@@ -1468,13 +1540,51 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const requestedBoothFromUrl = (urlParams.get("booth") || "").trim().toUpperCase();
+    const tokenFromUrl = (urlParams.get("token") || "").trim();
     const isMasterRequested = urlParams.get("induk") === "1" || requestedBoothFromUrl === "MASTER" || requestedBoothFromUrl === "BOOTH-00";
+
+    const boundDeviceBooth = getBoundDeviceBooth();
+    let boothAccessBlocked = false;
+
+    function resolveInitialBoothCode() {
+      if (boundDeviceBooth && boundDeviceBooth !== "BOOTH-00") {
+        if (isMasterRequested) {
+          boothAccessBlocked = true;
+          return boundDeviceBooth;
+        }
+        if (requestedBoothFromUrl && requestedBoothFromUrl !== boundDeviceBooth) {
+          boothAccessBlocked = true;
+          return boundDeviceBooth;
+        }
+        if (requestedBoothFromUrl === boundDeviceBooth) {
+          if (BOOTH_ACCESS_TOKENS[boundDeviceBooth] && tokenFromUrl && tokenFromUrl !== BOOTH_ACCESS_TOKENS[boundDeviceBooth]) {
+            boothAccessBlocked = true;
+          }
+          return boundDeviceBooth;
+        }
+        return boundDeviceBooth;
+      }
+
+      if (isMasterRequested) {
+        return "BOOTH-00";
+      }
+
+      if (CLIENT_ACCOUNTS.some(c => c.code === requestedBoothFromUrl && !c.isMaster)) {
+        const expectedToken = BOOTH_ACCESS_TOKENS[requestedBoothFromUrl];
+        if (expectedToken && tokenFromUrl && tokenFromUrl !== expectedToken) {
+          boothAccessBlocked = true;
+          return "BOOTH-00";
+        }
+        setBoundDeviceBooth(requestedBoothFromUrl);
+        return requestedBoothFromUrl;
+      }
+
+      return "BOOTH-00";
+    }
 
     let isMasterAuthenticated = false;
     let activeBoothId = null;
-    let activeBoothCode = CLIENT_ACCOUNTS.some(c => c.code === requestedBoothFromUrl)
-      ? requestedBoothFromUrl
-      : "BOOTH-00";
+    let activeBoothCode = resolveInitialBoothCode();
     let boothLicenseActive = true;
     let boothExpiresAt = null;
     let activeShiftDbId = null;
@@ -1504,6 +1614,23 @@
     const CATEGORIES = ["Semua", "Makanan", "Minuman", "Snack", "Dessert", "Alacarte", "Super Deal"];
     const DINING_MODES = ["Makan di Tempat", "Bawa Pulang", "Pengantaran"];
 
+    function showBoothMismatchOverlayIfNeeded() {
+      const overlay = document.getElementById("boothMismatchOverlay");
+      const desc = document.getElementById("boothMismatchDesc");
+      if (!overlay) return;
+      if (boothAccessBlocked) {
+        const bound = getBoundDeviceBooth();
+        if (desc) {
+          desc.textContent = bound
+            ? `Perangkat ini terkunci khusus untuk ${bound}. Akses ke booth lain atau mode induk tidak diizinkan.`
+            : `Token akses untuk booth ${requestedBoothFromUrl || "tujuan"} tidak valid. Gunakan link resmi yang diberikan.`;
+        }
+        overlay.classList.add("active");
+      } else {
+        overlay.classList.remove("active");
+      }
+    }
+
     function getStorageKeyForBooth(code) {
       return `vw_digital_pos_state_v1__${code}`;
     }
@@ -1513,7 +1640,7 @@
     }
 
     function canAccessMasterPanel() {
-      return Boolean((isMasterRequested || activeBoothCode === "BOOTH-00") && isMasterAuthenticated);
+      return Boolean((isMasterRequested || activeBoothCode === "BOOTH-00") && isMasterAuthenticated && !boothAccessBlocked);
     }
 
     function syncMasterPanelVisibility() {
@@ -1793,8 +1920,7 @@
           .order("created_at", { ascending: false })
           .limit(50);
 
-        if (error) return;
-        if (!Array.isArray(data)) return;
+        if (error || !Array.isArray(data)) return;
 
         const pkgTitleMap = { "1m": "1 Bulan", "2m": "2 Bulan", "5m": "5 Bulan", "1y": "1 Tahun" };
         const remoteMapped = data.map(row => {
@@ -2172,9 +2298,10 @@
       const baseOrigin = window.location.origin && window.location.origin !== "null" ? window.location.origin : "";
       const basePath = window.location.pathname || "/index.html";
       box.innerHTML = CLIENT_ACCOUNTS.map(acc => {
+        const tokenParam = BOOTH_ACCESS_TOKENS[acc.code] ? `&token=${encodeURIComponent(BOOTH_ACCESS_TOKENS[acc.code])}` : "";
         const linkUrl = acc.isMaster
           ? `${baseOrigin}${basePath}?induk=1`
-          : `${baseOrigin}${basePath}?booth=${encodeURIComponent(acc.code)}`;
+          : `${baseOrigin}${basePath}?booth=${encodeURIComponent(acc.code)}${tokenParam}`;
         const isCurrent = acc.code === activeBoothCode;
         return `
           <div class="client-link-item">
@@ -2195,6 +2322,9 @@
       if (!canAccessMasterPanel() || !CLIENT_ACCOUNTS.some(c => c.code === code)) return;
       saveLocalBackup();
       activeBoothCode = code;
+      setBoundDeviceBooth(code);
+      boothAccessBlocked = false;
+      showBoothMismatchOverlayIfNeeded();
       enforceMasterIdentityLock();
       loadLocalBackup();
       loadMasterQueues();
@@ -2275,10 +2405,7 @@
     }
 
     function loadLocalBackup() {
-      const urlBooth = (new URLSearchParams(window.location.search).get("booth") || "").trim().toUpperCase();
-      if (CLIENT_ACCOUNTS.some(c => c.code === urlBooth)) {
-        activeBoothCode = urlBooth;
-      }
+      activeBoothCode = resolveInitialBoothCode();
       const accMeta = CLIENT_ACCOUNTS.find(c => c.code === activeBoothCode) || CLIENT_ACCOUNTS[0];
       storeName = accMeta.defaultStoreName;
       storeNameChangeCount = 0;
@@ -2474,6 +2601,7 @@
       renderStoreNameControls();
       applyBoothLockStateUI();
       syncMasterPanelVisibility();
+      showBoothMismatchOverlayIfNeeded();
     }
 
     function rupiah(n) { return "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID"); }
@@ -3218,7 +3346,8 @@
 
     window.addEventListener("load", () => {
       applyWalletLogos();
-      if (isMasterRequested) {
+      showBoothMismatchOverlayIfNeeded();
+      if (isMasterRequested && !boothAccessBlocked && !getBoundDeviceBooth()) {
         openOutletModalWithRenewal();
       }
     });
