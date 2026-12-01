@@ -1484,6 +1484,7 @@
     let latestReceiptTrx = null;
     let pendingPinConfig = null;
     let isPaying = false;
+    let isApprovingRenewal = false;
     let boothRealtimeChannel = null;
 
     const ANNUAL_BASE_PRICE = 2199000;
@@ -1792,16 +1793,7 @@
           .order("created_at", { ascending: false })
           .limit(50);
 
-        if (error) {
-          if (canAccessMasterPanel()) {
-            const box = document.getElementById("pendingRenewalRequestsList");
-            if (box && !renewalRequests.length) {
-              box.innerHTML = `<div style="font-size:10.5px;color:#b91c1c;margin-top:4px;">Antrean lokal aktif (${error.message}).</div>`;
-            }
-          }
-          return;
-        }
-
+        if (error) return;
         if (!Array.isArray(data)) return;
 
         const pkgTitleMap = { "1m": "1 Bulan", "2m": "2 Bulan", "5m": "5 Bulan", "1y": "1 Tahun" };
@@ -1814,8 +1806,8 @@
             id: "db-ren-" + row.id,
             dbId: row.id,
             booth_id: row.booth_id || null,
-            booth_code: row.booth_code || "BOOTH-01",
-            store_name: row.booth_code || "BOOTH-01",
+            booth_code: String(row.booth_code || "BOOTH-01").trim().toUpperCase(),
+            store_name: String(row.booth_code || "BOOTH-01").trim().toUpperCase(),
             package_id: inferredPkg,
             package_title: pkgTitleMap[inferredPkg] || `${daysVal} Hari`,
             months: monthsVal || (inferredPkg === "1y" ? 12 : inferredPkg === "2m" ? 2 : inferredPkg === "1m" ? 1 : 5),
@@ -1830,8 +1822,11 @@
           };
         });
 
+        const remoteDbIds = new Set(remoteMapped.map(r => String(r.dbId)));
         const localOnlyPending = renewalRequests.filter(r => !r.dbId && r.status !== "APPROVED");
-        renewalRequests = [...remoteMapped, ...localOnlyPending].sort(
+        const localApprovedFallback = renewalRequests.filter(r => r.dbId && !remoteDbIds.has(String(r.dbId)) && r.status === "APPROVED");
+
+        renewalRequests = [...remoteMapped, ...localOnlyPending, ...localApprovedFallback].sort(
           (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
         );
 
@@ -1847,7 +1842,7 @@
       const chosen = pkgs.find(p => p.id === selectedRenewalPkgId) || pkgs[1];
       const payMethod = document.getElementById("renewalPayMethodSelect")?.value || "Transfer";
 
-      if (!activeBoothId) {
+      if (!activeBoothId && vwSupabase) {
         await syncSupabaseInitial(false);
       }
 
@@ -1895,7 +1890,7 @@
           .from("renewal_requests")
           .insert(payload)
           .select()
-          .single();
+          .maybeSingle();
 
         if (error) {
           alert(`Pengajuan ${chosen.title} (${selectedRenewalChannel} • ${rupiah(chosen.finalPrice)}) untuk ${activeBoothCode} tersimpan di antrean lokal dan siap diproses oleh ${MASTER_ACCOUNT_NAME}.`);
@@ -1930,54 +1925,106 @@
     }
 
     async function approveRenewalRequest(reqId) {
-      if (!canAccessMasterPanel()) return;
+      if (!canAccessMasterPanel() || isApprovingRenewal) return;
       if (!masaAktifPinUnlocked) return openMasaAktifPinModal();
       const req = renewalRequests.find(r => r.id === reqId);
       if (!req || req.status === "APPROVED") return;
-      if (req.is_annual && !hasUsedFirstYearDiscount) hasUsedFirstYearDiscount = true;
 
-      const nowMs = Date.now();
-      const expMs = boothExpiresAt ? new Date(boothExpiresAt).getTime() : 0;
-      const baseMs = (!Number.isNaN(expMs) && expMs > nowMs) ? expMs : nowMs;
-      const nextExpIso = new Date(baseMs + Number(req.days_added || 30) * 86400000).toISOString();
-
-      if (req.booth_code === activeBoothCode) {
-        boothExpiresAt = nextExpIso;
-        boothLicenseActive = true;
-        setElValue("boothExpiresDisplay", formatExpiryDate(boothExpiresAt));
-        applyBoothLockStateUI();
-      } else {
-        try {
-          const targetRaw = localStorage.getItem(getStorageKeyForBooth(req.booth_code));
-          if (targetRaw) {
-            const parsed = JSON.parse(targetRaw);
-            parsed.boothExpiresAt = nextExpIso;
-            parsed.boothLicenseActive = true;
-            localStorage.setItem(getStorageKeyForBooth(req.booth_code), JSON.stringify(parsed));
-          }
-        } catch (e) {}
-      }
-
-      req.status = "APPROVED";
-      saveMasterQueues();
+      isApprovingRenewal = true;
+      renderPendingRenewalRequests();
 
       try {
+        const targetCode = String(req.booth_code || activeBoothCode).trim().toUpperCase();
+        const daysToAdd = Math.max(1, Number(req.days_added || 30));
+
+        if (req.is_annual && !hasUsedFirstYearDiscount) hasUsedFirstYearDiscount = true;
+
+        let currentTargetBooth = null;
+        let currentExpIso = null;
+
         if (vwSupabase) {
-          if (req.booth_id) {
-            await vwSupabase.from("booths").update({ is_active: true, expires_at: nextExpIso }).eq("id", req.booth_id);
-          } else if (req.booth_code) {
-            await vwSupabase.from("booths").update({ is_active: true, expires_at: nextExpIso }).eq("code", req.booth_code);
-          }
-          if (req.dbId) {
-            await vwSupabase.from("renewal_requests").update({ status: "APPROVED" }).eq("id", req.dbId);
+          try {
+            const { data: rows } = await vwSupabase
+              .from("booths")
+              .select("id, code, name, is_active, expires_at")
+              .eq("code", targetCode)
+              .limit(1);
+            if (Array.isArray(rows) && rows.length > 0) {
+              currentTargetBooth = rows[0];
+              currentExpIso = rows[0].expires_at || null;
+            }
+          } catch (e) {}
+        }
+
+        if (!currentExpIso) {
+          if (targetCode === activeBoothCode) {
+            currentExpIso = boothExpiresAt;
+          } else {
+            try {
+              const targetRaw = localStorage.getItem(getStorageKeyForBooth(targetCode));
+              if (targetRaw) {
+                const parsed = JSON.parse(targetRaw);
+                if (parsed?.boothExpiresAt) currentExpIso = parsed.boothExpiresAt;
+              }
+            } catch (e) {}
           }
         }
-      } catch (err) {}
 
-      renderRenewalPackages();
-      renderPendingRenewalRequests();
-      saveLocalBackup();
-      alert(`Masa aktif ${req.booth_code} diperpanjang sampai ${formatExpiryDate(nextExpIso)}.`);
+        const nowMs = Date.now();
+        const expMs = currentExpIso ? new Date(currentExpIso).getTime() : 0;
+        const baseMs = (!Number.isNaN(expMs) && expMs > nowMs) ? expMs : nowMs;
+        const nextExpIso = new Date(baseMs + daysToAdd * 86400000).toISOString();
+
+        if (vwSupabase) {
+          if (currentTargetBooth?.id || req.booth_id) {
+            const targetBoothId = currentTargetBooth?.id || req.booth_id;
+            await vwSupabase
+              .from("booths")
+              .update({ is_active: true, expires_at: nextExpIso })
+              .eq("id", targetBoothId);
+          } else {
+            const accMeta = CLIENT_ACCOUNTS.find(c => c.code === targetCode) || CLIENT_ACCOUNTS[0];
+            await vwSupabase
+              .from("booths")
+              .upsert(
+                { code: targetCode, name: accMeta.defaultStoreName, is_active: true, expires_at: nextExpIso },
+                { onConflict: "code" }
+              );
+          }
+
+          if (req.dbId) {
+            await vwSupabase
+              .from("renewal_requests")
+              .update({ status: "APPROVED" })
+              .eq("id", req.dbId);
+          }
+        }
+
+        if (targetCode === activeBoothCode) {
+          boothExpiresAt = nextExpIso;
+          boothLicenseActive = true;
+          setElValue("boothExpiresDisplay", formatExpiryDate(boothExpiresAt));
+          applyBoothLockStateUI();
+          saveLocalBackup();
+        } else {
+          try {
+            const targetRaw = localStorage.getItem(getStorageKeyForBooth(targetCode));
+            const parsed = targetRaw ? JSON.parse(targetRaw) : {};
+            parsed.boothExpiresAt = nextExpIso;
+            parsed.boothLicenseActive = true;
+            localStorage.setItem(getStorageKeyForBooth(targetCode), JSON.stringify(parsed));
+          } catch (e) {}
+        }
+
+        req.status = "APPROVED";
+        saveMasterQueues();
+        renderRenewalPackages();
+        renderPendingRenewalRequests();
+        alert(`Masa aktif ${targetCode} diperpanjang (+${daysToAdd} hari) sampai ${formatExpiryDate(nextExpIso)}.`);
+      } finally {
+        isApprovingRenewal = false;
+        renderPendingRenewalRequests();
+      }
     }
 
     function renderPendingRenewalRequests() {
@@ -1990,7 +2037,7 @@
       box.innerHTML = renewalRequests.slice(0, 8).map(r => {
         const approved = r.status === "APPROVED";
         const act = approved ? "" : (masaAktifPinUnlocked
-          ? `<button type="button" class="btn-confirm" style="margin-top:6px;padding:5px 10px;font-size:11px;" onclick="approveRenewalRequest('${r.id}')">Setujui Masa Aktif</button>`
+          ? `<button type="button" class="btn-confirm" ${isApprovingRenewal ? "disabled" : ""} style="margin-top:6px;padding:5px 10px;font-size:11px;" onclick="approveRenewalRequest('${r.id}')">${isApprovingRenewal ? "Memproses..." : "Setujui Masa Aktif"}</button>`
           : `<div style="font-size:10px;color:#92400e;margin-top:4px;">Verifikasi <strong>PIN Masa Aktif</strong> untuk menyetujui.</div>`);
         return `<div class="pending-req-card"><div style="display:flex;justify-content:space-between;gap:6px;font-weight:700;"><span>${r.booth_code} • ${r.package_title} (${r.channel})</span><span style="color:${approved ? "#15803d" : "#b45309"};">${approved ? "Aktif" : "Menunggu"}</span></div><div style="color:#4b5563;margin-top:2px;">Nominal: <strong>${rupiah(r.amount_paid)}</strong></div>${act}</div>`;
       }).join("");
@@ -2381,7 +2428,7 @@
         try {
           const { data } = await vwSupabase.from("shift_attendances").insert({
             booth_id: activeBoothId, staff_name: kasirNama, shift_name: kasirShift, opening_cash: lockedOpeningCash, status: "OPEN"
-          }).select().single();
+          }).select().maybeSingle();
           if (data?.id) activeShiftDbId = data.id;
         } catch (e) {}
       }
@@ -2462,9 +2509,10 @@
         let booth = Array.isArray(boothRows) && boothRows.length > 0 ? boothRows[0] : null;
 
         if (!booth && !boothErr) {
+          ensureDefaultExpiryIfMissing();
           const { data: upsertedRows } = await vwSupabase
             .from("booths")
-            .upsert({ code: activeBoothCode, name: storeName, is_active: true }, { onConflict: "code" })
+            .upsert({ code: activeBoothCode, name: storeName, is_active: true, expires_at: boothExpiresAt }, { onConflict: "code" })
             .select("id, code, name, is_active, expires_at")
             .limit(1);
           booth = Array.isArray(upsertedRows) && upsertedRows.length > 0 ? upsertedRows[0] : null;
@@ -2478,10 +2526,13 @@
         }
 
         activeBoothId = booth.id;
-        activeBoothCode = booth.code || activeBoothCode;
+        activeBoothCode = String(booth.code || activeBoothCode).trim().toUpperCase();
         boothLicenseActive = booth.is_active !== false;
-        boothExpiresAt = booth.expires_at || null;
-        ensureDefaultExpiryIfMissing();
+        if (booth.expires_at) {
+          boothExpiresAt = booth.expires_at;
+        } else {
+          ensureDefaultExpiryIfMissing();
+        }
         setElValue("boothExpiresDisplay", formatExpiryDate(boothExpiresAt));
         if (booth.name && activeBoothCode !== "BOOTH-00" && storeNameChangeCount === 0) {
           storeName = booth.name;
@@ -2891,7 +2942,7 @@
             booth_id: activeBoothId, shift_id: activeShiftDbId, payment_method: payMethod,
             subtotal: totalHarga, tax_amount: pb1, rounding_amount: pembulatan,
             total_amount: grandTotal, paid_amount: cash, change_amount: change
-          }).select().single();
+          }).select().maybeSingle();
           if (!orderErr && createdOrder) {
             orderDbId = createdOrder.id;
             receiptNo = "VW-" + String(createdOrder.id).slice(0, 5).toUpperCase();
@@ -2980,7 +3031,7 @@
       let prodId = "p-" + Date.now();
       if (activeBoothId && vwSupabase) {
         try {
-          const { data: created } = await vwSupabase.from("products").insert({ booth_id: activeBoothId, name, category: cat, base_price: price, is_available: true }).select().single();
+          const { data: created } = await vwSupabase.from("products").insert({ booth_id: activeBoothId, name, category: cat, base_price: price, is_available: true }).select().maybeSingle();
           if (created?.id) prodId = created.id;
         } catch (e) {}
       }
