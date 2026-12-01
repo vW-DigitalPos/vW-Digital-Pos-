@@ -82,10 +82,10 @@
     }
 
     .brand-logo-img {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
       border-radius: 7px;
-      object-fit: cover;
       flex-shrink: 0;
       display: block;
     }
@@ -326,6 +326,19 @@
       border-color: #16a34a;
       background: #ecfdf5;
       color: #15803d;
+    }
+
+    .client-app-mode-bar {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .workspace {
@@ -975,7 +988,7 @@
   <div class="client-auth-overlay" id="clientAuthOverlay">
     <div class="client-auth-card">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-        <img class="brand-logo-img" id="authBrandLogoImg" src="" alt="vW Digital Pos Logo" />
+        <img class="brand-logo-img vw-custom-logo-slot" src="" alt="Logo vW Digital Pos" style="width:42px;height:42px;" />
         <div>
           <h3 class="modal-title" style="margin:0;">vW Digital Pos • Akun Klien</h3>
           <div style="font-size:11px;color:#15803d;font-weight:700;" id="authClientBadge">Aplikasi Khusus Klien</div>
@@ -1030,6 +1043,11 @@
           Masuk ke Aplikasi vW
         </button>
       </div>
+
+      <div class="client-app-mode-bar">
+        <span style="font-size:10.5px;color:#14532d;font-weight:600;">Mode Aplikasi Klien Tanpa Bar URL</span>
+        <button type="button" class="client-link-btn" onclick="openClientStandaloneApp()">Buka Mode Aplikasi</button>
+      </div>
     </div>
   </div>
 
@@ -1037,7 +1055,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <div class="brand-box">
-          <img class="brand-logo-img" id="headerBrandLogoImg" src="" alt="vW Digital Pos Logo" />
+          <img class="brand-logo-img vw-custom-logo-slot" src="" alt="Logo vW Digital Pos" />
           <span class="brand-title">vW Digital Pos</span>
         </div>
         <button type="button" class="menu-toggle-btn" onclick="toggleSidebar()" title="Menu">☰</button>
@@ -1492,7 +1510,7 @@
       <div id="clientAccountSessionInfo" style="display:none;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 10px;font-size:11px;margin-bottom:8px;">
         <div>Akun Klien Aktif: <strong id="activeClientOwnerLabel">-</strong></div>
         <div style="font-size:10px;color:#4b5563;margin-top:2px;">Tetap masuk otomatis saat berpindah aplikasi sampai klik Tutup Shift.</div>
-        <button type="button" class="client-link-btn" style="margin-top:6px;" onclick="openClientStandaloneApp()">Buka Mode Aplikasi (Tanpa Bar Browser)</button>
+        <button type="button" class="client-link-btn" style="margin-top:6px;" onclick="openClientStandaloneApp()">Buka Mode Aplikasi (Tanpa Bar URL)</button>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="closeModal('accountModal')">Tutup</button>
@@ -1720,6 +1738,60 @@
     const CLIENT_ACCOUNTS_REGISTRY_KEY = "vw_pos_client_accounts_registry_v2";
     const SAVED_PASSWORDS_KEY = "vw_pos_saved_client_passwords_v1";
 
+    function buildVwUploadedLogoSvg(sizePx = 512) {
+      const w = sizePx;
+      const h = sizePx;
+      const rx = Math.round(w * 0.22);
+      const fontSize = Math.round(w * 0.105);
+      const waveTopY = Math.round(h * 0.78);
+      const waveMidY = Math.round(h * 0.84);
+      const waveBotY = Math.round(h * 0.89);
+
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+          <defs>
+            <linearGradient id="vwCardBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fbf7e8"/>
+              <stop offset="100%" stop-color="#f6f0dc"/>
+            </linearGradient>
+            <linearGradient id="vwRibbonBright" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#22a33a"/>
+              <stop offset="100%" stop-color="#137328"/>
+            </linearGradient>
+            <linearGradient id="vwRibbonDeep" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#15802d"/>
+              <stop offset="100%" stop-color="#0b4d1b"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="${w}" height="${h}" rx="${rx}" fill="url(#vwCardBg)"/>
+
+          <!-- Ribbon W / vW mark -->
+          <polygon points="${w*0.325},${h*0.35} ${w*0.405},${h*0.445} ${w*0.355},${h*0.485} ${w*0.315},${h*0.435}" fill="url(#vwRibbonDeep)"/>
+          <path d="M${w*0.325} ${h*0.425} L${w*0.475} ${h*0.185} C${w*0.49} ${h*0.16} ${w*0.525} ${h*0.165} ${w*0.535} ${h*0.195} L${w*0.59} ${h*0.36} L${w*0.525} ${h*0.415} L${w*0.495} ${h*0.31} L${w*0.39} ${h*0.485} Z" fill="url(#vwRibbonBright)"/>
+          <polygon points="${w*0.435},${h*0.41} ${w*0.495},${h*0.31} ${w*0.565},${h*0.46} ${w*0.505},${h*0.495}" fill="url(#vwRibbonDeep)"/>
+          <path d="M${w*0.51} ${h*0.495} L${w*0.655} ${h*0.18} C${w*0.668} ${h*0.155} ${w*0.705} ${h*0.16} ${w*0.715} ${h*0.19} L${w*0.64} ${h*0.475} C${w*0.632} ${h*0.498} ${w*0.605} ${h*0.505} ${w*0.585} ${h*0.495} Z" fill="url(#vwRibbonDeep)"/>
+
+          <!-- Wordmark -->
+          <text x="50%" y="${h*0.65}" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="${fontSize}" font-weight="800" letter-spacing="-0.02em" fill="#0d4f1d">vW Digital Pos</text>
+
+          <!-- Bottom green wave accent -->
+          <path d="M0 ${waveMidY} Q ${w*0.46} ${waveBotY} ${w} ${waveTopY} L${w} ${h} Q ${w*0.5} ${h} 0 ${h} Z" fill="#16a34a"/>
+          <path d="M0 ${waveBotY} Q ${w*0.44} ${h*0.92} ${w} ${waveMidY} L${w} ${h} L0 ${h} Z" fill="#0c531e"/>
+        </svg>
+      `.trim();
+    }
+
+    function getVwUploadedLogoDataUrl(sizePx = 256) {
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(buildVwUploadedLogoSvg(sizePx));
+    }
+
+    function applyVwLogoToSlots() {
+      const src = getVwUploadedLogoDataUrl(256);
+      document.querySelectorAll(".vw-custom-logo-slot").forEach(img => {
+        img.src = src;
+      });
+    }
+
     const urlParams = new URLSearchParams(window.location.search);
     const isMasterUrl = urlParams.get("induk") === "1" || urlParams.get("type") === "induk";
     const isClientUrl = urlParams.get("app") === "klien" || urlParams.get("type") === "klien";
@@ -1790,59 +1862,49 @@
       }
     }
 
-    function openClientStandaloneApp() {
-      const url = buildAppUrl("?app=klien");
+    function isStandaloneAppWindow() {
       try {
-        const w = window.open(url, "vWClientStandaloneApp", "fullscreen=yes,location=no,toolbar=no,menubar=no,status=no");
-        if (!w) window.location.href = url;
+        return window.matchMedia("(display-mode: fullscreen)").matches ||
+          window.matchMedia("(display-mode: standalone)").matches ||
+          window.navigator.standalone === true ||
+          (typeof window.name === "string" && window.name.startsWith("vWClientStandaloneApp"));
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function openClientStandaloneApp(forceNewPopup = false) {
+      const url = buildAppUrl("?app=klien");
+      if (!forceNewPopup && isStandaloneAppWindow()) return;
+      try {
+        const w = window.open(
+          url,
+          "vWClientStandaloneApp",
+          "fullscreen=yes,location=no,toolbar=no,menubar=no,status=no,scrollbars=yes"
+        );
+        if (w) {
+          try { w.focus(); } catch (e) {}
+          if (window.opener && !window.opener.closed) {
+            try { window.close(); } catch (e) {}
+          }
+        } else {
+          window.location.href = url;
+        }
       } catch (e) {
         window.location.href = url;
       }
     }
 
-    // Logo utama vW Digital Pos (dari foto logo yang dipilih)
-    function buildVwBrandLogoSvgDataUrl(sizePx = 512) {
-      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
-        <svg xmlns="http://www.w3.org/2000/svg" width="${sizePx}" height="${sizePx}" viewBox="0 0 512 512">
-          <rect width="512" height="512" rx="112" fill="#fbf6e6"/>
-          <path d="M104 180h46l56 126 52-126h44l52 126 54-126h46l-76 176h-42l-52-122-52 122h-42z" fill="#16a34a"/>
-          <path d="M138 148l74 158 76-158h48l-100 208h-48L90 148z" fill="#15803d" opacity="0.22"/>
-          <text x="256" y="408" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="800" fill="#0f3d1e">vW Digital Pos</text>
-          <path d="M0 442 Q128 418 256 442 T512 442 L512 512 L0 512 Z" fill="#16a34a"/>
-          <path d="M0 462 Q128 442 256 462 T512 462 L512 512 L0 512 Z" fill="#14532d"/>
-        </svg>
-      `)}`;
-    }
-
-    function getVwAppLogoDataUrl() {
-      return buildVwBrandLogoSvgDataUrl(512);
-    }
-
-    function brandLogoImgMarkup(sizePx = 24) {
-      return `<img src="${getVwAppLogoDataUrl()}" alt="vW Digital Pos" style="width:${sizePx}px;height:${sizePx}px;border-radius:6px;object-fit:cover;flex-shrink:0;display:inline-block;" />`;
-    }
-
-    function applyBrandLogosToDom() {
-      const logoSrc = getVwAppLogoDataUrl();
-      const headerLogo = document.getElementById("headerBrandLogoImg");
-      if (headerLogo) headerLogo.src = logoSrc;
-      const authLogo = document.getElementById("authBrandLogoImg");
-      if (authLogo) authLogo.src = logoSrc;
+    function buildModernPosAppIconSvg(sizePx = 512) {
+      return buildVwUploadedLogoSvg(sizePx);
     }
 
     function injectAppManifestAndIcons() {
       try {
-        const iconUrl = getVwAppLogoDataUrl();
+        const iconSvg = buildModernPosAppIconSvg(512);
+        const iconUrl = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(iconSvg);
         const appName = isMasterMode ? "vW Induk" : "vW Digital Pos";
         const startUrl = isMasterMode ? "/?induk=1" : "/?app=klien";
-
-        let iconLink = document.querySelector("link[rel='icon']");
-        if (!iconLink) {
-          iconLink = document.createElement("link");
-          iconLink.rel = "icon";
-          document.head.appendChild(iconLink);
-        }
-        iconLink.href = iconUrl;
 
         let appleLink = document.querySelector("link[rel='apple-touch-icon']");
         if (!appleLink) {
@@ -1861,7 +1923,7 @@
           display: "fullscreen",
           display_override: ["fullscreen", "standalone", "minimal-ui"],
           orientation: "any",
-          background_color: "#fbf6e6",
+          background_color: "#fbf7e8",
           theme_color: "#16a34a",
           icons: [
             { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" },
@@ -1889,10 +1951,7 @@
 
     function tryHideMobileAddressBar() {
       try {
-        const isStandalone = window.matchMedia("(display-mode: fullscreen)").matches ||
-          window.matchMedia("(display-mode: standalone)").matches ||
-          window.navigator.standalone === true;
-        if (!isStandalone) {
+        if (!isStandaloneAppWindow()) {
           setTimeout(() => {
             window.scrollTo(0, 1);
           }, 120);
@@ -2113,7 +2172,7 @@
       renderOrderTicket();
       saveLocalBackup();
       showClientAuthOverlayIfNeeded();
-      alert(`Akun klien "${ownerName}" berhasil dibuat dan aktif.`);
+      openClientStandaloneApp(false);
     }
 
     function handleLoginClientAccount() {
@@ -2159,6 +2218,7 @@
       renderOrderTicket();
       saveLocalBackup();
       showClientAuthOverlayIfNeeded();
+      openClientStandaloneApp(false);
     }
 
     function setElText(id, text) {
@@ -2242,8 +2302,8 @@
       return String(str || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
     }
 
-    function brandLogoSvgMarkup(sizePx = 22) {
-      return brandLogoImgMarkup(sizePx);
+    function brandLogoSvgMarkup(sizePx = 26) {
+      return `<img src="${getVwUploadedLogoDataUrl(128)}" alt="Logo vW Digital Pos" style="width:${sizePx}px;height:${sizePx}px;object-fit:contain;border-radius:6px;flex-shrink:0;" />`;
     }
 
     function svgThumb(bg, accent, label) {
@@ -3068,9 +3128,9 @@
     }
 
     function applyHeaderAndInputsFromState() {
-      applyBrandLogosToDom();
       syncIdentityState();
       ensureDefaultExpiryIfMissing();
+      applyVwLogoToSlots();
       setElText("accountClientName", clientName);
       setElText("accountRoleLabel", clientRole);
       setElText("customerLabel", customerName);
@@ -3442,7 +3502,7 @@
         : `<div class="receipt-item-line"><span>POS</span><span>${rupiah(trx.total)}</span></div>`;
       const qrUrl = generateLocalQrDataUrl(buildReceiptPlainText(trx));
       paper.innerHTML = `
-        <div class="receipt-brand-header"><div class="receipt-brand-row">${brandLogoSvgMarkup(24)}<span class="receipt-brand-name">vW Digital Pos</span></div><div class="receipt-outlet-sub">${trx.outletName || storeName || clientName}</div></div>
+        <div class="receipt-brand-header"><div class="receipt-brand-row">${brandLogoSvgMarkup(28)}<span class="receipt-brand-name">vW Digital Pos</span></div><div class="receipt-outlet-sub">${trx.outletName || storeName || clientName}</div></div>
         <div class="receipt-meta-row"><span>Nomor</span><strong>${trx.receiptNo}</strong></div>
         <div class="receipt-meta-row"><span>Waktu</span><span>${trx.dateStr || ""} ${trx.timeStr || ""}</span></div>
         <div class="receipt-meta-row"><span>Kasir</span><span>${trx.cashierName || kasirNama} (${trx.shift || kasirShift})</span></div>
@@ -3835,21 +3895,24 @@
     }
 
     window.addEventListener("load", () => {
+      applyVwLogoToSlots();
       injectAppManifestAndIcons();
-      applyBrandLogosToDom();
       applyModernEyeIcons();
       applyWalletLogos();
       runAutoRefresh31DaysIfDue(false);
       showClientAuthOverlayIfNeeded();
       applyBoothLockStateUI();
       tryHideMobileAddressBar();
+      if (!isMasterMode && isClientLoggedIn()) {
+        openClientStandaloneApp(false);
+      }
       if (isMasterMode && !getSavedActiveClientId()) {
         openOutletModalWithRenewal();
       }
     });
 
+    applyVwLogoToSlots();
     injectAppManifestAndIcons();
-    applyBrandLogosToDom();
     applyModernEyeIcons();
     loadMasterQueues();
     loadLocalBackup();
