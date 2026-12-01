@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#16a34a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="description" content="vW Digital Pos — Aplikasi Kasir Modern untuk Klien & Pemilik" />
   <title>vW Digital Pos</title>
   <style>
@@ -276,10 +276,28 @@
       display: flex;
       gap: 6px;
       align-items: center;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
     .pass-row-inline input {
-      flex: 1 1 160px;
+      flex: 1 1 130px;
+    }
+    .btn-eye-pin {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: #111827;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-eye-pin:hover {
+      background: #f0fdf4;
+      border-color: #86efac;
     }
     .btn-mini-action {
       padding: 7px 10px;
@@ -291,6 +309,7 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .btn-mini-action.active-saved {
       border-color: #16a34a;
@@ -856,8 +875,31 @@
       .brand-box { padding: 4px 9px 4px 6px; }
       .brand-title { font-size: 14px; }
       .workspace { grid-template-columns: 1fr; min-height: calc(100dvh - 54px); }
-      .sidebar { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 8px; gap: 6px; }
-      .nav-item { width: auto; padding: 8px 10px; min-height: 38px; flex-shrink: 0; }
+      .sidebar {
+        flex-direction: row;
+        align-items: center;
+        min-height: 52px;
+        max-height: 54px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 6px 8px;
+        gap: 6px;
+      }
+      .nav-item {
+        width: auto;
+        height: 36px;
+        min-height: 36px;
+        padding: 0 11px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      .nav-left { flex: 0 0 auto; gap: 6px; }
+      .nav-caret, .sub-menu, .sub-menu.open { display: none !important; }
       .catalog-column { order: 1; padding: 12px; }
       .order-column {
         order: 2; border-right: none; border-top: 2px solid #e5e7eb;
@@ -885,8 +927,8 @@
 
     @media (max-width: 767px) and (orientation: landscape) {
       .workspace { grid-template-columns: minmax(140px, 175px) minmax(210px, 0.92fr) minmax(230px, 1.35fr); }
-      .sidebar { flex-direction: column; overflow-x: visible; border-right: 1px solid var(--border); border-bottom: none; padding: 8px 6px; }
-      .nav-item { width: 100%; min-height: 34px; }
+      .sidebar { flex-direction: column; align-items: stretch; max-height: none; overflow-x: visible; overflow-y: visible; border-right: 1px solid var(--border); border-bottom: none; padding: 8px 6px; }
+      .nav-item { width: 100%; min-height: 34px; height: auto; padding: 9px 10px; }
       .catalog-column { order: unset; }
       .order-column { order: unset; border-top: none; border-right: 1px solid var(--border); padding: 10px; }
       .mobile-cart-banner, .mobile-jump-bar { display: none; }
@@ -952,7 +994,8 @@
         <div class="form-group">
           <label>Sandi / PIN Akun (Wajib Huruf &amp; Angka)</label>
           <div class="pass-row-inline">
-            <input type="text" id="regClientPin" maxlength="16" placeholder="Contoh: Kasir2026" autocomplete="off" />
+            <input type="password" id="regClientPin" maxlength="16" placeholder="Contoh: Kasir2026" autocomplete="off" />
+            <button type="button" class="btn-eye-pin" id="btnEyeRegPin" onclick="togglePinVisibility('regClientPin', 'btnEyeRegPin')" title="Tampilkan / Sembunyikan PIN">👁</button>
             <button type="button" class="btn-mini-action active-saved" id="btnToggleSaveRegPass" onclick="toggleRememberPassFlag()">Simpan Sandi: Aktif</button>
           </div>
         </div>
@@ -969,7 +1012,8 @@
         <div class="form-group">
           <label>Sandi / PIN Akun (Huruf &amp; Angka)</label>
           <div class="pass-row-inline">
-            <input type="text" id="loginClientPin" maxlength="16" placeholder="Contoh: Kasir2026" autocomplete="current-password" />
+            <input type="password" id="loginClientPin" maxlength="16" placeholder="Contoh: Kasir2026" autocomplete="current-password" />
+            <button type="button" class="btn-eye-pin" id="btnEyeLoginPin" onclick="togglePinVisibility('loginClientPin', 'btnEyeLoginPin')" title="Tampilkan / Sembunyikan PIN">👁</button>
             <button type="button" class="btn-mini-action" id="btnSaveLoginPass" onclick="saveLoginPassManual()">Simpan Sandi</button>
           </div>
           <div id="savedPassHint" style="font-size:10.5px;color:#15803d;margin-top:4px;"></div>
@@ -1008,7 +1052,7 @@
           </svg>
         </button>
         <div class="account-profile" onclick="openModal('accountModal')">
-          <img id="accountAvatarImg" class="avatar-circle" src="" alt="Profil" />
+          <img id="accountAvatarImg" class="avatar-circle" src="" alt="Profil Akun Toko" />
           <div class="account-meta">
             <span class="account-name" id="accountClientName">vW Digital Pos</span>
             <span class="account-role" id="accountRoleLabel">Akun Induk vW</span>
@@ -1224,7 +1268,7 @@
           </div>
 
           <div class="form-group">
-            <label>Foto Kasir (Bertahan sampai klik Jam Pulang)</label>
+            <label>Foto Kasir (Terpisah dari Foto Profil Akun Toko • Bertahan sampai klik Jam Pulang)</label>
             <input type="file" id="inputKasirFoto" accept="image/*" onchange="handleKasirPhotoChange(event)" />
           </div>
 
@@ -1420,11 +1464,11 @@
 
   <div class="modal-backdrop" id="accountModal">
     <div class="modal-box">
-      <h3 class="modal-title">Pengaturan Profil Akun</h3>
+      <h3 class="modal-title">Pengaturan Profil Akun Toko</h3>
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px;">
-        <img id="accountProfilePhotoPreview" class="kasir-photo-preview" src="" alt="Foto Profil" />
+        <img id="accountProfilePhotoPreview" class="kasir-photo-preview" src="" alt="Foto Profil Akun Toko" />
         <div style="flex:1;">
-          <label style="display:block;font-size:11px;font-weight:700;color:#14532d;margin-bottom:4px;">Foto Profil Akun</label>
+          <label style="display:block;font-size:11px;font-weight:700;color:#14532d;margin-bottom:4px;">Foto Profil Akun Toko (Terdeteksi di Akun Induk)</label>
           <input type="file" id="inputAccountProfilePhoto" accept="image/*" onchange="handleAccountProfilePhotoChange(event)" />
         </div>
       </div>
@@ -1709,6 +1753,18 @@
     let activeClientId = "";
     let rememberRegPass = true;
 
+    function togglePinVisibility(inputId, btnId) {
+      const inp = document.getElementById(inputId);
+      const btn = document.getElementById(btnId);
+      if (!inp) return;
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      if (btn) {
+        btn.textContent = show ? "🙈" : "👁";
+        btn.title = show ? "Sembunyikan PIN" : "Tampilkan PIN";
+      }
+    }
+
     function injectAppManifestAndIcons() {
       try {
         const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#16a34a"/><path d="M105 345L232 120L302 242L242 345H105Z" fill="#ffffff" opacity="0.95"/><path d="M268 395L395 170L438 248L352 395H268Z" fill="#dcfce7"/></svg>`;
@@ -1729,7 +1785,7 @@
           short_name: appName,
           start_url: startUrl,
           scope: "/",
-          display: "fullscreen",
+          display: "standalone",
           orientation: "any",
           background_color: "#f3f5f4",
           theme_color: "#16a34a",
@@ -1912,11 +1968,13 @@
 
       const initialStore = bizName || `${ownerName} Store`;
       const defaultExpiry = new Date(Date.now() + RETENTION_30_DAYS_MS).toISOString();
+      const defaultAccountAvatar = kasirAvatarDefault(initialStore);
 
       reg[targetId] = {
         id: targetId,
         ownerName,
         storeName: initialStore,
+        accountPhoto: defaultAccountAvatar,
         pin,
         loggedIn: true,
         licenseActive: true,
@@ -1933,7 +1991,9 @@
 
       loadLocalBackup();
       storeName = initialStore;
+      accountPhotoUrl = defaultAccountAvatar;
       kasirNama = ownerName;
+      kasirFotoUrl = kasirAvatarDefault(ownerName);
       clientName = ownerName;
       clientRole = "Akun Klien vW";
       boothLicenseActive = true;
@@ -1974,6 +2034,9 @@
       }
 
       found.loggedIn = true;
+      if (!found.accountPhoto) {
+        found.accountPhoto = kasirAvatarDefault(found.storeName || found.ownerName);
+      }
       reg[found.id] = found;
       saveClientRegistry(reg);
       savePasswordForOwner(found.ownerName, pinInput);
@@ -1982,6 +2045,7 @@
       setSavedActiveClientId(found.id);
 
       loadLocalBackup();
+      if (!accountPhotoUrl) accountPhotoUrl = found.accountPhoto;
       if (!kasirNama) kasirNama = found.ownerName;
       applyHeaderAndInputsFromState();
       renderCategories();
@@ -2179,6 +2243,7 @@
     let clientName = MASTER_ACCOUNT_NAME;
     let clientRole = MASTER_ROLE_LABEL;
     let storeName = MASTER_ACCOUNT_NAME;
+    let accountPhotoUrl = kasirAvatarDefault(MASTER_ACCOUNT_NAME);
     let customerName = "Pelanggan Umum";
 
     let kasirNama = MASTER_ACCOUNT_NAME;
@@ -2201,6 +2266,7 @@
         clientName = MASTER_ACCOUNT_NAME;
         clientRole = MASTER_ROLE_LABEL;
         storeName = MASTER_ACCOUNT_NAME;
+        if (!accountPhotoUrl) accountPhotoUrl = kasirAvatarDefault(MASTER_ACCOUNT_NAME);
         boothLicenseActive = true;
         boothExpiresAt = null;
       } else {
@@ -2208,6 +2274,11 @@
         if (acc) {
           if (!storeName || storeName === MASTER_ACCOUNT_NAME) {
             storeName = acc.storeName || `${acc.ownerName} Store`;
+          }
+          if (acc.accountPhoto) {
+            accountPhotoUrl = acc.accountPhoto;
+          } else if (!accountPhotoUrl) {
+            accountPhotoUrl = kasirAvatarDefault(storeName || acc.ownerName);
           }
           clientName = acc.ownerName || "Akun Klien vW";
           clientRole = "Akun Klien vW";
@@ -2219,6 +2290,7 @@
           clientName = "Akun Klien vW";
           clientRole = "Akun Klien vW";
           if (!storeName || storeName === MASTER_ACCOUNT_NAME) storeName = "Gerai Klien";
+          if (!accountPhotoUrl) accountPhotoUrl = kasirAvatarDefault(storeName);
         }
       }
     }
@@ -2408,12 +2480,14 @@
       const acc = !isMasterMode ? getClientAccountById(activeClientId) : null;
       const clientLabel = isMasterMode ? MASTER_ACCOUNT_NAME : (acc?.ownerName || clientName);
       const cid = isMasterMode ? "MASTER" : (activeClientId || "klien-umum");
+      const tokoAvatar = accountPhotoUrl || acc?.accountPhoto || kasirAvatarDefault(storeName || clientLabel);
 
       const reqItem = {
         id: "ren-" + Date.now(),
         client_id: cid,
         owner_name: clientLabel,
         store_name: storeName,
+        account_photo: tokoAvatar,
         package_id: chosen.id,
         package_title: chosen.title,
         months: chosen.months,
@@ -2433,7 +2507,7 @@
       saveLocalBackup();
       renderClientRenewalStatusTable();
       if (canAccessMasterPanel()) renderPendingRenewalRequests();
-      alert(`Pengajuan ${chosen.title} (${selectedRenewalChannel} • ${rupiah(chosen.finalPrice)}) untuk "${clientLabel}" tercatat.`);
+      alert(`Pengajuan ${chosen.title} (${selectedRenewalChannel} • ${rupiah(chosen.finalPrice)}) untuk toko "${storeName}" tercatat.`);
     }
 
     async function approveRenewalRequest(reqId) {
@@ -2527,16 +2601,29 @@
       box.innerHTML = `
         <table class="data-table">
           <thead>
-            <tr><th>Akun</th><th>Paket</th><th>Nominal</th><th>Status &amp; Aksi</th></tr>
+            <tr><th>Profil Toko &amp; Akun</th><th>Paket</th><th>Nominal</th><th>Status &amp; Aksi</th></tr>
           </thead>
           <tbody>
             ${renewalRequests.slice(0, 20).map(r => {
               const approved = r.status === "APPROVED";
+              const reg = getClientRegistry();
+              const regPhoto = r.client_id && reg[r.client_id]?.accountPhoto;
+              const tokoFoto = r.account_photo || regPhoto || kasirAvatarDefault(r.store_name || r.owner_name || "T");
+              const tokoNama = r.store_name || (r.client_id && reg[r.client_id]?.storeName) || "-";
               const actionHtml = approved
                 ? `<span class="status-badge-success">Sukses</span>`
                 : `<button type="button" class="btn-confirm" ${isApprovingRenewal ? "disabled" : ""} style="padding:4px 8px;font-size:10.5px;" onclick="approveRenewalRequest('${r.id}')">Setujui</button>`;
               return `<tr>
-                <td><strong>${r.owner_name || r.client_id}</strong><br><span style="font-size:10px;color:#6b7280;">${r.channel}</span></td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:7px;">
+                    <img src="${tokoFoto}" alt="Foto Toko" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid #86efac;flex-shrink:0;" />
+                    <div>
+                      <strong>${tokoNama}</strong>
+                      <div style="font-size:10px;color:#374151;">Akun: ${r.owner_name || r.client_id}</div>
+                      <div style="font-size:10px;color:#6b7280;">${r.channel}</div>
+                    </div>
+                  </div>
+                </td>
                 <td>${r.package_title}</td>
                 <td>${rupiah(r.amount_paid)}</td>
                 <td>${actionHtml}</td>
@@ -2719,7 +2806,7 @@
         localStorage.setItem(getCurrentStorageKey(), JSON.stringify({
           isMasterMode, activeClientId, boothLicenseActive, boothExpiresAt, renewalSuccessFlag,
           lastAutoRefreshAt, hasUsedFirstYearDiscount,
-          storeName,
+          storeName, accountPhotoUrl,
           taxRate, clientName, clientRole, customerName, kasirNama, kasirFotoUrl, kasirShift,
           lockedOpeningCash, diningIndex, products, orderItems,
           savedOrders: savedOrders.slice(0, 50),
@@ -2734,6 +2821,7 @@
       isMasterMode = isMasterModeActive();
       activeClientId = isMasterMode ? "" : getSavedActiveClientId();
       storeName = isMasterMode ? MASTER_ACCOUNT_NAME : "Gerai Klien";
+      accountPhotoUrl = kasirAvatarDefault(storeName);
       renewalSuccessFlag = false;
       lastAutoRefreshAt = Date.now();
 
@@ -2741,6 +2829,7 @@
         const acc = getClientAccountById(activeClientId);
         if (acc) {
           storeName = acc.storeName || `${acc.ownerName} Store`;
+          if (acc.accountPhoto) accountPhotoUrl = acc.accountPhoto;
           boothLicenseActive = acc.licenseActive !== false;
           if (acc.expiresAt) boothExpiresAt = acc.expiresAt;
           renewalSuccessFlag = Boolean(acc.renewalSuccess);
@@ -2758,6 +2847,7 @@
         if (typeof d.lastAutoRefreshAt === "number") lastAutoRefreshAt = d.lastAutoRefreshAt;
         if (typeof d.hasUsedFirstYearDiscount === "boolean") hasUsedFirstYearDiscount = d.hasUsedFirstYearDiscount;
         if (d.storeName) storeName = isMasterMode ? MASTER_ACCOUNT_NAME : d.storeName;
+        if (d.accountPhotoUrl) accountPhotoUrl = d.accountPhotoUrl;
         if (typeof d.taxRate === "number") taxRate = d.taxRate;
         if (typeof d.customerName === "string" && d.customerName) customerName = d.customerName;
         if (typeof d.kasirNama === "string") kasirNama = d.kasirNama;
@@ -2873,6 +2963,7 @@
         }
       }
 
+      if (!accountPhotoUrl) accountPhotoUrl = kasirAvatarDefault(storeName || clientName);
       if (!kasirFotoUrl) kasirFotoUrl = kasirAvatarDefault(kasirNama || clientName);
       renderKasirPhoto();
       renderAttendanceLog();
@@ -3297,7 +3388,7 @@
         setElValue("inputAccountStorePreview", storeName);
         setElValue("inputClientRole", clientRole);
         const accPrev = document.getElementById("accountProfilePhotoPreview");
-        if (accPrev) accPrev.src = kasirFotoUrl || kasirAvatarDefault(clientName);
+        if (accPrev) accPrev.src = accountPhotoUrl || kasirAvatarDefault(storeName || clientName);
       }
       if (id === "outletModal") {
         document.getElementById("expiredLockOverlay")?.classList.remove("active");
@@ -3322,7 +3413,14 @@
       if (!file) return;
       const compressed = await compressImageFile(file, 240, 0.8);
       if (compressed) {
-        kasirFotoUrl = compressed;
+        accountPhotoUrl = compressed;
+        if (!isMasterMode && activeClientId) {
+          const reg = getClientRegistry();
+          if (reg[activeClientId]) {
+            reg[activeClientId].accountPhoto = compressed;
+            saveClientRegistry(reg);
+          }
+        }
         const accPrev = document.getElementById("accountProfilePhotoPreview");
         if (accPrev) accPrev.src = compressed;
         renderKasirPhoto();
@@ -3438,11 +3536,14 @@
     }
 
     function renderKasirPhoto() {
-      const avatarSrc = kasirFotoUrl || kasirAvatarDefault(kasirNama || clientName);
+      const kasirAvatarSrc = kasirFotoUrl || kasirAvatarDefault(kasirNama || clientName);
+      const accountAvatarSrc = accountPhotoUrl || kasirAvatarDefault(storeName || clientName);
       const img = document.getElementById("kasirPhotoImg");
-      if (img) img.src = avatarSrc;
+      if (img) img.src = kasirAvatarSrc;
       const topAv = document.getElementById("accountAvatarImg");
-      if (topAv) topAv.src = avatarSrc;
+      if (topAv) topAv.src = accountAvatarSrc;
+      const accPrev = document.getElementById("accountProfilePhotoPreview");
+      if (accPrev) accPrev.src = accountAvatarSrc;
     }
 
     function renderAttendanceLog() {
