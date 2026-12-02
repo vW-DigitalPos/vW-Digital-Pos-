@@ -665,11 +665,42 @@
       box-shadow: var(--shadow-3d-md);
     }
 
+    .product-card-actions {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
     .product-edit-btn {
-      margin-top: 6px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border);
+      padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border);
       background: var(--cream-card); color: var(--text-main); font-size: 10.5px; font-weight: 700; cursor: pointer;
     }
     .product-edit-btn:hover { border-color: var(--green); background: var(--soft-green-bg); color: var(--green-dark); }
+
+    .product-delete-icon-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid #fecaca;
+      background: #fff5f5;
+      color: #dc2626;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .product-delete-icon-btn:hover {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #b91c1c;
+    }
+    .product-delete-icon-btn svg {
+      width: 12.5px;
+      height: 12.5px;
+    }
 
     .product-img {
       width: 60px; height: 50px; object-fit: cover; border-radius: 9px; margin-bottom: 6px;
@@ -705,6 +736,28 @@
       padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
       background: var(--cream-card); color: var(--green-dark); font-size: 11.5px; font-weight: 700; cursor: pointer; flex-shrink: 0; white-space: nowrap;
       box-shadow: 0 2px 0 rgba(15, 76, 44, 0.06);
+    }
+
+    .btn-delete-danger {
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid #fecaca;
+      background: #fff5f5;
+      color: #dc2626;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-delete-danger:hover {
+      background: #fee2e2;
+      border-color: #ef4444;
+    }
+    .btn-delete-danger svg {
+      width: 14px;
+      height: 14px;
     }
 
     .data-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
@@ -1035,16 +1088,8 @@
       font-size: 11.5px;
     }
 
-    .cloud-sync-box {
-      margin-top: 10px;
-      border: 1px solid #86efac;
-      background: #f0fdf4;
-      border-radius: 12px;
-      padding: 11px;
-      font-size: 11.5px;
-    }
-
-    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .modal-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .modal-footer-right { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-left: auto; }
     .btn-cancel {
       padding: 8px 12px; border-radius: 9px; border: 1px solid var(--border);
       background: #ffffff; color: var(--text-main); font-size: 12px; font-weight: 600; cursor: pointer;
@@ -1414,7 +1459,7 @@
           <span class="nav-caret">⌄</span>
         </button>
         <div class="sub-menu" id="sub-pengaturan">
-          <button type="button" class="sub-btn" onclick="openModal('accountModal')">Akun, Sinkron &amp; Foto</button>
+          <button type="button" class="sub-btn" onclick="openModal('accountModal')">Akun &amp; Foto Profil</button>
           <button type="button" class="sub-btn" onclick="openOutletModalWithRenewal()">PB1, Toko &amp; Masa Aktif</button>
         </div>
 
@@ -1673,8 +1718,10 @@
         <input type="text" id="variantNoteInput" placeholder="Opsional" />
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn-cancel" onclick="closeModal('variantModal')">Batal</button>
-        <button type="button" class="btn-confirm" onclick="confirmAddVariantItem()">Tambahkan</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn-cancel" onclick="closeModal('variantModal')">Batal</button>
+          <button type="button" class="btn-confirm" onclick="confirmAddVariantItem()">Tambahkan</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1720,8 +1767,10 @@
         <input type="text" id="payModalChange" readonly />
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn-cancel" onclick="closeModal('paymentModal')">Batal</button>
-        <button type="button" class="btn-confirm" id="btnConfirmPay" onclick="confirmPayment()">Selesaikan</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn-cancel" onclick="closeModal('paymentModal')">Batal</button>
+          <button type="button" class="btn-confirm" id="btnConfirmPay" onclick="confirmPayment()">Selesaikan</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1731,16 +1780,18 @@
       <h3 class="modal-title">Struk Pembayaran</h3>
       <div class="receipt-paper" id="receiptPaperContent"></div>
       <div class="modal-footer">
-        <button type="button" class="btn-cancel" onclick="copyReceiptText()">Salin Teks</button>
-        <button type="button" class="btn-cancel" onclick="closeModal('receiptModal')">Tutup</button>
-        <button type="button" class="btn-confirm" onclick="window.print()">Cetak</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn-cancel" onclick="copyReceiptText()">Salin Teks</button>
+          <button type="button" class="btn-cancel" onclick="closeModal('receiptModal')">Tutup</button>
+          <button type="button" class="btn-confirm" onclick="window.print()">Cetak</button>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="modal-backdrop" id="accountModal">
     <div class="modal-box">
-      <h3 class="modal-title">Pengaturan Profil Akun Toko &amp; Sinkronisasi</h3>
+      <h3 class="modal-title">Pengaturan Profil Akun Toko</h3>
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;background:var(--soft-green-bg);border:1px solid #ccebd8;border-radius:10px;padding:10px;">
         <img id="accountProfilePhotoPreview" class="kasir-photo-preview" src="" alt="Foto Profil Akun Toko" />
         <div style="flex:1;">
@@ -1771,26 +1822,16 @@
         </div>
       </div>
 
-      <div class="cloud-sync-box">
-        <div style="font-weight:800;color:#14532d;">Sinkronisasi Otomatis Perangkat A → B via Akun</div>
-        <div style="font-size:11px;color:#374151;margin-top:2px;">
-          Klien cukup <strong>Masuk Akun</strong> dengan nama &amp; sandi yang sama di perangkat baru—data menu, stok, riwayat, dan kas otomatis ikut terambil.
-        </div>
-        <div style="margin-top:8px;">
-          <button type="button" class="btn-confirm" style="padding:6px 12px;font-size:11.5px;" onclick="handleRefreshAction()">
-            Sinkronkan Data Akun Sekarang
-          </button>
-        </div>
-      </div>
-
       <div id="clientAccountSessionInfo" style="display:none;background:var(--soft-green-bg);border:1px solid #ccebd8;border-radius:8px;padding:8px 10px;font-size:11.5px;margin-top:8px;">
         <div>Akun Klien Aktif: <strong id="activeClientOwnerLabel">-</strong></div>
-        <div style="font-size:11px;color:#4b5563;margin-top:2px;">Tetap masuk otomatis saat berpindah aplikasi sampai klik Tutup Shift.</div>
+        <div style="font-size:11px;color:#4b5563;margin-top:2px;">Data tersimpan otomatis ke akun dan ikut saat login di perangkat lain.</div>
         <button type="button" class="client-link-btn" style="margin-top:6px;" onclick="openClientStandaloneApp()">Buka Mode Aplikasi (Tanpa Bar URL)</button>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn-cancel" onclick="closeModal('accountModal')">Tutup</button>
-        <button type="button" class="btn-confirm" onclick="saveAccountSettings()">Simpan</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn-cancel" onclick="closeModal('accountModal')">Tutup</button>
+          <button type="button" class="btn-confirm" onclick="saveAccountSettings()">Simpan</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1908,8 +1949,10 @@
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn-cancel" onclick="closeModal('outletModal')">Tutup</button>
-        <button type="button" class="btn-confirm" onclick="saveOutletSettings()">Simpan PB1</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn-cancel" onclick="closeModal('outletModal')">Tutup</button>
+          <button type="button" class="btn-confirm" onclick="saveOutletSettings()">Simpan PB1</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1922,8 +1965,10 @@
         <input type="text" id="inputCustomerName" value="Pelanggan Umum" />
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn-cancel" onclick="closeModal('customerModal')">Batal</button>
-        <button type="button" class="btn-confirm" onclick="saveCustomerName()">Simpan</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn-cancel" onclick="closeModal('customerModal')">Batal</button>
+          <button type="button" class="btn-confirm" onclick="saveCustomerName()">Simpan</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1960,8 +2005,10 @@
         <img id="newProdPhotoPreview" class="prod-thumb-preview" src="" alt="" style="display:none;" />
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn-cancel" onclick="closeModal('productModal')">Batal</button>
-        <button type="button" class="btn-confirm" onclick="addNewProduct()">Simpan</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn-cancel" onclick="closeModal('productModal')">Batal</button>
+          <button type="button" class="btn-confirm" onclick="addNewProduct()">Simpan</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1999,8 +2046,16 @@
         <img id="editProdPhotoPreview" class="prod-thumb-preview" src="" alt="" />
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn-cancel" onclick="closeModal('editProductModal')">Batal</button>
-        <button type="button" class="btn-confirm" onclick="saveEditedProduct()">Simpan</button>
+        <button type="button" class="btn-delete-danger" onclick="deleteProductFromEditModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+          </svg>
+          <span>Hapus Menu</span>
+        </button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn-cancel" onclick="closeModal('editProductModal')">Batal</button>
+          <button type="button" class="btn-confirm" onclick="saveEditedProduct()">Simpan</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2010,8 +2065,10 @@
       <h3 class="modal-title">Tutup Shift</h3>
       <p class="modal-desc">Menutup shift akan mengosongkan pesanan aktif, mereset sesi kasir/login klien saat ini, dan meminta login kembali untuk sesi berikutnya.</p>
       <div class="modal-footer">
-        <button type="button" class="btn-cancel" onclick="closeModal('closeOutletModal')">Batal</button>
-        <button type="button" class="btn-confirm" onclick="confirmCloseOutlet()">Ya, Tutup Shift</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn-cancel" onclick="closeModal('closeOutletModal')">Batal</button>
+          <button type="button" class="btn-confirm" onclick="confirmCloseOutlet()">Ya, Tutup Shift</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2077,6 +2134,10 @@
         return acc.pinHash === simpleHashPin(cleanPin);
       }
       return String(acc.pin || "") === cleanPin;
+    }
+
+    function getTrashIconSvgMarkup() {
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
     }
 
     const RETENTION_30_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
@@ -2605,6 +2666,19 @@
       }
     }
 
+    async function hydrateClientRegistryFromCloud() {
+      if (!supabaseClient) return getClientRegistry();
+      const reg = getClientRegistry();
+      const remoteDir = await pullSnapshotFromSupabase("vw_pos_state", CLIENTS_DIRECTORY_SCOPE_KEY);
+      if (remoteDir?.data?.clients && typeof remoteDir.data.clients === "object") {
+        Object.keys(remoteDir.data.clients).forEach(cid => {
+          reg[cid] = { ...(reg[cid] || {}), ...remoteDir.data.clients[cid] };
+        });
+        saveClientRegistry(reg, false);
+      }
+      return reg;
+    }
+
     function getSavedPasswordsMap() {
       try {
         const raw = localStorage.getItem(SAVED_PASSWORDS_KEY);
@@ -2749,7 +2823,7 @@
         return alert("Sandi / PIN wajib minimal 4 karakter dan mengandung huruf serta angka (contoh: Kasir2026).");
       }
 
-      const reg = getClientRegistry();
+      const reg = await hydrateClientRegistryFromCloud();
       const normalizedKey = ownerName.toLowerCase();
       let targetId = "klien-" + normalizedKey.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       if (!targetId || targetId === "klien-") targetId = "klien-" + Date.now();
@@ -2815,21 +2889,10 @@
         return alert("Sandi harus terdiri dari gabungan huruf dan angka.");
       }
 
-      const reg = getClientRegistry();
-      let found = Object.values(reg).find(
+      const reg = await hydrateClientRegistryFromCloud();
+      const found = Object.values(reg).find(
         item => (item.ownerName || "").trim().toLowerCase() === ownerInput.toLowerCase()
       );
-
-      if (!found && supabaseClient) {
-        const remoteDir = await pullSnapshotFromSupabase("vw_pos_state", CLIENTS_DIRECTORY_SCOPE_KEY);
-        if (remoteDir?.data?.clients && typeof remoteDir.data.clients === "object") {
-          Object.assign(reg, remoteDir.data.clients);
-          saveClientRegistry(reg, false);
-          found = Object.values(reg).find(
-            item => (item.ownerName || "").trim().toLowerCase() === ownerInput.toLowerCase()
-          );
-        }
-      }
 
       if (!found) {
         return alert("Akun klien tidak ditemukan. Silakan buat akun terlebih dahulu.");
@@ -3239,7 +3302,7 @@
       if (d.kasirShift) kasirShift = d.kasirShift;
       if (typeof d.lockedOpeningCash === "number") lockedOpeningCash = d.lockedOpeningCash;
       if (typeof d.diningIndex === "number") diningIndex = d.diningIndex;
-      if (Array.isArray(d.products) && d.products.length) products = d.products;
+      if (Array.isArray(d.products)) products = d.products;
       if (Array.isArray(d.orderItems)) orderItems = d.orderItems;
       if (Array.isArray(d.savedOrders)) savedOrders = d.savedOrders;
       if (Array.isArray(d.salesHistory)) salesHistory = d.salesHistory;
@@ -4067,15 +4130,13 @@
 
       if (supabaseClient) {
         try {
-          if (isMasterMode) {
-            const remoteDir = await pullSnapshotFromSupabase("vw_pos_state", CLIENTS_DIRECTORY_SCOPE_KEY);
-            if (remoteDir?.data?.clients && typeof remoteDir.data.clients === "object") {
-              const localReg = getClientRegistry();
-              Object.keys(remoteDir.data.clients).forEach(cid => {
-                localReg[cid] = { ...(localReg[cid] || {}), ...remoteDir.data.clients[cid] };
-              });
-              saveClientRegistry(localReg, false);
-            }
+          const remoteDir = await pullSnapshotFromSupabase("vw_pos_state", CLIENTS_DIRECTORY_SCOPE_KEY);
+          if (remoteDir?.data?.clients && typeof remoteDir.data.clients === "object") {
+            const localReg = getClientRegistry();
+            Object.keys(remoteDir.data.clients).forEach(cid => {
+              localReg[cid] = { ...(localReg[cid] || {}), ...remoteDir.data.clients[cid] };
+            });
+            saveClientRegistry(localReg, false);
           }
 
           const remoteState = await pullSnapshotFromSupabase("vw_pos_state", getCurrentStorageKey());
@@ -4178,10 +4239,40 @@
             <div class="product-name">${p.name}</div>
             <div class="product-price">${rupiah(p.price)}</div>
             <div class="product-stock-tag${lowStockClass}">Stok: ${stockNum}</div>
-            <button type="button" class="product-edit-btn" onclick="openEditProductModal(event, '${p.id}')">Sunting</button>
+            <div class="product-card-actions">
+              <button type="button" class="product-edit-btn" onclick="openEditProductModal(event, '${p.id}')">Sunting</button>
+              <button type="button" class="product-delete-icon-btn" onclick="deleteProductById(event, '${p.id}')" title="Hapus Menu" aria-label="Hapus Menu">${getTrashIconSvgMarkup()}</button>
+            </div>
           </div>
         `;
       }).join("") + `<div class="add-product-card" onclick="openModal('productModal')" title="Tambah Produk">+</div>`;
+    }
+
+    function deleteProductById(event, prodId) {
+      event?.stopPropagation();
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
+      const prod = products.find(p => p.id === prodId);
+      if (!prod) return;
+      if (!confirm(`Hapus menu "${prod.name}" dari daftar?`)) return;
+      products = products.filter(p => p.id !== prodId);
+      saveLocalBackup();
+      renderCategories();
+      renderProducts();
+      refreshSecondaryTables();
+    }
+
+    function deleteProductFromEditModal() {
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
+      const prodId = document.getElementById("editProdId")?.value || "";
+      const prod = products.find(p => p.id === prodId);
+      if (!prod) return;
+      if (!confirm(`Hapus menu "${prod.name}" dari daftar?`)) return;
+      products = products.filter(p => p.id !== prodId);
+      saveLocalBackup();
+      closeModal("editProductModal");
+      renderCategories();
+      renderProducts();
+      refreshSecondaryTables();
     }
 
     async function previewNewProductPhoto(event) {
@@ -4615,53 +4706,55 @@
       if (!name || price <= 0) return alert("Nama produk dan harga wajib diisi.");
       let imgSrc = svgThumb("#eefaf2", "#15803d", name.slice(0, 6).toUpperCase());
       if (photoFile) { const c = await compressImageFile(photoFile); if (c) imgSrc = c; }
-      products.unshift({ id: "p-" + Date.now(), name, cat, price, stock, createdAt: Date.now(), isCustomAdded: true, img: imgSrc });
+      products.push({ id: "p-" + Date.now(), name, cat, price, stock, isCustomAdded: true, createdAt: Date.now(), img: imgSrc });
       setElValue("newProdName", ""); setElValue("newProdPrice", ""); setElValue("newProdStock", "25"); setElValue("newProdPhotoFile", "");
       const prev = document.getElementById("newProdPhotoPreview");
       if (prev) { prev.style.display = "none"; prev.src = ""; }
-      saveLocalBackup(); closeModal("productModal");
-      renderCategories(); renderProducts(); refreshSecondaryTables();
+      saveLocalBackup(); closeModal("productModal"); renderCategories(); renderProducts(); refreshSecondaryTables();
     }
 
     function syncKasirNama() {
-      kasirNama = document.getElementById("inputKasirNama")?.value || "";
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
+      kasirNama = (document.getElementById("inputKasirNama")?.value || "").trim();
       setElText("shiftKasirName", kasirNama || "Belum ada kasir aktif");
       renderKasirPhoto(); saveLocalBackup();
-    }
-
-    function renderKasirPhoto() {
-      const topAvatar = document.getElementById("accountAvatarImg");
-      const absensiAvatar = document.getElementById("kasirPhotoImg");
-      const effectiveAccountPhoto = accountPhotoUrl || (isMasterMode ? getPersistedMasterAvatar() : kasirAvatarDefault(storeName || clientName));
-      if (topAvatar) topAvatar.src = effectiveAccountPhoto;
-      if (absensiAvatar) absensiAvatar.src = kasirFotoUrl || kasirAvatarDefault(kasirNama || clientName);
     }
 
     async function handleKasirPhotoChange(event) {
       if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
       const file = event.target.files?.[0];
       if (!file) return;
-      const compressed = await compressImageFile(file, 220, 0.72);
-      if (compressed) {
-        kasirFotoUrl = compressed;
-        renderKasirPhoto();
-        saveLocalBackup();
+      const compressed = await compressImageFile(file);
+      if (compressed) { kasirFotoUrl = compressed; renderKasirPhoto(); saveLocalBackup(); }
+    }
+
+    function renderKasirPhoto() {
+      const topAvatar = document.getElementById("accountAvatarImg");
+      const absensiPhoto = document.getElementById("kasirPhotoImg");
+      const accModalPhoto = document.getElementById("accountProfilePhotoPreview");
+      if (topAvatar) {
+        topAvatar.src = accountPhotoUrl || (isMasterMode ? getPersistedMasterAvatar() : kasirAvatarDefault(storeName || clientName));
+      }
+      if (absensiPhoto) absensiPhoto.src = kasirFotoUrl || kasirAvatarDefault(kasirNama || clientName);
+      if (accModalPhoto) {
+        accModalPhoto.src = accountPhotoUrl || (isMasterMode ? getPersistedMasterAvatar() : kasirAvatarDefault(storeName || clientName));
       }
     }
 
     function syncShiftPilihan() {
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
       kasirShift = document.getElementById("selectShiftKasir")?.value || "Pagi";
-      setElText("activeShiftDisplay", kasirShift);
-      saveLocalBackup();
+      setElText("activeShiftDisplay", kasirShift); saveLocalBackup();
     }
 
     async function catatAbsensi() {
       if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
       const nowObj = new Date();
-      const jam = nowObj.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       attendanceRecords.unshift({
         nama: kasirNama || "-", toko: storeName || "-", foto: kasirFotoUrl, shift: kasirShift,
-        jenis: "Istirahat / Izin", openingCash: lockedOpeningCash, jam, timestamp: nowObj.getTime()
+        jenis: "Istirahat / Izin", openingCash: lockedOpeningCash,
+        jam: nowObj.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+        timestamp: nowObj.getTime()
       });
       renderAttendanceLog(); saveLocalBackup();
     }
@@ -4669,156 +4762,141 @@
     async function catatJamPulang() {
       if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
       const nowObj = new Date();
-      const jam = nowObj.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       attendanceRecords.unshift({
         nama: kasirNama || "-", toko: storeName || "-", foto: kasirFotoUrl, shift: kasirShift,
-        jenis: "Jam Pulang", openingCash: lockedOpeningCash, jam, timestamp: nowObj.getTime()
+        jenis: "Jam Pulang", openingCash: lockedOpeningCash,
+        jam: nowObj.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+        timestamp: nowObj.getTime()
       });
-      renderAttendanceLog(); saveLocalBackup();
+      kasirNama = "";
+      kasirFotoUrl = kasirAvatarDefault("Kasir");
+      setElValue("inputKasirNama", "");
+      setElText("shiftKasirName", "Belum ada kasir aktif");
+      renderKasirPhoto(); renderAttendanceLog(); saveLocalBackup();
     }
 
     function renderAttendanceLog() {
-      const box = document.getElementById("absensiLog");
-      if (!box) return;
-      if (!attendanceRecords.length) { box.innerHTML = `<div style="color:#9ca3af;">Belum ada catatan absensi shift.</div>`; return; }
-      box.innerHTML = `<table class="data-table"><thead><tr><th>Kasir</th><th>Toko</th><th>Shift</th><th>Status</th><th>Kas Awal</th><th>Jam</th></tr></thead><tbody>${attendanceRecords.slice(0, 30).map(r => `<tr><td><div style="display:flex;align-items:center;gap:6px;"><img src="${r.foto || kasirAvatarDefault(r.nama)}" style="width:24px;height:24px;border-radius:50%;object-fit:cover;flex-shrink:0;" alt="Kasir" /><span><strong>${r.nama}</strong></span></div></td><td>${r.toko || "-"}</td><td>${r.shift}</td><td>${r.jenis}</td><td>${rupiah(r.openingCash || 0)}</td><td>${r.jam}</td></tr>`).join("")}</tbody></table>`;
+      const logEl = document.getElementById("absensiLog");
+      if (!logEl) return;
+      if (!attendanceRecords.length) { logEl.innerHTML = `<div style="color:#6b7280;">Belum ada catatan absensi (30 hari).</div>`; return; }
+      logEl.innerHTML = `<table class="data-table"><thead><tr><th>Foto</th><th>Kasir</th><th>Toko</th><th>Shift</th><th>Kas Awal</th><th>Status</th><th>Jam</th></tr></thead><tbody>${attendanceRecords.slice(0, 20).map(r => `<tr><td><img src="${r.foto || kasirAvatarDefault(r.nama)}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;" alt="" /></td><td><strong>${r.nama}</strong></td><td>${r.toko || "-"}</td><td>${r.shift}</td><td>${rupiah(r.openingCash ?? lockedOpeningCash)}</td><td>${r.jenis}</td><td>${r.jam}</td></tr>`).join("")}</tbody></table>`;
     }
 
-    function refreshSecondaryTables() {
-      const hBody = document.getElementById("historyTableBody");
-      if (hBody) {
-        hBody.innerHTML = salesHistory.length
-          ? salesHistory.slice(0, 60).map((h, i) => `<tr><td><strong>${h.receiptNo}</strong></td><td>${h.dateStr || ""} ${h.timeStr || ""}</td><td>${h.customerName}</td><td>${rupiah(h.total)}</td><td><button type="button" class="btn-back-pos" onclick="openReceiptByIndex(${i})">Struk &amp; QR</button></td></tr>`).join("")
-          : `<tr><td colspan="5" style="text-align:center;color:#9ca3af;">Belum ada transaksi dalam 30 hari terakhir</td></tr>`;
-      }
-      const sBody = document.getElementById("stockTableBody");
-      if (sBody) {
-        sBody.innerHTML = products.map((p, idx) => {
-          const st = Number(p.stock || 0);
-          return `<tr><td><strong>${p.name}</strong></td><td>${p.cat}</td><td>${rupiah(p.price)}</td><td class="${st < 10 ? "stock-low-text" : ""}">${st}</td><td><button type="button" class="btn-back-pos" onclick="adjustStock(${idx}, 5)">+5</button> <button type="button" class="btn-back-pos" onclick="adjustStock(${idx}, -1)">-1</button></td></tr>`;
-        }).join("");
-      }
-      const iBody = document.getElementById("ingredientStockBody");
-      if (iBody) {
-        iBody.innerHTML = dbIngredients.length
-          ? dbIngredients.map(g => { const low = Number(g.stock_qty || 0) <= Number(g.min_qty || 0); return `<tr><td><strong>${g.name}</strong></td><td class="${low ? "stock-low-text" : ""}">${g.stock_qty} ${g.unit}</td><td>${g.min_qty} ${g.unit}</td></tr>`; }).join("")
-          : `<tr><td colspan="3" style="color:#9ca3af;">Bahan baku siap dipakai</td></tr>`;
-      }
-
-      const cashSum = computeCashSummary30Days();
-      const totalOmzet = salesHistory.reduce((s, h) => s + Number(h.total || 0), 0);
-      setElText("keuanganOmzet", rupiah(totalOmzet));
-      setElText("keuanganKasKeluar", rupiah(cashSum.kasKeluar));
-      setElText("keuanganKasAkhir", rupiah(cashSum.kasAkhir));
-      setElText("keuanganCount", String(salesHistory.length));
-
-      const expCompact = document.getElementById("expenseListCompact");
-      if (expCompact) {
-        expCompact.innerHTML = shiftExpenses.length
-          ? shiftExpenses.slice(0, 8).map(e => `<div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0;border-bottom:1px dashed #e7e1d1;"><span>${e.dateStr || ""} ${e.timeStr || ""} • ${e.note}</span><strong style="color:#dc2626;">-${rupiah(e.amount)}</strong></div>`).join("")
-          : `<div style="font-size:11px;color:#8c9991;">Belum ada kas keluar tercatat.</div>`;
-      }
-
-      ["Pagi", "Siang", "Malam"].forEach(sh => {
-        const sumSh = salesHistory.filter(h => (h.shift || "Pagi") === sh).reduce((s, h) => s + Number(h.total || 0), 0);
-        setElText("omzetShift" + sh, rupiah(sumSh));
-      });
-      renderReportByPeriod();
-    }
-
-    function adjustStock(idx, delta) {
-      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
-      if (!products[idx]) return;
-      products[idx].stock = Math.max(0, Number(products[idx].stock || 0) + delta);
-      saveLocalBackup(); renderProducts(); refreshSecondaryTables();
-    }
-
-    function selectReportPeriod(period) {
-      activeReportPeriod = period;
-      ["hari", "minggu", "bulan"].forEach(p => document.getElementById("tab-" + p)?.classList.toggle("active", p === period));
-      renderReportByPeriod();
-    }
-
-    function renderReportByPeriod() {
-      const box = document.getElementById("laporanDetailBox");
-      if (!box) return;
-      const now = Date.now();
-      const days = activeReportPeriod === "hari" ? 1 : (activeReportPeriod === "minggu" ? 7 : 30);
-      const filtered = salesHistory.filter(h => (now - (h.timestamp || now)) <= days * 86400000);
-      const gross = filtered.reduce((s, h) => s + Number(h.total || 0), 0);
-      const tax = filtered.reduce((s, h) => s + Number(h.tax || 0), 0);
-      const cashSum = computeCashSummary30Days();
-
-      setElText("rekapanKasAwal", rupiah(cashSum.kasAwal));
-      setElText("rekapanTunaiMasuk", rupiah(cashSum.tunaiMasuk));
-      setElText("rekapanKembalian", rupiah(cashSum.kembalian));
-      setElText("rekapanKasKeluar", rupiah(cashSum.kasKeluar));
-      setElText("rekapanKasAkhir", rupiah(cashSum.kasAkhir));
-      setElText("lapOutletName", storeName || clientName);
-      setElText("lapGross", rupiah(gross));
-      setElText("lapTax", rupiah(tax));
-
-      box.innerHTML = `
-        <div class="report-card-box">
-          <div>Periode: <strong>${activeReportPeriod === "hari" ? "Hari Ini" : (activeReportPeriod === "minggu" ? "7 Hari Terakhir" : "30 Hari Terakhir")}</strong></div>
-          <div>Transaksi: <strong>${filtered.length}</strong> • Omzet: <strong>${rupiah(gross)}</strong> • PB1: <strong>${rupiah(tax)}</strong> • Kas Keluar: <strong style="color:#dc2626;">${rupiah(cashSum.kasKeluar)}</strong> • Kas Akhir: <strong>${rupiah(cashSum.kasAkhir)}</strong></div>
-        </div>
-        ${filtered.length
-          ? `<table class="data-table"><thead><tr><th>Struk</th><th>Pelanggan</th><th>Metode</th><th>Total</th></tr></thead><tbody>${filtered.slice(0, 30).map(h => `<tr><td>${h.receiptNo}</td><td>${h.customerName}</td><td>${h.paymentMethod}</td><td>${rupiah(h.total)}</td></tr>`).join("")}</tbody></table>`
-          : `<div style="color:#9ca3af;font-size:12px;">Belum ada transaksi pada periode ini.</div>`}
-      `;
-    }
-
-    function confirmCloseOutlet() {
+    async function confirmCloseOutlet() {
       orderItems = [];
-      customerName = "Pelanggan Umum";
       savedOrders = [];
-      shiftExpenses = [];
+      customerName = "Pelanggan Umum";
       setElText("customerLabel", customerName);
       setElValue("inputCustomerName", customerName);
-
       if (!isMasterMode && activeClientId) {
         const reg = getClientRegistry();
         if (reg[activeClientId]) {
           reg[activeClientId].loggedIn = false;
           saveClientRegistry(reg, true);
         }
-        activeClientId = "";
         setSavedActiveClientId("");
+        activeClientId = "";
       }
-
-      saveLocalBackup();
-      closeModal("closeOutletModal");
-      renderOrderTicket();
-      renderSavedOrdersBar();
-      switchModule("kasir");
+      saveLocalBackup(); renderOrderTicket(); renderSavedOrdersBar(); closeModal("closeOutletModal"); switchModule("kasir");
       showClientAuthOverlayIfNeeded();
+      alert("Shift ditutup. Sesi kasir/login direset.");
     }
 
-    window.addEventListener("DOMContentLoaded", async () => {
-      applyVwLogoToSlots();
-      applyModernEyeIcons();
-      updateNotifStatusLabels();
-      updateNetworkBadge();
-      injectAppManifestAndIcons();
-      loadLocalBackup();
-      loadMasterQueues();
-      runAutoRefresh31DaysIfDue(false);
-      applyHeaderAndInputsFromState();
-      renderCategories();
-      renderProducts();
-      renderOrderTicket();
-      showClientAuthOverlayIfNeeded();
-      checkStoredNotificationSignal();
-      checkRenewalReminderNotification(false);
-      await syncSupabaseInitial(false);
-      applyHeaderAndInputsFromState();
-      renderCategories();
-      renderProducts();
-      renderOrderTicket();
-      showClientAuthOverlayIfNeeded();
-      hideSplashScreenSoon();
-    });
+    function refreshSecondaryTables() {
+      pruneOldRecords30Days();
+      const hBody = document.getElementById("historyTableBody");
+      if (hBody) {
+        hBody.innerHTML = !salesHistory.length
+          ? `<tr><td colspan="5" style="text-align:center;color:#9ca3af;">Belum ada transaksi (30 hari)</td></tr>`
+          : salesHistory.map((h, i) => `<tr><td><strong>${h.receiptNo}</strong></td><td>${h.dateStr || ""} ${h.timeStr || ""}</td><td>${h.customerName}</td><td>${rupiah(h.total)}</td><td><button type="button" class="btn-back-pos" onclick="openReceiptByIndex(${i})">Struk &amp; QR</button></td></tr>`).join("");
+      }
+
+      const cashSum = computeCashSummary30Days();
+      setElText("keuanganOmzet", rupiah(salesHistory.reduce((s, h) => s + Number(h.total || 0), 0)));
+      setElText("keuanganKasKeluar", rupiah(cashSum.kasKeluar));
+      setElText("keuanganKasAkhir", rupiah(cashSum.kasAkhir));
+      setElText("keuanganCount", String(salesHistory.length));
+      setElText("omzetShiftPagi", rupiah(salesHistory.filter(h => h.shift === "Pagi").reduce((s, h) => s + Number(h.total || 0), 0)));
+      setElText("omzetShiftSiang", rupiah(salesHistory.filter(h => h.shift === "Siang").reduce((s, h) => s + Number(h.total || 0), 0)));
+      setElText("omzetShiftMalam", rupiah(salesHistory.filter(h => h.shift === "Malam").reduce((s, h) => s + Number(h.total || 0), 0)));
+
+      const expList = document.getElementById("expenseListCompact");
+      if (expList) {
+        expList.innerHTML = !shiftExpenses.length
+          ? `<div style="font-size:11px;color:#6b7280;">Belum ada kas keluar tercatat.</div>`
+          : shiftExpenses.slice(0, 8).map(e => `<div style="display:flex;justify-content:space-between;font-size:11.5px;padding:3px 0;border-bottom:1px dashed #e5e7eb;"><span>${e.note} (${e.shift} • ${e.timeStr})</span><strong style="color:#dc2626;">-${rupiah(e.amount)}</strong></div>`).join("");
+      }
+
+      const sBody = document.getElementById("stockTableBody");
+      if (sBody) {
+        sBody.innerHTML = products.map(p => {
+          const st = Number(p.stock || 0);
+          return `<tr><td><strong>${p.name}</strong></td><td>${p.cat}</td><td>${rupiah(p.price)}</td><td class="${st < 10 ? "stock-low-text" : ""}">${st}</td><td><button type="button" class="btn-back-pos" onclick="adjustStock('${p.id}', 10)">+10</button></td></tr>`;
+        }).join("");
+      }
+
+      const iBody = document.getElementById("ingredientStockBody");
+      if (iBody) {
+        iBody.innerHTML = !dbIngredients.length
+          ? `<tr><td colspan="3" style="text-align:center;color:#9ca3af;">Belum ada data bahan baku</td></tr>`
+          : dbIngredients.map(g => {
+              const cur = Number(g.stock_qty || 0), minQ = Number(g.min_stock_qty || 0);
+              return `<tr><td><strong>${g.name}</strong></td><td class="${cur <= minQ ? "stock-low-text" : ""}">${cur} ${g.unit}</td><td>${minQ} ${g.unit}</td></tr>`;
+            }).join("");
+      }
+
+      setElText("rekapanKasAwal", rupiah(cashSum.kasAwal));
+      setElText("rekapanTunaiMasuk", rupiah(cashSum.tunaiMasuk));
+      setElText("rekapanKembalian", rupiah(cashSum.kembalian));
+      setElText("rekapanKasKeluar", rupiah(cashSum.kasKeluar));
+      setElText("rekapanKasAkhir", rupiah(cashSum.kasAkhir));
+      renderReportPeriodDetail();
+    }
+
+    function adjustStock(prodId, delta) {
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
+      const prod = products.find(p => p.id === prodId);
+      if (!prod) return;
+      prod.stock = Math.max(0, Number(prod.stock || 0) + delta);
+      saveLocalBackup(); renderProducts(); refreshSecondaryTables();
+    }
+
+    function selectReportPeriod(period) {
+      activeReportPeriod = period;
+      ["hari", "minggu", "bulan"].forEach(p => document.getElementById("tab-" + p)?.classList.toggle("active", p === period));
+      renderReportPeriodDetail();
+    }
+
+    function renderReportPeriodDetail() {
+      const box = document.getElementById("laporanDetailBox");
+      if (!box) return;
+      const now = Date.now();
+      const daysMap = { hari: 1, minggu: 7, bulan: 30 };
+      const days = daysMap[activeReportPeriod] || 1;
+      const filtered = salesHistory.filter(h => (now - (h.timestamp || now)) <= days * 86400000);
+      const omzet = filtered.reduce((s, h) => s + Number(h.total || 0), 0);
+      const pb1 = filtered.reduce((s, h) => s + Number(h.tax || 0), 0);
+      setElText("lapGross", rupiah(omzet));
+      setElText("lapTax", rupiah(pb1));
+      box.innerHTML = `<div class="report-card-box"><div>Periode: <strong>${activeReportPeriod === "hari" ? "Harian (24 Jam)" : activeReportPeriod === "minggu" ? "Mingguan (7 Hari)" : "30 Hari Terakhir"}</strong></div><div>Transaksi: <strong>${filtered.length}</strong> • Omzet: <strong>${rupiah(omzet)}</strong> • PB1: <strong>${rupiah(pb1)}</strong></div></div>`;
+    }
+
+    applyVwLogoToSlots();
+    applyWalletLogos();
+    applyModernEyeIcons();
+    loadLocalBackup();
+    loadMasterQueues();
+    runAutoRefresh31DaysIfDue(false);
+    applyHeaderAndInputsFromState();
+    renderCategories();
+    renderProducts();
+    renderOrderTicket();
+    showClientAuthOverlayIfNeeded();
+    checkStoredNotificationSignal();
+    checkRenewalReminderNotification(false);
+    hideSplashScreenSoon();
+    syncSupabaseInitial(false);
+    injectAppManifestAndIcons();
   </script>
 </body>
 </html>
