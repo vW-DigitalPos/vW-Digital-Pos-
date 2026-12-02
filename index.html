@@ -43,6 +43,8 @@
       max-width: 100%;
       min-height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
       background:
         radial-gradient(circle at 12% 8%, rgba(34, 197, 94, 0.09) 0%, transparent 42%),
         radial-gradient(circle at 88% 14%, rgba(21, 128, 61, 0.07) 0%, transparent 45%),
@@ -52,6 +54,73 @@
       scroll-behavior: smooth;
       overflow-wrap: anywhere;
       word-break: break-word;
+    }
+
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: linear-gradient(155deg, #0b3b21 0%, #15803d 55%, #22c55e 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+    .splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-card {
+      background: rgba(255, 253, 247, 0.14);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 22px;
+      padding: 24px 26px;
+      max-width: 340px;
+      width: 100%;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.25);
+    }
+    .splash-logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 15px;
+      margin: 0 auto 12px;
+      display: block;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+    .splash-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin: 0 0 4px;
+    }
+    .splash-sub {
+      font-size: 12px;
+      opacity: 0.92;
+      margin: 0 0 14px;
+    }
+    .splash-bar {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      overflow: hidden;
+    }
+    .splash-bar-fill {
+      width: 72%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 999px;
+      animation: splashSlide 1s ease-in-out infinite alternate;
+    }
+    @keyframes splashSlide {
+      from { transform: translateX(-20%); width: 55%; }
+      to { transform: translateX(45%); width: 75%; }
     }
 
     button, a, .product-card, .add-product-card, .nav-item, .cat-pill, .icon-action, .account-profile, .dining-mode-bar, .customer-name-link {
@@ -69,7 +138,7 @@
 
     .topbar {
       min-height: 58px;
-      background: rgba(255, 253, 247, 0.92);
+      background: rgba(255, 253, 247, 0.94);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -141,7 +210,7 @@
     }
 
     .db-badge {
-      font-size: 10.5px; font-weight: 700; color: var(--text-muted);
+      font-size: 11px; font-weight: 700; color: var(--text-muted);
       background: linear-gradient(180deg, #ffffff 0%, var(--cream-card) 100%);
       border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; white-space: nowrap;
       box-shadow: 0 1px 3px rgba(15, 76, 44, 0.05);
@@ -179,9 +248,9 @@
       box-shadow: 0 2px 5px rgba(15, 76, 44, 0.14);
     }
 
-    .account-meta { display: flex; flex-direction: column; line-height: 1.2; max-width: 180px; }
-    .account-name { font-size: 11.5px; font-weight: 800; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .account-role { font-size: 10px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .account-meta { display: flex; flex-direction: column; line-height: 1.25; max-width: 185px; }
+    .account-name { font-size: 12px; font-weight: 800; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .account-role { font-size: 10.5px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .license-expired-banner {
       display: none;
@@ -311,7 +380,7 @@
       background: transparent;
       padding: 8px 10px;
       border-radius: 9px;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--text-muted);
       cursor: pointer;
@@ -386,7 +455,7 @@
 
     .workspace {
       display: grid;
-      grid-template-columns: minmax(154px, 196px) minmax(250px, 0.96fr) minmax(300px, 1.48fr);
+      grid-template-columns: minmax(156px, 198px) minmax(250px, 0.96fr) minmax(300px, 1.48fr);
       width: 100%;
       flex: 1;
       min-height: calc(100dvh - 58px);
@@ -400,7 +469,7 @@
 
     .nav-item {
       width: 100%; border: 1px solid transparent; background: transparent; color: var(--text-main);
-      padding: 9px 10px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      padding: 9px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
       display: flex; align-items: center; justify-content: space-between;
       cursor: pointer; text-align: left;
     }
@@ -427,7 +496,7 @@
     .sub-menu { display: none; flex-direction: column; gap: 2px; padding-left: 26px; margin: 2px 0 4px; }
     .sub-menu.open { display: flex; }
     .sub-btn {
-      border: none; background: transparent; color: var(--text-muted); font-size: 11px;
+      border: none; background: transparent; color: var(--text-muted); font-size: 11.5px;
       padding: 5px 8px; border-radius: 7px; text-align: left; cursor: pointer; font-weight: 600;
     }
     .sub-btn:hover { background: var(--cream-card); color: var(--text-main); }
@@ -439,8 +508,8 @@
     }
     .mobile-jump-bar { display: none; }
     .order-top-amount {
-      text-align: center; font-size: clamp(19px, 2.1vw, 23px); font-weight: 900;
-      color: var(--green-deep); padding: 4px 8px; line-height: 1.2;
+      text-align: center; font-size: clamp(20px, 2.2vw, 24px); font-weight: 900;
+      color: var(--green-deep); padding: 5px 8px; line-height: 1.2;
       background: linear-gradient(180deg, #ffffff 0%, #eefaf2 100%);
       border: 1px solid #ccebd8; border-radius: 12px;
       box-shadow: 0 2px 0 rgba(21, 128, 61, 0.08), 0 4px 10px rgba(15, 76, 44, 0.05);
@@ -448,7 +517,7 @@
 
     .customer-row {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      border-bottom: 1px solid var(--border); padding: 5px 2px; font-size: 11px;
+      border-bottom: 1px solid var(--border); padding: 5px 2px; font-size: 11.5px;
     }
     .customer-name-link { color: var(--green-dark); font-weight: 700; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -457,12 +526,12 @@
       display: flex; flex-direction: column; gap: 4px;
       overflow-y: auto; padding-right: 2px;
     }
-    .order-line { padding: 5px 6px; border-radius: 8px; background: rgba(255, 255, 255, 0.72); border-bottom: 1px dashed var(--border); }
-    .order-line-main { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; font-size: 11.5px; }
+    .order-line { padding: 6px 7px; border-radius: 8px; background: rgba(255, 255, 255, 0.78); border-bottom: 1px dashed var(--border); }
+    .order-line-main { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; font-size: 12px; }
     .order-line-title { font-weight: 700; color: var(--text-main); cursor: pointer; }
     .order-line-price { font-weight: 700; color: var(--text-main); white-space: nowrap; flex-shrink: 0; }
-    .order-line-sub { padding-left: 8px; margin-top: 2px; font-size: 10.5px; color: var(--text-light); display: flex; justify-content: space-between; gap: 6px; }
-    .order-note-line { padding-left: 8px; margin-top: 2px; font-size: 10.5px; color: var(--text-light); }
+    .order-line-sub { padding-left: 8px; margin-top: 2px; font-size: 11px; color: var(--text-light); display: flex; justify-content: space-between; gap: 6px; }
+    .order-note-line { padding-left: 8px; margin-top: 2px; font-size: 11px; color: var(--text-light); }
 
     .saved-orders-bar {
       display: none;
@@ -470,29 +539,29 @@
       border: 1px solid #fde68a;
       border-radius: 10px;
       padding: 6px 8px;
-      font-size: 10.5px;
+      font-size: 11px;
       color: #92400e;
     }
     .saved-orders-bar.has-items { display: block; }
     .saved-order-chip {
       display: inline-flex; align-items: center; gap: 4px;
       background: #ffffff; border: 1px solid #fcd34d; border-radius: 7px;
-      padding: 2px 7px; margin: 3px 3px 0 0; font-size: 10px; font-weight: 700; cursor: pointer;
+      padding: 2px 7px; margin: 3px 3px 0 0; font-size: 10.5px; font-weight: 700; cursor: pointer;
       color: var(--text-main);
     }
     .saved-order-chip:hover { background: #fef3c7; }
 
     .dining-mode-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      padding: 6px 8px; border-radius: 9px; background: rgba(255, 255, 255, 0.75);
-      border: 1px solid var(--border); font-size: 11px; color: var(--green-dark); font-weight: 700; cursor: pointer;
+      padding: 6px 8px; border-radius: 9px; background: rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--border); font-size: 11.5px; color: var(--green-dark); font-weight: 700; cursor: pointer;
       margin-bottom: 5px;
     }
 
-    .summary-table { border-top: 1px solid var(--border); padding-top: 6px; display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; }
-    .summary-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--text-muted); line-height: 1.3; }
+    .summary-table { border-top: 1px solid var(--border); padding-top: 6px; display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+    .summary-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--text-muted); line-height: 1.35; }
     .summary-line span:last-child { white-space: nowrap; flex-shrink: 0; }
-    .summary-line.bold-total { font-size: 12.5px; font-weight: 800; color: var(--text-main); }
+    .summary-line.bold-total { font-size: 13px; font-weight: 800; color: var(--text-main); }
 
     .order-actions {
       position: relative;
@@ -555,7 +624,7 @@
     .search-icon { position: absolute; left: 12px; color: var(--text-light); font-size: 13px; pointer-events: none; }
     .search-input {
       width: 100%; padding: 9px 14px 9px 35px; border-radius: 11px;
-      border: 1px solid var(--border); background: #ffffff; font-size: 12px; color: var(--text-main); outline: none;
+      border: 1px solid var(--border); background: #ffffff; font-size: 12.5px; color: var(--text-main); outline: none;
       box-shadow: inset 0 1px 2px rgba(15, 76, 44, 0.05), 0 2px 6px rgba(15, 76, 44, 0.03);
     }
     .search-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.16); }
@@ -564,7 +633,7 @@
     .cat-pill {
       padding: 6px 11px; border-radius: 9px; border: 1px solid var(--border);
       background: linear-gradient(180deg, #ffffff 0%, var(--cream-card) 100%);
-      color: var(--text-muted); font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; flex-shrink: 0;
+      color: var(--text-muted); font-size: 11.5px; font-weight: 700; white-space: nowrap; cursor: pointer; flex-shrink: 0;
       box-shadow: 0 2px 0 rgba(15, 76, 44, 0.05);
     }
     .cat-pill.active {
@@ -592,8 +661,8 @@
     }
 
     .product-edit-btn {
-      margin-top: 6px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--cream-card); color: var(--text-main); font-size: 10px; font-weight: 700; cursor: pointer;
+      margin-top: 6px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--cream-card); color: var(--text-main); font-size: 10.5px; font-weight: 700; cursor: pointer;
     }
     .product-edit-btn:hover { border-color: var(--green); background: var(--soft-green-bg); color: var(--green-dark); }
 
@@ -603,9 +672,9 @@
       box-shadow: 0 2px 6px rgba(15, 76, 44, 0.08);
     }
     .prod-thumb-preview { width: 64px; height: 52px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); background: var(--cream-card); margin-top: 6px; }
-    .product-name { font-size: 11px; font-weight: 800; color: var(--text-main); line-height: 1.25; }
-    .product-price { font-size: 10.5px; color: var(--text-muted); margin-top: 3px; font-weight: 600; }
-    .product-stock-tag { font-size: 9.5px; color: var(--green-dark); margin-top: 2px; font-weight: 800; }
+    .product-name { font-size: 11.5px; font-weight: 800; color: var(--text-main); line-height: 1.3; }
+    .product-price { font-size: 11px; color: var(--text-muted); margin-top: 3px; font-weight: 600; }
+    .product-stock-tag { font-size: 10px; color: var(--green-dark); margin-top: 2px; font-weight: 800; }
     .product-stock-tag.low-stock, .stock-low-text { color: #dc2626 !important; font-weight: 800; }
 
     .add-product-card {
@@ -625,7 +694,7 @@
     }
     .secondary-panel.active { display: block; }
     .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
-    .panel-title { font-size: 14px; font-weight: 800; line-height: 1.25; color: var(--green-deep); }
+    .panel-title { font-size: 14.5px; font-weight: 800; line-height: 1.3; color: var(--green-deep); }
 
     .btn-back-pos {
       padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
@@ -633,15 +702,15 @@
       box-shadow: 0 2px 0 rgba(15, 76, 44, 0.06);
     }
 
-    .data-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-    .data-table th, .data-table td { border-bottom: 1px solid #f0ece1; padding: 7px 6px; text-align: left; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .data-table th, .data-table td { border-bottom: 1px solid #f0ece1; padding: 8px 6px; text-align: left; }
     .data-table th { color: var(--text-muted); font-weight: 700; background: var(--cream-card); white-space: nowrap; }
 
     .absensi-header-card {
       display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
       background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border: 1px solid #bbf7d0; border-radius: 12px; padding: 9px 11px;
     }
-    .absensi-header-text { flex: 1; font-size: 11.5px; color: var(--text-main); line-height: 1.35; }
+    .absensi-header-text { flex: 1; font-size: 11.5px; color: var(--text-main); line-height: 1.4; }
 
     .owner-cash-box {
       border: 1px solid var(--border);
@@ -661,7 +730,7 @@
     }
 
     .owner-cash-label-top {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--text-muted);
     }
@@ -688,10 +757,10 @@
       width: 100%;
       padding: 7px 4px;
       border-radius: 8px;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      line-height: 1.2;
+      line-height: 1.25;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -721,8 +790,30 @@
       box-shadow: 0 2px 0 rgba(15, 76, 44, 0.05);
     }
 
-    .cash-metric-label { font-size: 10.5px; color: var(--text-muted); }
-    .cash-metric-val { font-size: 12.5px; font-weight: 800; color: var(--text-main); margin-top: 2px; line-height: 1.25; }
+    .cash-metric-label { font-size: 11px; color: var(--text-muted); }
+    .cash-metric-val { font-size: 13px; font-weight: 800; color: var(--text-main); margin-top: 2px; line-height: 1.25; }
+
+    .expense-box {
+      border: 1px solid var(--border);
+      background: var(--cream-card);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .expense-row-form {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .expense-row-form input {
+      flex: 1 1 130px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 12px;
+    }
 
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 36, 24, 0.52);
@@ -734,21 +825,21 @@
     #outletModal { z-index: 150; }
 
     .modal-box {
-      width: 100%; max-width: 520px;
+      width: 100%; max-width: 560px;
       background: linear-gradient(180deg, #ffffff 0%, var(--panel-bg) 100%);
       border-radius: 18px;
       padding: clamp(14px, 2.4vw, 20px);
       box-shadow: 0 24px 48px rgba(15, 76, 44, 0.22);
       border: 1px solid var(--border); max-height: 90dvh; overflow-y: auto; margin: auto;
     }
-    .modal-title { font-size: 14.5px; font-weight: 800; margin: 0 0 8px; line-height: 1.3; color: var(--green-deep); }
-    .modal-desc { font-size: 11.5px; color: var(--text-muted); margin: 0 0 10px; line-height: 1.4; }
+    .modal-title { font-size: 15px; font-weight: 800; margin: 0 0 8px; line-height: 1.3; color: var(--green-deep); }
+    .modal-desc { font-size: 12px; color: var(--text-muted); margin: 0 0 10px; line-height: 1.45; }
 
     .form-group { margin-bottom: 10px; }
-    .form-group label { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; line-height: 1.3; }
-    .form-group input, .form-group select {
+    .form-group label { display: block; font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; line-height: 1.3; }
+    .form-group input, .form-group select, .form-group textarea {
       width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border);
-      font-size: 12px; color: var(--text-main); background: #ffffff;
+      font-size: 12px; color: var(--text-main); background: #ffffff; font-family: inherit;
     }
     .form-group input:disabled, .form-group select:disabled {
       background: var(--cream-card);
@@ -786,15 +877,15 @@
       background: #f0fdf4;
       box-shadow: 0 2px 0 rgba(22, 163, 74, 0.16);
     }
-    .pkg-duration { font-size: 11.5px; font-weight: 800; color: var(--text-main); }
-    .pkg-price-main { font-size: 11px; font-weight: 700; color: #15803d; }
-    .pkg-price-strike { font-size: 10px; color: #9ca3af; text-decoration: line-through; }
+    .pkg-duration { font-size: 12px; font-weight: 800; color: var(--text-main); }
+    .pkg-price-main { font-size: 11.5px; font-weight: 700; color: #15803d; }
+    .pkg-price-strike { font-size: 10.5px; color: #9ca3af; text-decoration: line-through; }
     .pkg-discount-tag {
       display: inline-block;
       width: fit-content;
       background: #fef3c7;
       color: #b45309;
-      font-size: 9px;
+      font-size: 9.5px;
       font-weight: 800;
       padding: 1px 6px;
       border-radius: 999px;
@@ -853,9 +944,9 @@
       border: 1px solid #ccebd8;
       border-radius: 10px;
       padding: 9px 10px;
-      font-size: 11px;
+      font-size: 11.5px;
       margin-top: 8px;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     .master-approval-box {
@@ -869,18 +960,28 @@
       display: inline-block;
       background: #dcfce7;
       color: #15803d;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 800;
       padding: 2px 8px;
       border-radius: 999px;
-      margin-left: 6px;
+      margin-left: 4px;
     }
 
     .status-badge-pending {
       display: inline-block;
       background: #fef3c7;
       color: #b45309;
-      font-size: 10px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .status-badge-locked {
+      display: inline-block;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 10.5px;
       font-weight: 800;
       padding: 2px 8px;
       border-radius: 999px;
@@ -896,7 +997,7 @@
       border-radius: 8px;
       padding: 8px 10px;
       margin-top: 6px;
-      font-size: 11px;
+      font-size: 11.5px;
     }
     .client-link-btn {
       border: 1px solid #16a34a;
@@ -904,7 +1005,7 @@
       color: #15803d;
       border-radius: 7px;
       padding: 4px 8px;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -923,26 +1024,35 @@
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      font-size: 11px;
+      font-size: 11.5px;
+    }
+
+    .backup-box {
+      margin-top: 10px;
+      border: 1px solid #ccebd8;
+      background: var(--soft-green-bg);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 11.5px;
     }
 
     .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .btn-cancel {
       padding: 8px 12px; border-radius: 9px; border: 1px solid var(--border);
-      background: #ffffff; color: var(--text-main); font-size: 11.5px; font-weight: 600; cursor: pointer;
+      background: #ffffff; color: var(--text-main); font-size: 12px; font-weight: 600; cursor: pointer;
       box-shadow: 0 2px 0 rgba(15, 76, 44, 0.05);
     }
     .btn-confirm {
       padding: 8px 14px; border-radius: 9px; border: none;
       background: linear-gradient(180deg, #34d399 0%, #22c55e 45%, #15803d 100%);
-      color: #ffffff; font-size: 11.5px; font-weight: 800; cursor: pointer;
+      color: #ffffff; font-size: 12px; font-weight: 800; cursor: pointer;
       box-shadow: 0 3px 0 #0f5132, 0 5px 12px rgba(21, 128, 61, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.45);
     }
     .btn-confirm:hover { filter: brightness(1.03); }
     .btn-confirm:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .report-period-tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-    .report-card-box { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--cream-card); margin-bottom: 8px; font-size: 12px; line-height: 1.4; }
+    .report-card-box { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--cream-card); margin-bottom: 8px; font-size: 12px; line-height: 1.45; }
     .kasir-photo-preview { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 1.5px solid #86efac; background: #dcfce7; flex-shrink: 0; }
 
     .cash-controls-row { display: flex; align-items: stretch; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
@@ -955,7 +1065,7 @@
 
     .receipt-paper {
       background: #ffffff; border: 1px dashed #b9dec6; border-radius: 12px;
-      padding: 14px 12px; font-family: "Courier New", Courier, monospace; font-size: 11.5px; color: var(--text-main);
+      padding: 14px 12px; font-family: "Courier New", Courier, monospace; font-size: 12px; color: var(--text-main);
     }
     .receipt-brand-header { text-align: center; border-bottom: 1px dashed #9ca3af; padding-bottom: 10px; margin-bottom: 10px; }
     .receipt-brand-row { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
@@ -964,7 +1074,7 @@
     .receipt-meta-row { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 3px; font-size: 11px; }
     .receipt-items-box { border-top: 1px dashed #9ca3af; border-bottom: 1px dashed #9ca3af; padding: 8px 0; margin: 8px 0; display: flex; flex-direction: column; gap: 6px; }
     .receipt-item-line { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
-    .receipt-item-sub { font-size: 10.5px; color: var(--text-muted); padding-left: 8px; }
+    .receipt-item-sub { font-size: 11px; color: var(--text-muted); padding-left: 8px; }
     .receipt-total-row { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-size: 11.5px; }
     .receipt-total-row.grand { font-weight: 800; font-size: 13px; border-top: 1px dashed #9ca3af; padding-top: 6px; margin-top: 6px; }
 
@@ -985,12 +1095,12 @@
       cursor: pointer;
     }
     .qr-bottom-caption { font-size: 11px; font-weight: 700; color: var(--text-muted); }
-    .receipt-hemat-sampah { font-size: 10.5px; font-weight: 700; color: #15803d; margin-top: 1px; }
+    .receipt-hemat-sampah { font-size: 11px; font-weight: 700; color: #15803d; margin-top: 1px; }
     .receipt-footer-note { text-align: center; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 11px; color: var(--text-muted); }
 
     @media print {
       body { background: #ffffff !important; }
-      .pos-shell, .modal-backdrop:not(#receiptModal), .client-auth-overlay, .expired-lock-overlay { display: none !important; }
+      .pos-shell, .modal-backdrop:not(#receiptModal), .client-auth-overlay, .expired-lock-overlay, .splash-screen { display: none !important; }
       #receiptModal { display: block !important; position: static !important; background: #ffffff !important; padding: 0 !important; }
       #receiptModal .modal-box { box-shadow: none !important; max-width: 100% !important; width: 100% !important; padding: 0 !important; border-radius: 0 !important; }
       #receiptModal .modal-title, #receiptModal .modal-footer { display: none !important; }
@@ -1050,7 +1160,7 @@
         border: 1px solid #bbf7d0; border-radius: 12px; padding: 9px 12px; margin-bottom: 10px;
         box-shadow: 0 2px 0 rgba(21, 128, 61, 0.1);
       }
-      .mobile-cart-info { font-size: 11.5px; color: #14532d; font-weight: 800; }
+      .mobile-cart-info { font-size: 12px; color: #14532d; font-weight: 800; }
       .mobile-cart-btn {
         background: linear-gradient(180deg, #34d399 0%, #16a34a 100%);
         color: #ffffff; border: none; border-radius: 8px; padding: 7px 12px; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;
@@ -1064,7 +1174,7 @@
       .product-card { min-height: 120px; padding: 10px 8px; }
       .order-actions button { min-height: 40px; font-size: 11.5px; }
       .account-meta { display: none; }
-      .db-badge { font-size: 10px; padding: 3px 7px; }
+      .db-badge { font-size: 10.5px; padding: 3px 8px; }
       .modal-box { max-width: 95vw; padding: 14px; border-radius: 16px; }
       .client-link-item { flex-direction: column; align-items: flex-start; }
     }
@@ -1089,6 +1199,15 @@
   </style>
 </head>
 <body>
+  <div class="splash-screen" id="vwSplashScreen">
+    <div class="splash-card">
+      <img class="splash-logo vw-vw-logo-slot" src="" alt="Logo vW Digital Pos" />
+      <div class="splash-title">vW Digital Pos</div>
+      <div class="splash-sub" id="splashStatusText">Menyiapkan kasir &amp; sinkronisasi cloud...</div>
+      <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+    </div>
+  </div>
+
   <div class="expired-lock-overlay" id="expiredLockOverlay">
     <div class="expired-lock-card">
       <span class="expired-lock-badge" id="expiredLockBoothTag">AKUN KLIEN • NONAKTIF</span>
@@ -1157,7 +1276,7 @@
             <button type="button" class="btn-eye-pin" id="btnEyeLoginPin" onclick="togglePinVisibility('loginClientPin', 'btnEyeLoginPin')" title="Tampilkan / Sembunyikan PIN"></button>
             <button type="button" class="btn-mini-action" id="btnSaveLoginPass" onclick="saveLoginPassManual()">Simpan Sandi</button>
           </div>
-          <div id="savedPassHint" style="font-size:10.5px;color:#15803d;margin-top:4px;"></div>
+          <div id="savedPassHint" style="font-size:11px;color:#15803d;margin-top:4px;"></div>
         </div>
         <button type="button" class="btn-confirm" style="width:100%;" onclick="handleLoginClientAccount()">
           Masuk ke Aplikasi vW
@@ -1165,7 +1284,7 @@
       </div>
 
       <div class="client-app-mode-bar">
-        <span style="font-size:10.5px;color:#14532d;font-weight:600;">Notifikasi Teks &amp; Suara HP</span>
+        <span style="font-size:11px;color:#14532d;font-weight:600;">Notifikasi Teks &amp; Suara HP</span>
         <button type="button" class="client-link-btn" id="btnEnableNotifAuth" onclick="requestSystemNotificationPermission(true)">Aktifkan Notif</button>
       </div>
     </div>
@@ -1179,7 +1298,7 @@
           <span class="brand-title">vW Digital Pos</span>
         </div>
         <button type="button" class="menu-toggle-btn" onclick="toggleSidebar()" title="Menu">☰</button>
-        <span class="online-pill"><span class="online-dot"></span> Daring</span>
+        <span class="online-pill" id="networkStatusPill"><span class="online-dot"></span> Daring</span>
         <span class="db-badge" id="dbStatusBadge">DB: Sinkron...</span>
       </div>
 
@@ -1307,7 +1426,7 @@
           <span class="nav-caret">⌄</span>
         </button>
         <div class="sub-menu" id="sub-pengaturan">
-          <button type="button" class="sub-btn" onclick="openModal('accountModal')">Akun &amp; Foto Profil</button>
+          <button type="button" class="sub-btn" onclick="openModal('accountModal')">Akun, Backup &amp; Foto</button>
           <button type="button" class="sub-btn" onclick="openOutletModalWithRenewal()">PB1, Toko &amp; Masa Aktif</button>
         </div>
 
@@ -1326,7 +1445,7 @@
       <section class="order-column" id="orderColumnSection">
         <div>
           <div class="mobile-jump-bar">
-            <span style="font-size:11.5px;font-weight:800;color:var(--text-main);">Pesanan</span>
+            <span style="font-size:12px;font-weight:800;color:var(--text-main);">Pesanan</span>
             <button type="button" class="btn-back-menu" onclick="scrollToCatalogMobile()">← Menu</button>
           </div>
 
@@ -1381,7 +1500,10 @@
         <div class="secondary-panel" id="panel-riwayat">
           <div class="panel-head">
             <span class="panel-title">Riwayat Transaksi (30 Hari)</span>
-            <button type="button" class="btn-back-pos" onclick="switchModule('kasir')">← Kasir</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn-back-pos" onclick="exportSalesCsv()">Ekspor CSV</button>
+              <button type="button" class="btn-back-pos" onclick="switchModule('kasir')">← Kasir</button>
+            </div>
           </div>
           <table class="data-table">
             <thead>
@@ -1442,7 +1564,7 @@
 
         <div class="secondary-panel" id="panel-keuangan">
           <div class="panel-head">
-            <span class="panel-title">Omzet per Shift (30 Hari)</span>
+            <span class="panel-title">Omzet per Shift &amp; Kas Keluar (30 Hari)</span>
             <button type="button" class="btn-back-pos" onclick="switchModule('kasir')">← Kasir</button>
           </div>
           <div class="cash-rekapan-grid">
@@ -1451,10 +1573,29 @@
               <div class="cash-metric-val" style="color:#16a34a;" id="keuanganOmzet">Rp 0</div>
             </div>
             <div class="cash-metric-card">
+              <div class="cash-metric-label">Kas Keluar</div>
+              <div class="cash-metric-val" style="color:#dc2626;" id="keuanganKasKeluar">Rp 0</div>
+            </div>
+            <div class="cash-metric-card">
+              <div class="cash-metric-label">Estimasi Kas Akhir</div>
+              <div class="cash-metric-val" id="keuanganKasAkhir">Rp 0</div>
+            </div>
+            <div class="cash-metric-card">
               <div class="cash-metric-label">Jumlah Transaksi</div>
               <div class="cash-metric-val" id="keuanganCount">0</div>
             </div>
           </div>
+
+          <div class="expense-box">
+            <div style="font-size:12px;font-weight:800;color:var(--text-main);">Catat Kas Keluar / Pengeluaran Shift</div>
+            <div class="expense-row-form">
+              <input type="text" id="expenseNoteInput" placeholder="Keterangan (misal: Es batu, Cup)" />
+              <input type="number" id="expenseAmountInput" placeholder="Nominal (Rp)" min="0" />
+              <button type="button" class="btn-confirm" onclick="addShiftExpense()">Catat Kas Keluar</button>
+            </div>
+            <div id="expenseListCompact" style="margin-top:8px;"></div>
+          </div>
+
           <table class="data-table">
             <thead>
               <tr><th>Shift</th><th>Total Omzet</th></tr>
@@ -1502,6 +1643,10 @@
             <div class="cash-metric-card">
               <div class="cash-metric-label">Kembalian</div>
               <div class="cash-metric-val" style="color:#ef4444;" id="rekapanKembalian">Rp 0</div>
+            </div>
+            <div class="cash-metric-card">
+              <div class="cash-metric-label">Kas Keluar</div>
+              <div class="cash-metric-val" style="color:#dc2626;" id="rekapanKasKeluar">Rp 0</div>
             </div>
             <div class="cash-metric-card">
               <div class="cash-metric-label">Estimasi Kas Akhir</div>
@@ -1607,11 +1752,11 @@
 
   <div class="modal-backdrop" id="accountModal">
     <div class="modal-box">
-      <h3 class="modal-title">Pengaturan Profil Akun Toko</h3>
+      <h3 class="modal-title">Pengaturan Profil Akun Toko &amp; Backup</h3>
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;background:var(--soft-green-bg);border:1px solid #ccebd8;border-radius:10px;padding:10px;">
         <img id="accountProfilePhotoPreview" class="kasir-photo-preview" src="" alt="Foto Profil Akun Toko" />
         <div style="flex:1;">
-          <label style="display:block;font-size:11px;font-weight:700;color:#14532d;margin-bottom:4px;">Foto Profil Akun Toko (Terpisah dari Foto Kasir &amp; Terdeteksi di Akun Induk)</label>
+          <label style="display:block;font-size:11.5px;font-weight:700;color:#14532d;margin-bottom:4px;">Foto Profil Akun Toko (Terpisah dari Foto Kasir &amp; Terdeteksi di Akun Induk)</label>
           <input type="file" id="inputAccountProfilePhoto" accept="image/*" onchange="handleAccountProfilePhotoChange(event)" />
         </div>
       </div>
@@ -1637,9 +1782,28 @@
           <button type="button" class="client-link-btn" onclick="testNotificationSoundAndAlert()">Tes Suara</button>
         </div>
       </div>
-      <div id="clientAccountSessionInfo" style="display:none;background:var(--soft-green-bg);border:1px solid #ccebd8;border-radius:8px;padding:8px 10px;font-size:11px;margin-top:8px;">
+
+      <div class="backup-box">
+        <div style="font-weight:800;color:#14532d;margin-bottom:4px;">Pindah Perangkat A → B (Backup &amp; Pulihkan Data)</div>
+        <div style="font-size:11px;color:#374151;margin-bottom:8px;">
+          Salin atau unduh kode backup dari Perangkat A, lalu tempel di Perangkat B agar menu, stok, riwayat, dan pengaturan terbawa penuh.
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <button type="button" class="client-link-btn" onclick="copyBackupCodeToClipboard()">Salin Kode Backup</button>
+          <button type="button" class="client-link-btn" onclick="downloadBackupJsonFile()">Unduh File JSON</button>
+          <label class="client-link-btn" style="cursor:pointer;display:inline-flex;align-items:center;">
+            Pilih File JSON <input type="file" accept="application/json,.json" style="display:none;" onchange="importBackupFromFile(event)" />
+          </label>
+        </div>
+        <textarea id="backupCodeArea" rows="3" placeholder="Kode backup JSON muncul di sini saat disalin, atau tempel kode backup dari Perangkat A untuk dipulihkan..."></textarea>
+        <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+          <button type="button" class="btn-confirm" style="padding:6px 12px;font-size:11.5px;" onclick="restoreBackupFromTextarea()">Pulihkan Data</button>
+        </div>
+      </div>
+
+      <div id="clientAccountSessionInfo" style="display:none;background:var(--soft-green-bg);border:1px solid #ccebd8;border-radius:8px;padding:8px 10px;font-size:11.5px;margin-top:8px;">
         <div>Akun Klien Aktif: <strong id="activeClientOwnerLabel">-</strong></div>
-        <div style="font-size:10px;color:#4b5563;margin-top:2px;">Tetap masuk otomatis saat berpindah aplikasi sampai klik Tutup Shift.</div>
+        <div style="font-size:11px;color:#4b5563;margin-top:2px;">Tetap masuk otomatis saat berpindah aplikasi sampai klik Tutup Shift.</div>
         <button type="button" class="client-link-btn" style="margin-top:6px;" onclick="openClientStandaloneApp()">Buka Mode Aplikasi (Tanpa Bar URL)</button>
       </div>
       <div class="modal-footer">
@@ -1659,7 +1823,7 @@
           <input type="text" id="inputStoreName" value="Matcha Free Time" style="flex:1;" />
           <button type="button" class="btn-confirm" style="padding:8px 10px;white-space:nowrap;" onclick="requestStoreNameUpdate()">Simpan Nama</button>
         </div>
-        <div id="storeNameChangeStatus" style="font-size:10.5px;color:#15803d;margin-top:4px;"></div>
+        <div id="storeNameChangeStatus" style="font-size:11px;color:#15803d;margin-top:4px;"></div>
       </div>
 
       <div class="form-group">
@@ -1695,14 +1859,14 @@
       </div>
 
       <div class="renew-license-box" id="renewalSectionBox">
-        <label style="font-size:11.5px;font-weight:800;color:var(--text-main);display:block;margin-bottom:6px;">
+        <label style="font-size:12px;font-weight:800;color:var(--text-main);display:block;margin-bottom:6px;">
           Perpanjangan Masa Aktif
         </label>
 
         <div class="form-group" style="margin-bottom:8px;">
           <label>1. Pilihan Paket Perpanjangan</label>
           <div class="pkg-grid-2x2" id="renewalPackageGrid2x2"></div>
-          <div id="renewalPromoHint" style="font-size:10.5px;color:#15803d;font-weight:600;margin-top:5px;"></div>
+          <div id="renewalPromoHint" style="font-size:11px;color:#15803d;font-weight:600;margin-top:5px;"></div>
         </div>
 
         <div class="form-group" style="margin-bottom:8px;">
@@ -1742,14 +1906,21 @@
         </div>
 
         <div class="master-approval-box" style="margin-top:0;border-top:none;padding-top:0;">
-          <div style="font-size:11px;font-weight:800;color:var(--text-main);margin-bottom:6px;">
+          <div style="font-size:11.5px;font-weight:800;color:var(--text-main);margin-bottom:6px;">
+            Daftar &amp; Kontrol Semua Klien Terdaftar
+          </div>
+          <div id="allClientsControlTableBox"></div>
+        </div>
+
+        <div class="master-approval-box">
+          <div style="font-size:11.5px;font-weight:800;color:var(--text-main);margin-bottom:6px;">
             Riwayat &amp; Persetujuan Masa Aktif Klien (Otomatis Hilang 2 Menit Setelah Disetujui)
           </div>
           <div id="pendingRenewalRequestsList"></div>
         </div>
 
         <div class="master-approval-box">
-          <div style="font-size:11px;font-weight:800;color:var(--text-main);">Link Aplikasi vW Klien &amp; Link Akun Induk</div>
+          <div style="font-size:11.5px;font-weight:800;color:var(--text-main);">Link Aplikasi vW Klien &amp; Link Akun Induk</div>
           <div id="clientAccountLinksList"></div>
         </div>
       </div>
@@ -1867,6 +2038,7 @@
     const SUPABASE_PROJECT_ID = "fvemtmkbphbyvvwkmybn";
     const SUPABASE_URL = `https://${SUPABASE_PROJECT_ID}.supabase.co`;
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ggltGn_RLnRkD1GMbWP8jA_YAfXDk4i";
+    const CLIENTS_DIRECTORY_SCOPE_KEY = "vw_digital_pos_clients_directory_v1";
 
     let supabaseClient = null;
     try {
@@ -1902,6 +2074,29 @@
       }
     }
 
+    function simpleHashPin(pinStr) {
+      const s = String(pinStr || "");
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < s.length; i++) {
+        const ch = s.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (ch + i * 31);
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return "vwh_" + (h1 >>> 0).toString(16) + "_" + (h2 >>> 0).toString(16);
+    }
+
+    function verifyClientPin(acc, inputPin) {
+      const cleanPin = String(inputPin || "").trim();
+      if (!acc || !cleanPin) return false;
+      if (acc.pinHash) {
+        return acc.pinHash === simpleHashPin(cleanPin);
+      }
+      return String(acc.pin || "") === cleanPin;
+    }
+
     const RETENTION_30_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
     const AUTO_REFRESH_31_DAYS_MS = 31 * 24 * 60 * 60 * 1000;
     const APPROVED_HISTORY_TTL_MS = 2 * 60 * 1000;
@@ -1924,6 +2119,23 @@
     let vwBroadcastChannel = null;
     let lastNotifiedExpiryKey = "";
     let lastRenewalReminderAt = 0;
+
+    function hideSplashScreenSoon() {
+      setTimeout(() => {
+        document.getElementById("vwSplashScreen")?.classList.add("hidden");
+      }, 420);
+    }
+
+    function updateNetworkBadge() {
+      const online = navigator.onLine !== false;
+      const pill = document.getElementById("networkStatusPill");
+      if (!pill) return;
+      pill.innerHTML = online
+        ? `<span class="online-dot"></span> Daring`
+        : `<span class="online-dot" style="background:#f59e0b;box-shadow:0 0 6px rgba(245,158,11,0.8);"></span> Luring (Lokal)`;
+    }
+    window.addEventListener("online", () => { updateNetworkBadge(); syncSupabaseInitial(false); });
+    window.addEventListener("offline", updateNetworkBadge);
 
     try {
       if ("BroadcastChannel" in window) {
@@ -2314,17 +2526,7 @@
       }
     }
 
-    function isStandaloneAppWindow() {
-      try {
-        return window.matchMedia("(display-mode: fullscreen)").matches ||
-          window.matchMedia("(display-mode: standalone)").matches ||
-          window.navigator.standalone === true;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function openClientStandaloneApp(forceNewPopup = false) {
+    function openClientStandaloneApp() {
       tryHideMobileAddressBar();
     }
 
@@ -2414,10 +2616,33 @@
       }
     }
 
-    function saveClientRegistry(reg) {
+    function saveClientRegistry(reg, syncCloud = true) {
       try {
         localStorage.setItem(CLIENT_ACCOUNTS_REGISTRY_KEY, JSON.stringify(reg));
       } catch (e) {}
+      if (syncCloud) {
+        const safeDirectory = {};
+        Object.keys(reg || {}).forEach(cid => {
+          const item = reg[cid] || {};
+          safeDirectory[cid] = {
+            id: item.id || cid,
+            ownerName: item.ownerName || "",
+            storeName: item.storeName || "",
+            pinHash: item.pinHash || simpleHashPin(item.pin || ""),
+            loggedIn: Boolean(item.loggedIn),
+            licenseActive: item.licenseActive !== false,
+            expiresAt: item.expiresAt || null,
+            renewalSuccess: Boolean(item.renewalSuccess),
+            lastAutoRefreshAt: item.lastAutoRefreshAt || Date.now(),
+            createdAt: item.createdAt || new Date().toISOString()
+          };
+        });
+        pushSnapshotToSupabase("vw_pos_state", {
+          scope_key: CLIENTS_DIRECTORY_SCOPE_KEY,
+          data: { clients: safeDirectory },
+          updated_at: new Date().toISOString()
+        });
+      }
     }
 
     function getSavedPasswordsMap() {
@@ -2584,7 +2809,7 @@
         ownerName,
         storeName: initialStore,
         accountPhoto: defaultAccountAvatar,
-        pin,
+        pinHash: simpleHashPin(pin),
         loggedIn: true,
         licenseActive: true,
         expiresAt: defaultExpiry,
@@ -2592,7 +2817,7 @@
         lastAutoRefreshAt: Date.now(),
         createdAt: new Date().toISOString()
       };
-      saveClientRegistry(reg);
+      saveClientRegistry(reg, true);
       if (rememberRegPass) savePasswordForOwner(ownerName, pin);
 
       activeClientId = targetId;
@@ -2619,7 +2844,7 @@
       requestSystemNotificationPermission(false);
     }
 
-    function handleLoginClientAccount() {
+    async function handleLoginClientAccount() {
       if (isMasterMode) return;
       const ownerInput = (document.getElementById("loginClientOwnerName")?.value || "").trim();
       const pinInput = (document.getElementById("loginClientPin")?.value || "").trim();
@@ -2631,29 +2856,42 @@
       }
 
       const reg = getClientRegistry();
-      const found = Object.values(reg).find(
+      let found = Object.values(reg).find(
         item => (item.ownerName || "").trim().toLowerCase() === ownerInput.toLowerCase()
       );
+
+      if (!found && supabaseClient) {
+        const remoteDir = await pullSnapshotFromSupabase("vw_pos_state", CLIENTS_DIRECTORY_SCOPE_KEY);
+        if (remoteDir?.data?.clients && typeof remoteDir.data.clients === "object") {
+          Object.assign(reg, remoteDir.data.clients);
+          saveClientRegistry(reg, false);
+          found = Object.values(reg).find(
+            item => (item.ownerName || "").trim().toLowerCase() === ownerInput.toLowerCase()
+          );
+        }
+      }
 
       if (!found) {
         return alert("Akun klien tidak ditemukan. Silakan buat akun terlebih dahulu.");
       }
-      if (found.pin !== pinInput) {
+      if (!verifyClientPin(found, pinInput)) {
         return alert("Sandi akun klien salah.");
       }
 
       found.loggedIn = true;
+      if (!found.pinHash) found.pinHash = simpleHashPin(pinInput);
       if (!found.accountPhoto) {
         found.accountPhoto = kasirAvatarDefault(found.storeName || found.ownerName);
       }
       reg[found.id] = found;
-      saveClientRegistry(reg);
+      saveClientRegistry(reg, true);
       savePasswordForOwner(found.ownerName, pinInput);
 
       activeClientId = found.id;
       setSavedActiveClientId(found.id);
 
       loadLocalBackup();
+      await syncSupabaseInitial(false);
       if (!accountPhotoUrl) accountPhotoUrl = found.accountPhoto;
       if (!kasirNama) kasirNama = found.ownerName;
       applyHeaderAndInputsFromState();
@@ -2713,6 +2951,7 @@
     let selectedRenewalChannel = "SeaBank";
     let hasUsedFirstYearDiscount = false;
     let renewalRequests = [];
+    let shiftExpenses = [];
 
     const CATEGORIES = ["Semua", "Makanan", "Minuman", "Snack", "Dessert", "Alacarte", "Super Deal"];
     const DINING_MODES = ["Makan di Tempat", "Bawa Pulang", "Pengantaran"];
@@ -2737,9 +2976,120 @@
       panel.style.display = show ? "block" : "none";
       if (show) {
         purgeExpiredApprovedRenewals();
+        renderAllClientsControlTable();
         renderPendingRenewalRequests();
         renderClientAccountLinks();
       }
+    }
+
+    function renderAllClientsControlTable() {
+      const box = document.getElementById("allClientsControlTableBox");
+      if (!box || !canAccessMasterPanel()) return;
+      const reg = getClientRegistry();
+      const list = Object.values(reg);
+      if (!list.length) {
+        box.innerHTML = `<div style="font-size:11px;color:#6b7280;margin-top:4px;">Belum ada akun klien terdaftar.</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <table class="data-table">
+          <thead>
+            <tr><th>Klien &amp; Toko</th><th>Status</th><th>Berlaku Sampai</th><th>Kontrol</th></tr>
+          </thead>
+          <tbody>
+            ${list.map(c => {
+              const expMs = c.expiresAt ? new Date(c.expiresAt).getTime() : 0;
+              const isValid = c.licenseActive !== false && (!c.expiresAt || Number.isNaN(expMs) || Date.now() <= expMs);
+              const badgeHtml = isValid
+                ? `<span class="status-badge-success">Aktif</span>`
+                : `<span class="status-badge-locked">Terkunci</span>`;
+              return `<tr>
+                <td>
+                  <strong>${c.ownerName || c.id}</strong>
+                  <div style="font-size:10.5px;color:#5c6b62;">${c.storeName || "-"}</div>
+                </td>
+                <td>${badgeHtml}</td>
+                <td>${c.expiresAt ? formatExpiryDate(c.expiresAt) : "-"}</td>
+                <td style="white-space:nowrap;">
+                  <button type="button" class="client-link-btn" onclick="adminAdjustClientDays('${c.id}', 30)">+30 Hari</button>
+                  <button type="button" class="client-link-btn" onclick="adminToggleClientLock('${c.id}')">${isValid ? "Kunci" : "Buka"}</button>
+                  <button type="button" class="client-link-btn" style="border-color:#ef4444;color:#dc2626;" onclick="adminDeleteClientAccount('${c.id}')">Hapus</button>
+                </td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function adminAdjustClientDays(clientId, days) {
+      if (!canAccessMasterPanel()) return;
+      const reg = getClientRegistry();
+      const c = reg[clientId];
+      if (!c) return;
+      const nowMs = Date.now();
+      const curMs = c.expiresAt ? new Date(c.expiresAt).getTime() : 0;
+      const baseMs = (!Number.isNaN(curMs) && curMs > nowMs) ? curMs : nowMs;
+      const nextExpIso = new Date(baseMs + days * 86400000).toISOString();
+      c.expiresAt = nextExpIso;
+      c.licenseActive = true;
+      c.renewalSuccess = true;
+      reg[clientId] = c;
+      saveClientRegistry(reg, true);
+
+      try {
+        const cKey = `vw_digital_pos_state_v1__CLIENT__${clientId}`;
+        const raw = localStorage.getItem(cKey);
+        const parsed = raw ? JSON.parse(raw) : {};
+        parsed.boothExpiresAt = nextExpIso;
+        parsed.boothLicenseActive = true;
+        parsed.renewalSuccessFlag = true;
+        localStorage.setItem(cKey, JSON.stringify(parsed));
+        pushSnapshotToSupabase("vw_pos_state", { scope_key: cKey, data: parsed, updated_at: new Date().toISOString() });
+      } catch (e) {}
+
+      broadcastAlertToClientsAndMaster({
+        targetClientId: clientId,
+        soundType: "approved",
+        tag: "vw-admin-days-" + clientId + "-" + Date.now(),
+        title: "Masa Aktif Diperbarui oleh Akun Induk",
+        body: `Masa aktif "${c.storeName || c.ownerName}" ditambah ${days} hari hingga ${formatExpiryDate(nextExpIso)}.`
+      });
+      renderAllClientsControlTable();
+    }
+
+    function adminToggleClientLock(clientId) {
+      if (!canAccessMasterPanel()) return;
+      const reg = getClientRegistry();
+      const c = reg[clientId];
+      if (!c) return;
+      const nextActive = c.licenseActive === false ? true : false;
+      c.licenseActive = nextActive;
+      reg[clientId] = c;
+      saveClientRegistry(reg, true);
+
+      try {
+        const cKey = `vw_digital_pos_state_v1__CLIENT__${clientId}`;
+        const raw = localStorage.getItem(cKey);
+        const parsed = raw ? JSON.parse(raw) : {};
+        parsed.boothLicenseActive = nextActive;
+        localStorage.setItem(cKey, JSON.stringify(parsed));
+        pushSnapshotToSupabase("vw_pos_state", { scope_key: cKey, data: parsed, updated_at: new Date().toISOString() });
+      } catch (e) {}
+
+      renderAllClientsControlTable();
+    }
+
+    function adminDeleteClientAccount(clientId) {
+      if (!canAccessMasterPanel()) return;
+      const reg = getClientRegistry();
+      const c = reg[clientId];
+      if (!c) return;
+      if (!confirm(`Hapus akun klien "${c.ownerName || clientId}" dari daftar?`)) return;
+      delete reg[clientId];
+      saveClientRegistry(reg, true);
+      try { localStorage.removeItem(`vw_digital_pos_state_v1__CLIENT__${clientId}`); } catch (e) {}
+      renderAllClientsControlTable();
     }
 
     function normalizeSearchText(str) {
@@ -2887,6 +3237,24 @@
 
     let salesHistory = [];
 
+    function buildExportableStateObj() {
+      syncIdentityState();
+      if (isMasterMode) savePersistedMasterAvatar(accountPhotoUrl);
+      pruneOldRecords30Days();
+      return {
+        isMasterMode, activeClientId, boothLicenseActive, boothExpiresAt, renewalSuccessFlag,
+        lastAutoRefreshAt, hasUsedFirstYearDiscount,
+        storeName, accountPhotoUrl,
+        taxRate, clientName, clientRole, customerName, kasirNama, kasirFotoUrl, kasirShift,
+        lockedOpeningCash, diningIndex, products, orderItems,
+        savedOrders: savedOrders.slice(0, 50),
+        salesHistory: salesHistory.slice(0, 600),
+        shiftCashHistory: shiftCashHistory.slice(0, 200),
+        attendanceRecords: attendanceRecords.slice(0, 300),
+        shiftExpenses: shiftExpenses.slice(0, 300)
+      };
+    }
+
     function applyStateObject(d) {
       if (!d || typeof d !== "object") return;
       if (typeof d.boothLicenseActive === "boolean") boothLicenseActive = d.boothLicenseActive;
@@ -2914,6 +3282,117 @@
       if (Array.isArray(d.salesHistory)) salesHistory = d.salesHistory;
       if (Array.isArray(d.shiftCashHistory)) shiftCashHistory = d.shiftCashHistory;
       if (Array.isArray(d.attendanceRecords)) attendanceRecords = d.attendanceRecords;
+      if (Array.isArray(d.shiftExpenses)) shiftExpenses = d.shiftExpenses;
+    }
+
+    async function copyBackupCodeToClipboard() {
+      const code = JSON.stringify(buildExportableStateObj());
+      const area = document.getElementById("backupCodeArea");
+      if (area) area.value = code;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(code);
+          return alert("Kode backup berhasil disalin ke clipboard. Tempel di perangkat tujuan.");
+        }
+      } catch (e) {}
+      alert("Kode backup sudah ditampilkan di kotak teks. Silakan salin manual.");
+    }
+
+    function downloadBackupJsonFile() {
+      const code = JSON.stringify(buildExportableStateObj(), null, 2);
+      const blob = new Blob([code], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeStore = (storeName || "vw-pos").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      a.href = url;
+      a.download = `backup-${safeStore}-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function applyImportedBackupJsonText(rawText) {
+      const trimmed = String(rawText || "").trim();
+      if (!trimmed) return alert("Tempelkan kode backup JSON terlebih dahulu.");
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (!parsed || typeof parsed !== "object") return alert("Format kode backup tidak valid.");
+        applyStateObject(parsed);
+        syncIdentityState();
+        pruneOldRecords30Days();
+        saveLocalBackup();
+        applyHeaderAndInputsFromState();
+        renderCategories();
+        renderProducts();
+        renderOrderTicket();
+        refreshSecondaryTables();
+        alert("Data backup berhasil dipulihkan ke perangkat ini.");
+      } catch (e) {
+        alert("Kode backup rusak atau bukan format JSON yang valid.");
+      }
+    }
+
+    function restoreBackupFromTextarea() {
+      const area = document.getElementById("backupCodeArea");
+      applyImportedBackupJsonText(area?.value || "");
+    }
+
+    function importBackupFromFile(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const txt = String(e.target?.result || "");
+        const area = document.getElementById("backupCodeArea");
+        if (area) area.value = txt;
+        applyImportedBackupJsonText(txt);
+      };
+      reader.readAsText(file);
+      ev.target.value = "";
+    }
+
+    function addShiftExpense() {
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
+      const note = (document.getElementById("expenseNoteInput")?.value || "").trim() || "Pengeluaran Kas";
+      const amount = Math.round(Number(document.getElementById("expenseAmountInput")?.value || 0));
+      if (amount <= 0) return alert("Masukkan nominal kas keluar lebih dari 0.");
+      const now = new Date();
+      shiftExpenses.unshift({
+        id: "exp-" + now.getTime(),
+        note,
+        amount,
+        shift: kasirShift,
+        dateStr: now.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" }),
+        timeStr: now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+        timestamp: now.getTime()
+      });
+      setElValue("expenseNoteInput", "");
+      setElValue("expenseAmountInput", "");
+      saveLocalBackup();
+      refreshSecondaryTables();
+    }
+
+    function exportSalesCsv() {
+      if (!salesHistory.length) return alert("Belum ada riwayat transaksi untuk diekspor.");
+      const headers = ["No Struk", "Tanggal", "Waktu", "Pelanggan", "Metode", "Shift", "Subtotal", "PB1", "Total", "Dibayar", "Kembalian"];
+      const escapeCsv = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [
+        headers.map(escapeCsv).join(","),
+        ...salesHistory.map(h => [
+          h.receiptNo, h.dateStr, h.timeStr, h.customerName, h.paymentMethod, h.shift,
+          h.subtotal ?? h.total, h.tax ?? 0, h.total ?? 0, h.paid ?? h.total ?? 0, h.change ?? 0
+        ].map(escapeCsv).join(","))
+      ];
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `riwayat-vw-pos-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
 
     function syncIdentityState() {
@@ -2976,7 +3455,7 @@
           const reg = getClientRegistry();
           if (reg[activeClientId]) {
             reg[activeClientId].lastAutoRefreshAt = now;
-            saveClientRegistry(reg);
+            saveClientRegistry(reg, false);
           }
         }
         applyBoothLockStateUI();
@@ -3057,7 +3536,10 @@
           : `Paket ${chosen.title} (${chosen.days} hari) • Durasi dijumlahkan ke sisa masa aktif setelah disetujui Akun Induk.`;
       }
       renderClientRenewalStatusTable();
-      if (canAccessMasterPanel()) renderPendingRenewalRequests();
+      if (canAccessMasterPanel()) {
+        renderAllClientsControlTable();
+        renderPendingRenewalRequests();
+      }
     }
 
     function pHasDiscount(pkg) {
@@ -3227,7 +3709,7 @@
             reg[targetCid].expiresAt = nextExpIso;
             reg[targetCid].licenseActive = true;
             reg[targetCid].renewalSuccess = true;
-            saveClientRegistry(reg);
+            saveClientRegistry(reg, true);
           }
           try {
             const cKey = `vw_digital_pos_state_v1__CLIENT__${targetCid}`;
@@ -3257,6 +3739,7 @@
         req.approvedAt = new Date().toISOString();
         saveMasterQueues();
         renderRenewalPackages();
+        renderAllClientsControlTable();
         renderPendingRenewalRequests();
         renderClientRenewalStatusTable();
 
@@ -3285,7 +3768,7 @@
       if (!box || !canAccessMasterPanel()) return;
       purgeExpiredApprovedRenewals();
       if (!renewalRequests.length) {
-        box.innerHTML = `<div style="font-size:10.5px;color:#6b7280;margin-top:4px;">Belum ada pengajuan masa aktif aktif.</div>`;
+        box.innerHTML = `<div style="font-size:11px;color:#6b7280;margin-top:4px;">Belum ada pengajuan masa aktif aktif.</div>`;
         return;
       }
       box.innerHTML = `
@@ -3309,8 +3792,8 @@
                     <img src="${tokoFoto}" alt="Foto Toko" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid #86efac;flex-shrink:0;" />
                     <div>
                       <strong>${tokoNama}</strong>
-                      <div style="font-size:10px;color:#374151;">Akun: ${r.owner_name || r.client_id}</div>
-                      <div style="font-size:10px;color:#6b7280;">${r.channel}</div>
+                      <div style="font-size:10.5px;color:#374151;">Akun: ${r.owner_name || r.client_id}</div>
+                      <div style="font-size:10.5px;color:#6b7280;">${r.channel}</div>
                     </div>
                   </div>
                 </td>
@@ -3346,7 +3829,7 @@
         const reg = getClientRegistry();
         if (reg[activeClientId]) {
           reg[activeClientId].storeName = nextName;
-          saveClientRegistry(reg);
+          saveClientRegistry(reg, true);
         }
       }
       syncIdentityState();
@@ -3372,7 +3855,7 @@
         <div class="client-link-item">
           <div>
             <strong>Link Instal Aplikasi vW Klien</strong> (1 link untuk semua klien — klien buat akun sendiri saat buka)
-            <div style="font-size:10px;color:#4b5563;">${clientInstallUrl}</div>
+            <div style="font-size:10.5px;color:#4b5563;">${clientInstallUrl}</div>
           </div>
           <div style="display:flex;gap:4px;flex-shrink:0;">
             <button type="button" class="client-link-btn" onclick="navigateToScopeUrl('?app=klien')">Buka</button>
@@ -3382,7 +3865,7 @@
         <div class="client-link-item">
           <div>
             <strong>Link Aplikasi Akun Induk</strong> (khusus pemilik vW, terpisah dari aplikasi klien)
-            <div style="font-size:10px;color:#4b5563;">${masterUrl}</div>
+            <div style="font-size:10.5px;color:#4b5563;">${masterUrl}</div>
           </div>
           <div style="display:flex;gap:4px;flex-shrink:0;">
             <button type="button" class="client-link-btn" onclick="navigateToScopeUrl('?induk=1')">Buka</button>
@@ -3483,25 +3966,13 @@
       attendanceRecords = attendanceRecords.filter(r => (r.timestamp || Date.now()) >= cutoff);
       shiftCashHistory = shiftCashHistory.filter(s => (s.timestamp || Date.now()) >= cutoff);
       savedOrders = savedOrders.filter(o => (o.timestamp || Date.now()) >= cutoff);
+      shiftExpenses = shiftExpenses.filter(e => (e.timestamp || Date.now()) >= cutoff);
       products = products.filter(p => !p.isCustomAdded || (p.createdAt || Date.now()) >= cutoff);
     }
 
     function saveLocalBackup() {
       try {
-        syncIdentityState();
-        if (isMasterMode) savePersistedMasterAvatar(accountPhotoUrl);
-        pruneOldRecords30Days();
-        const payload = {
-          isMasterMode, activeClientId, boothLicenseActive, boothExpiresAt, renewalSuccessFlag,
-          lastAutoRefreshAt, hasUsedFirstYearDiscount,
-          storeName, accountPhotoUrl,
-          taxRate, clientName, clientRole, customerName, kasirNama, kasirFotoUrl, kasirShift,
-          lockedOpeningCash, diningIndex, products, orderItems,
-          savedOrders: savedOrders.slice(0, 50),
-          salesHistory: salesHistory.slice(0, 600),
-          shiftCashHistory: shiftCashHistory.slice(0, 200),
-          attendanceRecords: attendanceRecords.slice(0, 300)
-        };
+        const payload = buildExportableStateObj();
         localStorage.setItem(getCurrentStorageKey(), JSON.stringify(payload));
         pushSnapshotToSupabase("vw_pos_state", {
           scope_key: getCurrentStorageKey(),
@@ -3551,6 +4022,7 @@
         checkStoredNotificationSignal();
         checkRenewalReminderNotification(false);
         updateNotifStatusLabels();
+        updateNetworkBadge();
         tryHideMobileAddressBar();
         syncSupabaseInitial(false);
       }
@@ -3619,8 +4091,9 @@
       });
       const tunaiMasuk = cashTx.reduce((s, h) => s + Number(h.paid ?? h.total ?? 0), 0);
       const kembalian = cashTx.reduce((s, h) => s + Number(h.change ?? 0), 0);
+      const kasKeluar = shiftExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
       const kasAwal = Number(lockedOpeningCash || 0);
-      return { kasAwal, tunaiMasuk, kembalian, kasAkhir: kasAwal + tunaiMasuk - kembalian };
+      return { kasAwal, tunaiMasuk, kembalian, kasKeluar, kasAkhir: kasAwal + tunaiMasuk - kembalian - kasKeluar };
     }
 
     function applyHeaderAndInputsFromState() {
@@ -3628,6 +4101,7 @@
       ensureDefaultExpiryIfMissing();
       applyVwLogoToSlots();
       updateNotifStatusLabels();
+      updateNetworkBadge();
       setElText("accountClientName", clientName);
       setElText("accountRoleLabel", clientRole);
       setElText("customerLabel", customerName);
@@ -3694,6 +4168,17 @@
 
       if (supabaseClient) {
         try {
+          if (isMasterMode) {
+            const remoteDir = await pullSnapshotFromSupabase("vw_pos_state", CLIENTS_DIRECTORY_SCOPE_KEY);
+            if (remoteDir?.data?.clients && typeof remoteDir.data.clients === "object") {
+              const localReg = getClientRegistry();
+              Object.keys(remoteDir.data.clients).forEach(cid => {
+                localReg[cid] = { ...(localReg[cid] || {}), ...remoteDir.data.clients[cid] };
+              });
+              saveClientRegistry(localReg, false);
+            }
+          }
+
           const remoteState = await pullSnapshotFromSupabase("vw_pos_state", getCurrentStorageKey());
           if (remoteState && remoteState.data && typeof remoteState.data === "object") {
             const localRaw = localStorage.getItem(getCurrentStorageKey());
@@ -4156,7 +4641,7 @@
           const reg = getClientRegistry();
           if (reg[activeClientId]) {
             reg[activeClientId].accountPhoto = compressed;
-            saveClientRegistry(reg);
+            saveClientRegistry(reg, true);
           }
         }
         const accPrev = document.getElementById("accountProfilePhotoPreview");
@@ -4169,35 +4654,49 @@
     function saveAccountSettings() {
       const nextAccName = (document.getElementById("inputClientName")?.value || "").trim();
       const nextStore = (document.getElementById("inputAccountStorePreview")?.value || "").trim();
-
       if (nextAccName) clientName = nextAccName;
       if (nextStore) storeName = nextStore;
-
-      if (!isMasterMode && activeClientId) {
+      if (isMasterMode) {
+        savePersistedMasterAvatar(accountPhotoUrl);
+      } else if (activeClientId) {
         const reg = getClientRegistry();
         if (reg[activeClientId]) {
           if (nextAccName) reg[activeClientId].ownerName = nextAccName;
           if (nextStore) reg[activeClientId].storeName = nextStore;
-          saveClientRegistry(reg);
+          reg[activeClientId].accountPhoto = accountPhotoUrl;
+          saveClientRegistry(reg, true);
         }
-      } else if (isMasterMode) {
-        savePersistedMasterAvatar(accountPhotoUrl);
       }
-
       syncIdentityState();
       applyHeaderAndInputsFromState();
-      renderStoreNameControls();
       saveLocalBackup();
       closeModal("accountModal");
     }
 
-    async function saveOutletSettings() {
-      taxRate = Math.max(0, Number(document.getElementById("inputTaxRate")?.value || 0));
-      saveLocalBackup(); calculateOrderTotals(); closeModal("outletModal");
-      alert("Tarif PB1 disimpan.");
+    function saveOutletSettings() {
+      taxRate = Math.max(0, Math.min(30, Number(document.getElementById("inputTaxRate")?.value || 0)));
+      const nextStore = (document.getElementById("inputStoreName")?.value || "").trim();
+      if (nextStore && nextStore !== storeName) {
+        storeName = nextStore;
+        if (isMasterMode) {
+          savePersistedMasterAvatar(accountPhotoUrl);
+        } else if (activeClientId) {
+          const reg = getClientRegistry();
+          if (reg[activeClientId]) {
+            reg[activeClientId].storeName = nextStore;
+            saveClientRegistry(reg, true);
+          }
+        }
+      }
+      syncIdentityState();
+      saveLocalBackup();
+      applyHeaderAndInputsFromState();
+      renderOrderTicket();
+      closeModal("outletModal");
     }
 
     function saveCustomerName() {
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
       customerName = (document.getElementById("inputCustomerName")?.value || "").trim() || "Pelanggan Umum";
       setElText("customerLabel", customerName);
       saveLocalBackup(); closeModal("customerModal");
@@ -4208,76 +4707,48 @@
       const name = (document.getElementById("newProdName")?.value || "").trim();
       const cat = document.getElementById("newProdCat")?.value || "Minuman";
       const price = Number(document.getElementById("newProdPrice")?.value || 0);
-      const stock = Math.max(0, Number(document.getElementById("newProdStock")?.value || 20));
+      const stock = Math.max(0, Number(document.getElementById("newProdStock")?.value || 0));
       const photoFile = document.getElementById("newProdPhotoFile")?.files?.[0];
-      if (!name || price <= 0) return alert("Nama produk dan harga wajib diisi.");
-      const prodId = "p-" + Date.now();
-      let finalImg = svgThumb("#eefaf2", "#15803d", name.slice(0, 5).toUpperCase());
-      if (photoFile) { const c = await compressImageFile(photoFile); if (c) finalImg = c; }
-      products.push({ id: prodId, name, cat, price, stock, createdAt: Date.now(), isCustomAdded: true, img: finalImg });
-      saveLocalBackup();
-      setElValue("newProdName", ""); setElValue("newProdPrice", ""); setElValue("newProdPhotoFile", "");
+      if (!name || price <= 0) return alert("Nama dan harga wajib diisi.");
+      let imgSrc = svgThumb("#eefaf2", "#15803d", name.slice(0, 6).toUpperCase());
+      if (photoFile) { const c = await compressImageFile(photoFile); if (c) imgSrc = c; }
+      products.push({ id: "p-" + Date.now(), name, cat, price, stock, img: imgSrc, isCustomAdded: true, createdAt: Date.now() });
+      setElValue("newProdName", ""); setElValue("newProdPrice", ""); setElValue("newProdStock", "25"); setElValue("newProdPhotoFile", "");
       const prev = document.getElementById("newProdPhotoPreview");
-      if (prev) { prev.src = ""; prev.style.display = "none"; }
-      closeModal("productModal"); renderCategories(); renderProducts();
-    }
-
-    function recordShiftCashSnapshot(nowObj, jamStr) {
-      const cashSum = computeCashSummary30Days();
-      shiftCashHistory.unshift({
-        tanggal: nowObj.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" }),
-        waktu: jamStr, kasir: kasirNama, shift: kasirShift,
-        kasAwal: cashSum.kasAwal, tunaiMasuk: cashSum.tunaiMasuk, kembalian: cashSum.kembalian, kasAkhir: cashSum.kasAkhir,
-        timestamp: nowObj.getTime()
-      });
-    }
-
-    function resetKasirAndPhotoAfterShiftEnd() {
-      kasirNama = "";
-      kasirFotoUrl = kasirAvatarDefault("");
-      setElValue("inputKasirNama", "");
-      const fotoInput = document.getElementById("inputKasirFoto");
-      if (fotoInput) fotoInput.value = "";
-      setElText("shiftKasirName", "Belum ada kasir aktif");
-      renderKasirPhoto();
+      if (prev) { prev.style.display = "none"; prev.src = ""; }
+      saveLocalBackup(); closeModal("productModal"); renderCategories(); renderProducts(); refreshSecondaryTables();
     }
 
     function confirmCloseOutlet() {
-      const now = new Date();
-      recordShiftCashSnapshot(now, now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }));
       orderItems = [];
-      saveLocalBackup();
-      renderOrderTicket();
-      closeModal("closeOutletModal");
-
+      customerName = "Pelanggan Umum";
+      setElText("customerLabel", customerName);
+      setElValue("inputCustomerName", customerName);
       if (!isMasterMode && activeClientId) {
         const reg = getClientRegistry();
         if (reg[activeClientId]) {
           reg[activeClientId].loggedIn = false;
-          saveClientRegistry(reg);
+          saveClientRegistry(reg, true);
         }
         activeClientId = "";
         setSavedActiveClientId("");
+      }
+      saveLocalBackup();
+      renderOrderTicket();
+      closeModal("closeOutletModal");
+      if (!isMasterMode) {
         showClientAuthOverlayIfNeeded();
       } else {
-        alert("Shift telah ditutup.");
+        alert("Shift ditutup.");
       }
     }
 
     function syncKasirNama() {
-      const val = document.getElementById("inputKasirNama")?.value || "";
-      kasirNama = val.trim();
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
+      kasirNama = (document.getElementById("inputKasirNama")?.value || "").trim();
       setElText("shiftKasirName", kasirNama || "Belum ada kasir aktif");
-      if (!kasirFotoUrl || kasirFotoUrl.startsWith("data:image/svg+xml")) {
-        kasirFotoUrl = kasirAvatarDefault(kasirNama || clientName);
-        renderKasirPhoto();
-      }
-      saveLocalBackup();
-    }
-
-    function syncShiftPilihan() {
-      kasirShift = document.getElementById("selectShiftKasir")?.value || "Pagi";
-      setElText("activeShiftDisplay", kasirShift);
+      if (!kasirFotoUrl) kasirFotoUrl = kasirAvatarDefault(kasirNama || clientName);
+      renderKasirPhoto();
       saveLocalBackup();
     }
 
@@ -4285,179 +4756,167 @@
       if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
       const file = event.target.files?.[0];
       if (!file) return;
-      const compressed = await compressImageFile(file, 320, 0.8);
-      kasirFotoUrl = compressed || URL.createObjectURL(file);
-      renderKasirPhoto();
-      saveLocalBackup();
+      const compressed = await compressImageFile(file, 220, 0.75);
+      if (compressed) {
+        kasirFotoUrl = compressed;
+        renderKasirPhoto();
+        saveLocalBackup();
+      }
     }
 
     function renderKasirPhoto() {
-      const kasirAvatarSrc = kasirFotoUrl || kasirAvatarDefault(kasirNama || clientName);
-      const accountAvatarSrc = isMasterMode
-        ? getPersistedMasterAvatar()
-        : (accountPhotoUrl || kasirAvatarDefault(storeName || clientName));
-      const img = document.getElementById("kasirPhotoImg");
-      if (img) img.src = kasirAvatarSrc;
-      const topAv = document.getElementById("accountAvatarImg");
-      if (topAv) topAv.src = accountAvatarSrc;
+      const kImg = document.getElementById("kasirPhotoImg");
+      if (kImg) kImg.src = kasirFotoUrl || kasirAvatarDefault(kasirNama || clientName);
+
+      const topImg = document.getElementById("accountAvatarImg");
+      if (topImg) topImg.src = accountPhotoUrl || (isMasterMode ? getPersistedMasterAvatar() : kasirAvatarDefault(storeName || clientName));
+
       const accPrev = document.getElementById("accountProfilePhotoPreview");
-      if (accPrev) accPrev.src = accountAvatarSrc;
+      if (accPrev) accPrev.src = accountPhotoUrl || (isMasterMode ? getPersistedMasterAvatar() : kasirAvatarDefault(storeName || clientName));
     }
 
-    function renderAttendanceLog() {
-      const log = document.getElementById("absensiLog");
-      if (!log) return;
-      if (!attendanceRecords.length) {
-        log.innerHTML = `<div style="font-size:11px;color:#9ca3af;">Belum ada catatan absensi shift.</div>`;
-        return;
-      }
-      log.innerHTML = `
-        <table class="data-table">
-          <thead>
-            <tr><th>Waktu</th><th>Kasir</th><th>Shift</th><th>Status</th><th>Kas Awal</th></tr>
-          </thead>
-          <tbody>
-            ${attendanceRecords.slice(0, 20).map(rec => {
-              const c = typeof rec.openingCash === "number" ? rupiah(rec.openingCash) : "-";
-              const av = rec.foto ? `<img src="${rec.foto}" alt="" style="width:18px;height:18px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:4px;" />` : "";
-              return `<tr>
-                <td><strong>${rec.jam}</strong></td>
-                <td>${av}${rec.nama || "-"}</td>
-                <td>${rec.shift}</td>
-                <td><strong>${rec.jenis}</strong></td>
-                <td>${c}</td>
-              </tr>`;
-            }).join("")}
-          </tbody>
-        </table>
-      `;
+    function syncShiftPilihan() {
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
+      kasirShift = document.getElementById("selectShiftKasir")?.value || "Pagi";
+      setElText("activeShiftDisplay", kasirShift); saveLocalBackup();
+    }
+
+    async function catatAbsensi() {
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
+      const nowObj = new Date();
+      const jam = nowObj.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      attendanceRecords.unshift({
+        nama: kasirNama || "-", toko: storeName || "-", foto: kasirFotoUrl, shift: kasirShift,
+        jenis: "Istirahat / Izin", openingCash: lockedOpeningCash, jam, timestamp: nowObj.getTime()
+      });
+      renderAttendanceLog(); saveLocalBackup();
     }
 
     async function catatJamPulang() {
       if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
       const nowObj = new Date();
       const jam = nowObj.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      recordShiftCashSnapshot(nowObj, jam);
-      attendanceRecords.unshift({ nama: kasirNama || "-", toko: storeName || "-", foto: kasirFotoUrl, shift: kasirShift, jenis: "Jam Pulang", jam, timestamp: nowObj.getTime() });
-      resetKasirAndPhotoAfterShiftEnd();
-      renderAttendanceLog(); saveLocalBackup(); refreshSecondaryTables();
+      attendanceRecords.unshift({
+        nama: kasirNama || "-", toko: storeName || "-", foto: kasirFotoUrl, shift: kasirShift,
+        jenis: "Jam Pulang", openingCash: lockedOpeningCash, jam, timestamp: nowObj.getTime()
+      });
+      renderAttendanceLog(); saveLocalBackup();
     }
 
-    function catatAbsensi() {
-      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
-      const nowObj = new Date();
-      const jam = nowObj.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      attendanceRecords.unshift({ nama: kasirNama || "-", toko: storeName || "-", foto: kasirFotoUrl, shift: kasirShift, jenis: "Istirahat/izin", jam, timestamp: nowObj.getTime() });
-      renderAttendanceLog(); saveLocalBackup();
+    function renderAttendanceLog() {
+      const box = document.getElementById("absensiLog");
+      if (!box) return;
+      if (!attendanceRecords.length) {
+        box.innerHTML = `<div style="color:#6b7280;">Belum ada catatan absensi (30 hari).</div>`;
+        return;
+      }
+      box.innerHTML = `<table class="data-table"><thead><tr><th>Kasir</th><th>Shift</th><th>Kas Awal</th><th>Status</th><th>Waktu</th></tr></thead><tbody>${
+        attendanceRecords.slice(0, 20).map(r => `<tr><td><div style="display:flex;align-items:center;gap:6px;"><img src="${r.foto || kasirAvatarDefault(r.nama)}" style="width:24px;height:24px;border-radius:50%;object-fit:cover;border:1px solid #86efac;" /><span>${r.nama}</span></div></td><td>${r.shift}</td><td>${rupiah(r.openingCash ?? lockedOpeningCash)}</td><td><strong>${r.jenis}</strong></td><td>${r.jam}</td></tr>`).join("")
+      }</tbody></table>`;
     }
 
     function selectReportPeriod(period) {
       activeReportPeriod = period;
       ["hari", "minggu", "bulan"].forEach(p => document.getElementById("tab-" + p)?.classList.toggle("active", p === period));
-      renderReportDetails();
-    }
-
-    function renderReportDetails() {
-      const box = document.getElementById("laporanDetailBox");
-      if (!box) return;
-      pruneOldRecords30Days();
-      const now = Date.now(), oneDay = 86400000;
-      const filtered = salesHistory.filter(h => {
-        const ts = h.timestamp || now;
-        if (activeReportPeriod === "hari") return (now - ts) <= oneDay;
-        if (activeReportPeriod === "minggu") return (now - ts) <= (7 * oneDay);
-        return (now - ts) <= RETENTION_30_DAYS_MS;
-      });
-      const periodOmzet = filtered.reduce((s, h) => s + h.total, 0);
-      const periodTax = filtered.reduce((s, h) => s + h.tax, 0);
-      const cashTx = filtered.filter(h => { const m = (h.paymentMethod || "").toLowerCase(); return m.includes("tunai") || m.includes("cash"); });
-      const tunaiMasuk = cashTx.reduce((s, h) => s + Number(h.paid ?? h.total ?? 0), 0);
-      const kembalian = cashTx.reduce((s, h) => s + Number(h.change ?? 0), 0);
-      const kasAwal = Number(lockedOpeningCash || 0);
-      const kasAkhir = kasAwal + tunaiMasuk - kembalian;
-      const shiftRows = shiftCashHistory.length
-        ? shiftCashHistory.slice(0, 15).map(sc => `<tr><td>${sc.tanggal || "-"} ${sc.waktu || ""}</td><td>${sc.shift}</td><td>${rupiah(sc.kasAwal)}</td><td>${rupiah(sc.tunaiMasuk)}</td><td>${rupiah(sc.kembalian)}</td><td><strong>${rupiah(sc.kasAkhir)}</strong></td></tr>`).join("")
-        : `<tr><td colspan="6" style="text-align:center;color:#9ca3af;">Belum ada riwayat penutupan shift.</td></tr>`;
-      box.innerHTML = `
-        <div class="report-card-box"><div><strong>Omzet: ${rupiah(periodOmzet)}</strong> • PB1: <strong>${rupiah(periodTax)}</strong> • Transaksi: <strong>${filtered.length}</strong></div><div style="margin-top:4px;font-size:11px;color:#5c6b62;">Kas Awal ${rupiah(kasAwal)} + Tunai ${rupiah(tunaiMasuk)} − Kembalian ${rupiah(kembalian)} = <strong>${rupiah(kasAkhir)}</strong></div></div>
-        <div style="margin-top:10px;font-size:12px;font-weight:800;">Riwayat Kas per Shift (30 Hari)</div>
-        <table class="data-table" style="margin-top:6px;"><thead><tr><th>Waktu</th><th>Shift</th><th>Kas Awal</th><th>Tunai</th><th>Kembalian</th><th>Kas Akhir</th></tr></thead><tbody>${shiftRows}</tbody></table>
-      `;
+      refreshSecondaryTables();
     }
 
     function refreshSecondaryTables() {
       pruneOldRecords30Days();
-      const histBody = document.getElementById("historyTableBody");
-      if (histBody) {
-        histBody.innerHTML = salesHistory.length
-          ? salesHistory.map((h, idx) => `<tr><td>${h.receiptNo}</td><td>${h.timeStr}</td><td>${h.customerName}</td><td>${rupiah(h.total)}</td><td><button type="button" class="product-edit-btn" onclick="openReceiptByIndex(${idx})">QR</button></td></tr>`).join("")
-          : `<tr><td colspan="5" style="text-align:center;color:#9ca3af;">Belum ada transaksi</td></tr>`;
+      const hBody = document.getElementById("historyTableBody");
+      if (hBody) {
+        hBody.innerHTML = salesHistory.length ? salesHistory.slice(0, 50).map((h, idx) => {
+          const qrThumb = generateLocalQrDataUrl(`${h.receiptNo}|${h.total}|${h.dateStr} ${h.timeStr}`);
+          return `<tr><td><strong>${h.receiptNo}</strong></td><td>${h.dateStr || ""} ${h.timeStr || ""}</td><td>${h.customerName}</td><td>${rupiah(h.total)}</td><td><img src="${qrThumb}" alt="QR" style="width:32px;height:32px;border:1px solid #e5e7eb;border-radius:6px;padding:2px;background:#fff;cursor:pointer;" onclick="openReceiptByIndex(${idx})" title="Lihat struk & QR" /></td></tr>`;
+        }).join("") : `<tr><td colspan="5" style="text-align:center;color:#9ca3af;">Belum ada transaksi</td></tr>`;
       }
 
-      const stockBody = document.getElementById("stockTableBody");
-      if (stockBody) {
-        stockBody.innerHTML = products.map(p => {
+      const sBody = document.getElementById("stockTableBody");
+      if (sBody) {
+        sBody.innerHTML = products.map(p => {
           const stockNum = Number(p.stock || 0);
-          const stockClass = stockNum < 10 ? ` class="stock-low-text"` : "";
-          return `<tr><td>${p.name}</td><td>${p.cat}</td><td>${rupiah(p.price)}</td><td${stockClass}>${stockNum}</td><td><button type="button" class="product-edit-btn" onclick="openEditProductModal(event, '${p.id}')">Sunting</button></td></tr>`;
+          return `<tr><td>${p.name}</td><td>${p.cat}</td><td>${rupiah(p.price)}</td><td class="${stockNum < 10 ? "stock-low-text" : ""}">${stockNum}</td><td><button type="button" class="btn-back-pos" onclick="openEditProductModal(event, '${p.id}')">Sunting</button></td></tr>`;
         }).join("");
       }
 
       const ingBody = document.getElementById("ingredientStockBody");
       if (ingBody) {
-        ingBody.innerHTML = dbIngredients.length
-          ? dbIngredients.map(g => {
-              const ingStock = Number(g.stock_qty || 0);
-              const ingClass = ingStock < 10 ? ` class="stock-low-text"` : "";
-              return `<tr><td>${g.name}</td><td${ingClass}>${ingStock} ${g.unit}</td><td>${g.min_stock_qty} ${g.unit}</td></tr>`;
-            }).join("")
-          : `<tr><td colspan="3" style="text-align:center;color:#9ca3af;">Belum ada data bahan baku</td></tr>`;
+        ingBody.innerHTML = dbIngredients.length ? dbIngredients.map(g => {
+          const isLow = Number(g.stock_qty || 0) <= Number(g.min_stock || 0);
+          return `<tr><td>${g.name}</td><td class="${isLow ? "stock-low-text" : ""}">${g.stock_qty} ${g.unit}</td><td>${g.min_stock} ${g.unit}</td></tr>`;
+        }).join("") : `<tr><td colspan="3" style="text-align:center;color:#9ca3af;">Stok menu aktif langsung terpotong otomatis saat transaksi.</td></tr>`;
       }
 
       const cashSum = computeCashSummary30Days();
       setElText("rekapanKasAwal", rupiah(cashSum.kasAwal));
       setElText("rekapanTunaiMasuk", rupiah(cashSum.tunaiMasuk));
       setElText("rekapanKembalian", rupiah(cashSum.kembalian));
+      setElText("rekapanKasKeluar", rupiah(cashSum.kasKeluar));
       setElText("rekapanKasAkhir", rupiah(cashSum.kasAkhir));
 
-      const gross = salesHistory.reduce((s, h) => s + h.total, 0);
-      const taxSum = salesHistory.reduce((s, h) => s + h.tax, 0);
-      setElText("keuanganOmzet", rupiah(gross));
-      setElText("keuanganCount", String(salesHistory.length));
-      setElText("omzetShiftPagi", rupiah(salesHistory.filter(h => h.shift === "Pagi").reduce((s, h) => s + h.total, 0)));
-      setElText("omzetShiftSiang", rupiah(salesHistory.filter(h => h.shift === "Siang").reduce((s, h) => s + h.total, 0)));
-      setElText("omzetShiftMalam", rupiah(salesHistory.filter(h => h.shift === "Malam").reduce((s, h) => s + h.total, 0)));
+      const gross = salesHistory.reduce((s, h) => s + Number(h.total || 0), 0);
+      const tax = salesHistory.reduce((s, h) => s + Number(h.tax || 0), 0);
       setElText("lapGross", rupiah(gross));
-      setElText("lapTax", rupiah(taxSum));
-      renderReportDetails();
+      setElText("lapTax", rupiah(tax));
+
+      setElText("keuanganOmzet", rupiah(gross));
+      setElText("keuanganKasKeluar", rupiah(cashSum.kasKeluar));
+      setElText("keuanganKasAkhir", rupiah(cashSum.kasAkhir));
+      setElText("keuanganCount", String(salesHistory.length));
+
+      const expBox = document.getElementById("expenseListCompact");
+      if (expBox) {
+        expBox.innerHTML = shiftExpenses.length
+          ? shiftExpenses.slice(0, 8).map(e => `<div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0;border-bottom:1px dashed #e5e7eb;"><span>${e.dateStr} ${e.timeStr} (${e.shift}) — ${e.note}</span><strong style="color:#dc2626;">-${rupiah(e.amount)}</strong></div>`).join("")
+          : `<div style="font-size:11px;color:#6b7280;">Belum ada kas keluar tercatat.</div>`;
+      }
+
+      const sumByShift = { Pagi: 0, Siang: 0, Malam: 0 };
+      salesHistory.forEach(h => {
+        const sh = sumByShift[h.shift] !== undefined ? h.shift : "Pagi";
+        sumByShift[sh] += Number(h.total || 0);
+      });
+      setElText("omzetShiftPagi", rupiah(sumByShift.Pagi));
+      setElText("omzetShiftSiang", rupiah(sumByShift.Siang));
+      setElText("omzetShiftMalam", rupiah(sumByShift.Malam));
+
+      const detailBox = document.getElementById("laporanDetailBox");
+      if (detailBox) {
+        const now = Date.now();
+        const windowMs = activeReportPeriod === "hari" ? 86400000 : (activeReportPeriod === "minggu" ? 7 * 86400000 : RETENTION_30_DAYS_MS);
+        const filteredTx = salesHistory.filter(h => (now - Number(h.timestamp || now)) <= windowMs);
+        const periodGross = filteredTx.reduce((s, h) => s + Number(h.total || 0), 0);
+        const periodTax = filteredTx.reduce((s, h) => s + Number(h.tax || 0), 0);
+        const periodExp = shiftExpenses
+          .filter(e => (now - Number(e.timestamp || now)) <= windowMs)
+          .reduce((s, e) => s + Number(e.amount || 0), 0);
+        detailBox.innerHTML = `<div class="report-card-box"><div><strong>Periode:</strong> ${activeReportPeriod === "hari" ? "Harian (24 Jam)" : (activeReportPeriod === "minggu" ? "Mingguan (7 Hari)" : "30 Hari")}</div><div><strong>Jumlah Transaksi:</strong> ${filteredTx.length}</div><div><strong>Total Omzet:</strong> ${rupiah(periodGross)}</div><div><strong>Total PB1:</strong> ${rupiah(periodTax)}</div><div><strong>Total Kas Keluar:</strong> ${rupiah(periodExp)}</div></div>`;
+      }
     }
 
-    window.addEventListener("load", () => {
-      applyVwLogoToSlots();
-      injectAppManifestAndIcons();
-      applyModernEyeIcons();
-      applyWalletLogos();
-      updateNotifStatusLabels();
+    (async function bootPos() {
+      loadLocalBackup();
+      loadMasterQueues();
       runAutoRefresh31DaysIfDue(false);
+      applyHeaderAndInputsFromState();
+      renderCategories();
+      renderProducts();
+      renderOrderTicket();
+      applyModernEyeIcons();
       showClientAuthOverlayIfNeeded();
-      applyBoothLockStateUI();
+      hideSplashScreenSoon();
+      await injectAppManifestAndIcons();
+      applyVwLogoToSlots();
+      renderKasirPhoto();
       checkStoredNotificationSignal();
       checkRenewalReminderNotification(false);
-    });
-
-    applyVwLogoToSlots();
-    injectAppManifestAndIcons();
-    applyModernEyeIcons();
-    updateNotifStatusLabels();
-    loadMasterQueues();
-    loadLocalBackup();
-    runAutoRefresh31DaysIfDue(false);
-    applyHeaderAndInputsFromState();
-    showClientAuthOverlayIfNeeded();
-    renderCategories();
-    renderProducts();
-    renderOrderTicket();
-    syncSupabaseInitial();
+      await syncSupabaseInitial(false);
+      applyHeaderAndInputsFromState();
+      renderCategories();
+      renderProducts();
+      renderOrderTicket();
+      showClientAuthOverlayIfNeeded();
+    })();
   </script>
 </body>
 </html>
