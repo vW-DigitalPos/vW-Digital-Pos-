@@ -1892,11 +1892,11 @@
       try {
         const { data, error } = await supabaseClient
           .from(tableName)
-          .select("data")
+          .select("data, updated_at")
           .eq("scope_key", scopeKey)
           .maybeSingle();
         if (error || !data) return null;
-        return data.data || null;
+        return { data: data.data || null, updatedAt: data.updated_at || null };
       } catch (e) {
         return null;
       }
@@ -2887,6 +2887,35 @@
 
     let salesHistory = [];
 
+    function applyStateObject(d) {
+      if (!d || typeof d !== "object") return;
+      if (typeof d.boothLicenseActive === "boolean") boothLicenseActive = d.boothLicenseActive;
+      if (d.boothExpiresAt !== undefined) boothExpiresAt = d.boothExpiresAt;
+      if (typeof d.renewalSuccessFlag === "boolean") renewalSuccessFlag = d.renewalSuccessFlag;
+      if (typeof d.lastAutoRefreshAt === "number") lastAutoRefreshAt = d.lastAutoRefreshAt;
+      if (typeof d.hasUsedFirstYearDiscount === "boolean") hasUsedFirstYearDiscount = d.hasUsedFirstYearDiscount;
+      if (d.clientName) clientName = d.clientName;
+      if (d.storeName) storeName = d.storeName;
+      if (isMasterMode) {
+        accountPhotoUrl = getPersistedMasterAvatar();
+      } else if (d.accountPhotoUrl) {
+        accountPhotoUrl = d.accountPhotoUrl;
+      }
+      if (typeof d.taxRate === "number") taxRate = d.taxRate;
+      if (typeof d.customerName === "string" && d.customerName) customerName = d.customerName;
+      if (typeof d.kasirNama === "string") kasirNama = d.kasirNama;
+      if (d.kasirFotoUrl) kasirFotoUrl = d.kasirFotoUrl;
+      if (d.kasirShift) kasirShift = d.kasirShift;
+      if (typeof d.lockedOpeningCash === "number") lockedOpeningCash = d.lockedOpeningCash;
+      if (typeof d.diningIndex === "number") diningIndex = d.diningIndex;
+      if (Array.isArray(d.products) && d.products.length) products = d.products;
+      if (Array.isArray(d.orderItems)) orderItems = d.orderItems;
+      if (Array.isArray(d.savedOrders)) savedOrders = d.savedOrders;
+      if (Array.isArray(d.salesHistory)) salesHistory = d.salesHistory;
+      if (Array.isArray(d.shiftCashHistory)) shiftCashHistory = d.shiftCashHistory;
+      if (Array.isArray(d.attendanceRecords)) attendanceRecords = d.attendanceRecords;
+    }
+
     function syncIdentityState() {
       if (isMasterMode) {
         if (!clientName) clientName = MASTER_ACCOUNT_NAME;
@@ -3023,12 +3052,16 @@
       setElText("renewalFinalPriceLabel", rupiah(chosen.finalPrice));
       const hintEl = document.getElementById("renewalPromoHint");
       if (hintEl) {
-        hintEl.textContent = chosen.isAnnual && chosen.discount > 0
+        hintEl.textContent = chosen.isAnnual && pHasDiscount(chosen)
           ? `Promo Tahun Pertama: hemat ${rupiah(chosen.discount)} (diskon 10% dari ${rupiah(chosen.basePrice)}) • Durasi ditambahkan ke sisa masa aktif.`
           : `Paket ${chosen.title} (${chosen.days} hari) • Durasi dijumlahkan ke sisa masa aktif setelah disetujui Akun Induk.`;
       }
       renderClientRenewalStatusTable();
       if (canAccessMasterPanel()) renderPendingRenewalRequests();
+    }
+
+    function pHasDiscount(pkg) {
+      return Boolean(pkg && pkg.isAnnual && pkg.discount > 0);
     }
 
     function openOutletModalWithRenewal() {
@@ -3204,6 +3237,11 @@
             parsed.boothLicenseActive = true;
             parsed.renewalSuccessFlag = true;
             localStorage.setItem(cKey, JSON.stringify(parsed));
+            pushSnapshotToSupabase("vw_pos_state", {
+              scope_key: cKey,
+              data: parsed,
+              updated_at: new Date().toISOString()
+            });
           } catch (e) {}
           if (!isMasterMode && activeClientId === targetCid) {
             boothExpiresAt = nextExpIso;
@@ -3497,31 +3535,7 @@
         const raw = localStorage.getItem(getCurrentStorageKey());
         if (!raw) return syncIdentityState();
         const d = JSON.parse(raw);
-        if (typeof d.boothLicenseActive === "boolean") boothLicenseActive = d.boothLicenseActive;
-        if (d.boothExpiresAt !== undefined) boothExpiresAt = d.boothExpiresAt;
-        if (typeof d.renewalSuccessFlag === "boolean") renewalSuccessFlag = d.renewalSuccessFlag;
-        if (typeof d.lastAutoRefreshAt === "number") lastAutoRefreshAt = d.lastAutoRefreshAt;
-        if (typeof d.hasUsedFirstYearDiscount === "boolean") hasUsedFirstYearDiscount = d.hasUsedFirstYearDiscount;
-        if (d.clientName) clientName = d.clientName;
-        if (d.storeName) storeName = d.storeName;
-        if (isMasterMode) {
-          accountPhotoUrl = getPersistedMasterAvatar();
-        } else if (d.accountPhotoUrl) {
-          accountPhotoUrl = d.accountPhotoUrl;
-        }
-        if (typeof d.taxRate === "number") taxRate = d.taxRate;
-        if (typeof d.customerName === "string" && d.customerName) customerName = d.customerName;
-        if (typeof d.kasirNama === "string") kasirNama = d.kasirNama;
-        if (d.kasirFotoUrl) kasirFotoUrl = d.kasirFotoUrl;
-        if (d.kasirShift) kasirShift = d.kasirShift;
-        if (typeof d.lockedOpeningCash === "number") lockedOpeningCash = d.lockedOpeningCash;
-        if (typeof d.diningIndex === "number") diningIndex = d.diningIndex;
-        if (Array.isArray(d.products) && d.products.length) products = d.products;
-        if (Array.isArray(d.orderItems)) orderItems = d.orderItems;
-        if (Array.isArray(d.savedOrders)) savedOrders = d.savedOrders;
-        if (Array.isArray(d.salesHistory)) salesHistory = d.salesHistory;
-        if (Array.isArray(d.shiftCashHistory)) shiftCashHistory = d.shiftCashHistory;
-        if (Array.isArray(d.attendanceRecords)) attendanceRecords = d.attendanceRecords;
+        applyStateObject(d);
         syncIdentityState();
         pruneOldRecords30Days();
       } catch (e) { syncIdentityState(); }
@@ -3538,6 +3552,7 @@
         checkRenewalReminderNotification(false);
         updateNotifStatusLabels();
         tryHideMobileAddressBar();
+        syncSupabaseInitial(false);
       }
     });
 
@@ -3561,10 +3576,11 @@
       }
     });
 
-    function handleRefreshAction() {
+    async function handleRefreshAction() {
       runAutoRefresh31DaysIfDue(true);
       checkStoredNotificationSignal();
       checkRenewalReminderNotification(false);
+      await syncSupabaseInitial(false);
       saveLocalBackup();
       applyHeaderAndInputsFromState();
       renderCategories();
@@ -3679,22 +3695,32 @@
       if (supabaseClient) {
         try {
           const remoteState = await pullSnapshotFromSupabase("vw_pos_state", getCurrentStorageKey());
-          if (remoteState && typeof remoteState === "object") {
+          if (remoteState && remoteState.data && typeof remoteState.data === "object") {
             const localRaw = localStorage.getItem(getCurrentStorageKey());
-            if (!localRaw) {
-              localStorage.setItem(getCurrentStorageKey(), JSON.stringify(remoteState));
-              loadLocalBackup();
+            const localParsed = localRaw ? JSON.parse(localRaw) : null;
+            const localSalesLen = Array.isArray(localParsed?.salesHistory) ? localParsed.salesHistory.length : 0;
+            const remoteSalesLen = Array.isArray(remoteState.data.salesHistory) ? remoteState.data.salesHistory.length : 0;
+
+            if (!localParsed || remoteSalesLen > localSalesLen) {
+              localStorage.setItem(getCurrentStorageKey(), JSON.stringify(remoteState.data));
+              applyStateObject(remoteState.data);
+              syncIdentityState();
+              pruneOldRecords30Days();
               applyHeaderAndInputsFromState();
               renderCategories();
               renderProducts();
               renderOrderTicket();
+              refreshSecondaryTables();
             }
           }
+
           const remoteQueue = await pullSnapshotFromSupabase("vw_pos_queues", getMasterQueueKey());
-          if (remoteQueue && Array.isArray(remoteQueue.renewalRequests) && remoteQueue.renewalRequests.length) {
-            if (!renewalRequests.length) {
-              renewalRequests = remoteQueue.renewalRequests;
+          if (remoteQueue && remoteQueue.data && Array.isArray(remoteQueue.data.renewalRequests)) {
+            if (remoteQueue.data.renewalRequests.length > renewalRequests.length) {
+              renewalRequests = remoteQueue.data.renewalRequests;
               purgeExpiredApprovedRenewals();
+              localStorage.setItem(getMasterQueueKey(), JSON.stringify({ renewalRequests }));
+              renderClientRenewalStatusTable();
               if (canAccessMasterPanel()) renderPendingRenewalRequests();
             }
           }
@@ -3984,6 +4010,7 @@
         }
       }
       renderProducts();
+      refreshSecondaryTables();
     }
 
     function buildReceiptPlainText(trx) {
