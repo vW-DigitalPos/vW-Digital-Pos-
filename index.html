@@ -511,6 +511,8 @@
     }
 
     .nav-item {
+      position: relative;
+      z-index: 4;
       width: 100%; border: 1px solid transparent; background: transparent; color: var(--text-main);
       padding: 9px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
       display: flex; align-items: center; justify-content: space-between;
@@ -1414,16 +1416,22 @@
       .brand-title { font-size: 14px; }
       .workspace { grid-template-columns: 1fr; min-height: calc(100dvh - 58px); padding-bottom: env(safe-area-inset-bottom, 0px); }
       .sidebar {
+        position: sticky;
+        top: 58px;
+        z-index: 25;
         flex-direction: row;
         align-items: center;
         min-height: 52px;
         max-height: 54px;
         overflow-x: auto;
         overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x;
         border-right: none;
         border-bottom: 1px solid var(--border);
         padding: 6px 8px;
         gap: 6px;
+        box-shadow: 0 4px 12px rgba(15, 76, 44, 0.05);
       }
       .nav-item {
         width: auto;
@@ -1435,13 +1443,15 @@
         align-items: center;
         gap: 6px;
         white-space: nowrap;
+        touch-action: manipulation;
       }
       .nav-left { flex: 0 0 auto; gap: 6px; }
       .nav-caret, .sub-menu, .sub-menu.open { display: none !important; }
-      .catalog-column { order: 1; padding: 12px; }
+      .catalog-column { order: 1; padding: 12px; scroll-margin-top: 118px; }
+      #posCatalogView, .secondary-panel { scroll-margin-top: 118px; }
       .order-column {
         order: 2; border-right: none; border-top: 2px solid var(--border);
-        padding: 12px 12px 18px; scroll-margin-top: 64px;
+        padding: 12px 12px 18px; scroll-margin-top: 118px;
       }
       .order-items-scroll { max-height: 190px; }
       .mobile-cart-banner {
@@ -1850,7 +1860,7 @@
           <div class="owner-cash-box">
             <div class="owner-cash-top-row">
               <span class="owner-cash-label-top">Kas Awal Shift (Rp.)</span>
-              <input type="number" class="owner-cash-input-inline" id="inputOpeningCash" value="0" min="0" placeholder="Nominal kas" />
+              <input type="text" inputmode="numeric" class="owner-cash-input-inline" id="inputOpeningCash" value="0" placeholder="Nominal kas" oninput="handleDotsInput(this)" />
             </div>
             <div class="aligned-shift-row">
               <button type="button" class="btn-lock-kas" onclick="lockOpeningCashDirect()">Lock</button>
@@ -1901,7 +1911,7 @@
             <div style="font-size:12px;font-weight:800;color:var(--text-main);">Catat Kas Keluar / Pengeluaran Shift</div>
             <div class="expense-row-form">
               <input type="text" id="expenseNoteInput" placeholder="Keterangan (misal: Es batu, Cup)" />
-              <input type="number" id="expenseAmountInput" placeholder="Nominal (Rp)" min="0" />
+              <input type="text" inputmode="numeric" id="expenseAmountInput" placeholder="Nominal (100.000)" oninput="handleDotsInput(this)" />
               <button type="button" class="btn-confirm" onclick="addShiftExpense()">Catat Kas Keluar</button>
             </div>
             <div id="expenseListCompact" style="margin-top:8px;"></div>
@@ -1995,7 +2005,7 @@
         <div style="font-size:11.5px;font-weight:800;color:var(--green-deep);">Edit Varian / Topping Khusus Akun vW Ini</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
           <input type="text" id="customVariantNameInput" placeholder="Nama varian / topping" style="flex:2 1 130px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);font-size:11.5px;" />
-          <input type="number" id="customVariantPriceInput" placeholder="Harga (+Rp)" style="flex:1 1 85px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);font-size:11.5px;" />
+          <input type="text" inputmode="numeric" id="customVariantPriceInput" placeholder="Harga (+100.000)" oninput="handleDotsInput(this)" style="flex:1 1 85px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);font-size:11.5px;" />
           <button type="button" class="btn-mini-action active-saved" onclick="addAccountVariantOption()">Simpan Varian</button>
         </div>
         <div class="variant-chip-list" id="accountVariantChipsList"></div>
@@ -2027,21 +2037,21 @@
       </div>
       <div class="form-group">
         <label>Tunai Diterima (Rp.)</label>
-        <input type="number" id="payCashInput" placeholder="Masukkan nominal tunai" oninput="updatePayChange()" />
+        <input type="text" inputmode="numeric" id="payCashInput" placeholder="Masukkan nominal (100.000)" oninput="handleDotsInput(this); updatePayChange()" />
         <div class="cash-controls-row">
           <button type="button" class="cat-pill uang-pas-btn" onclick="setQuickCashExact()">Uang Pas</button>
           <div class="nominal-stacks-grid">
             <div class="nominal-stack-col">
-              <button type="button" class="cat-pill" onclick="setQuickCashVal(20000)">20rb<span class="cash-plus">+</span></button>
-              <button type="button" class="cat-pill" onclick="setQuickCashVal(-20000)">20rb<span class="cash-minus">-</span></button>
+              <button type="button" class="cat-pill" onclick="setQuickCashVal(20000)">20.000<span class="cash-plus">+</span></button>
+              <button type="button" class="cat-pill" onclick="setQuickCashVal(-20000)">20.000<span class="cash-minus">-</span></button>
             </div>
             <div class="nominal-stack-col">
-              <button type="button" class="cat-pill" onclick="setQuickCashVal(50000)">50rb<span class="cash-plus">+</span></button>
-              <button type="button" class="cat-pill" onclick="setQuickCashVal(-50000)">50rb<span class="cash-minus">-</span></button>
+              <button type="button" class="cat-pill" onclick="setQuickCashVal(50000)">50.000<span class="cash-plus">+</span></button>
+              <button type="button" class="cat-pill" onclick="setQuickCashVal(-50000)">50.000<span class="cash-minus">-</span></button>
             </div>
             <div class="nominal-stack-col">
-              <button type="button" class="cat-pill" onclick="setQuickCashVal(100000)">100rb<span class="cash-plus">+</span></button>
-              <button type="button" class="cat-pill" onclick="setQuickCashVal(-100000)">100rb<span class="cash-minus">-</span></button>
+              <button type="button" class="cat-pill" onclick="setQuickCashVal(100000)">100.000<span class="cash-plus">+</span></button>
+              <button type="button" class="cat-pill" onclick="setQuickCashVal(-100000)">100.000<span class="cash-minus">-</span></button>
             </div>
           </div>
         </div>
@@ -2157,7 +2167,7 @@
 
       <div class="form-group">
         <label>Tarif PB1 (%)</label>
-        <input type="number" id="inputTaxRate" value="0" min="0" max="30" />
+        <input type="text" inputmode="numeric" id="inputTaxRate" value="0" oninput="handleDotsInput(this)" />
       </div>
 
       <div class="notif-control-bar" style="margin-bottom:8px;">
@@ -2312,11 +2322,11 @@
       </div>
       <div class="form-group">
         <label>Harga (Rp.)</label>
-        <input type="number" id="newProdPrice" placeholder="18000" />
+        <input type="text" inputmode="numeric" id="newProdPrice" placeholder="100.000" oninput="handleDotsInput(this)" />
       </div>
       <div class="form-group">
         <label>Stok Awal</label>
-        <input type="number" id="newProdStock" value="25" min="0" />
+        <input type="text" inputmode="numeric" id="newProdStock" value="25" oninput="handleDotsInput(this)" />
       </div>
       <div class="form-group">
         <label>Foto Produk</label>
@@ -2353,11 +2363,11 @@
       </div>
       <div class="form-group">
         <label>Harga (Rp.)</label>
-        <input type="number" id="editProdPrice" />
+        <input type="text" inputmode="numeric" id="editProdPrice" oninput="handleDotsInput(this)" />
       </div>
       <div class="form-group">
         <label>Stok</label>
-        <input type="number" id="editProdStock" min="0" />
+        <input type="text" inputmode="numeric" id="editProdStock" oninput="handleDotsInput(this)" />
       </div>
       <div class="form-group">
         <label>Foto Produk</label>
@@ -2404,6 +2414,45 @@
     let logViewModes = { riwayat: "compact", absensi: "compact" };
     let sectionVisibility = { riwayat: true, absensi: true };
     let masterSubVisibility = { clients: true, renewals: true };
+
+    function formatDotsNumber(numOrStr, allowNegative = false) {
+      const raw = String(numOrStr ?? "");
+      const isNeg = allowNegative && raw.trim().startsWith("-");
+      const digits = raw.replace(/[^0-9]/g, "");
+      if (!digits) return isNeg ? "-" : "0";
+      const parsed = Number(digits);
+      if (Number.isNaN(parsed)) return "0";
+      const formatted = parsed.toLocaleString("id-ID");
+      return isNeg ? `-${formatted}` : formatted;
+    }
+
+    function parseDotsNumber(val) {
+      if (typeof val === "number") return Number.isFinite(val) ? Math.round(val) : 0;
+      const str = String(val ?? "").trim();
+      if (!str) return 0;
+      const isNeg = str.startsWith("-");
+      const digits = str.replace(/[^0-9]/g, "");
+      if (!digits) return 0;
+      const num = parseInt(digits, 10);
+      if (!Number.isFinite(num)) return 0;
+      return isNeg ? -num : num;
+    }
+
+    function handleDotsInput(inputEl, allowNegative = false) {
+      if (!inputEl) return;
+      const raw = String(inputEl.value ?? "");
+      if (allowNegative && (raw === "-" || raw === "")) {
+        return;
+      }
+      const digits = raw.replace(/[^0-9]/g, "");
+      if (!digits) {
+        inputEl.value = "";
+        return;
+      }
+      const isNeg = allowNegative && raw.trim().startsWith("-");
+      const formatted = parseInt(digits, 10).toLocaleString("id-ID");
+      inputEl.value = isNeg ? `-${formatted}` : formatted;
+    }
 
     function toggleSectionVisibility(section) {
       if (section !== "riwayat" && section !== "absensi") return;
@@ -2562,7 +2611,7 @@
     function addAccountVariantOption() {
       if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
       const nameVal = (document.getElementById("customVariantNameInput")?.value || "").trim();
-      const priceVal = Math.round(Number(document.getElementById("customVariantPriceInput")?.value || 0));
+      const priceVal = Math.round(parseDotsNumber(document.getElementById("customVariantPriceInput")?.value || 0));
       if (!nameVal) return alert("Masukkan nama varian atau topping terlebih dahulu.");
       accountVariants.push({
         id: "var-" + Date.now() + "-" + Math.random().toString(16).slice(2, 5),
@@ -2838,7 +2887,7 @@
 
       [topBadge, sideBadge, subBadge].forEach(el => {
         if (!el) return;
-        el.textContent = String(countVal);
+        el.textContent = formatDotsNumber(countVal);
         el.classList.toggle("has-notif", countVal > 0);
       });
 
@@ -2873,7 +2922,7 @@
       if (remDays <= 0) {
         el.textContent = `Total masa aktif tersisa: 0 hari • Berakhir: ${expStr}`;
       } else {
-        el.textContent = `Total masa aktif tersisa: ${remDays} hari (berkurang otomatis tiap 24 jam) • Berlaku sampai ${expStr}`;
+        el.textContent = `Total masa aktif tersisa: ${formatDotsNumber(remDays)} hari (berkurang otomatis tiap 24 jam) • Berlaku sampai ${expStr}`;
       }
     }
 
@@ -3144,8 +3193,8 @@
               targetClientId: activeClientId || "*",
               soundType: "alert",
               tag: "vw-renewal-due",
-              title: "Peringatan Masa Aktif Tinggal " + remDays + " Hari",
-              body: `Sisa masa aktif "${storeName}" tinggal ${remDays} hari lagi (${formatClientExpiryDate(boothExpiresAt)}). Segera perpanjang.`
+              title: "Peringatan Masa Aktif Tinggal " + formatDotsNumber(remDays) + " Hari",
+              body: `Sisa masa aktif "${storeName}" tinggal ${formatDotsNumber(remDays)} hari lagi (${formatClientExpiryDate(boothExpiresAt)}). Segera perpanjang.`
             });
           }
         }
@@ -3161,7 +3210,7 @@
           soundType: "alert",
           tag: "vw-renewal-manual",
           title: "Pengingat Perpanjang Masa Aktif",
-          body: `Toko "${storeName}" • Sisa ${remDays ?? "-"} hari • Berlaku sampai: ${expLabel}. Buka menu Masa Aktif untuk perpanjang.`
+          body: `Toko "${storeName}" • Sisa ${remDays !== null ? formatDotsNumber(remDays) : "-"} hari • Berlaku sampai: ${expLabel}. Buka menu Masa Aktif untuk perpanjang.`
         });
         alert("Notifikasi teks & suara perpanjangan masa aktif dikirim.");
       });
@@ -3956,7 +4005,7 @@
       const hh = String(Math.floor((totalSec % 86400) / 3600)).padStart(2, "0");
       const mm = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
       const ss = String(totalSec % 60).padStart(2, "0");
-      return days > 0 ? `${days}h ${hh}:${mm}:${ss}` : `${hh}:${mm}:${ss}`;
+      return days > 0 ? `${formatDotsNumber(days)}h ${hh}:${mm}:${ss}` : `${hh}:${mm}:${ss}`;
     }
 
     function renderAllClientsControlTable() {
@@ -3990,7 +4039,7 @@
                 : `<span class="status-badge-locked">Terkunci</span>`;
               const remDays = (!c.expiresAt || Number.isNaN(expMs) || Date.now() > expMs) ? 0 : Math.ceil((expMs - Date.now()) / DAY_MS);
               const liveClock = c.expiresAt ? formatLiveRemainingCompact(c.expiresAt) : "24:00:00";
-              const clientExpLabel = `${remDays} hari (${liveClock}) • ${c.expiresAt ? formatClientExpiryDate(c.expiresAt) : "30 Hari Sejak Daftar"}`;
+              const clientExpLabel = `${formatDotsNumber(remDays)} hari (${liveClock}) • ${c.expiresAt ? formatClientExpiryDate(c.expiresAt) : "30 Hari Sejak Daftar"}`;
               return `<tr>
                 <td>
                   <strong>${c.ownerName || c.id}</strong>
@@ -4044,7 +4093,7 @@
         soundType: "approved",
         tag: "vw-admin-days-" + clientId + "-" + Date.now(),
         title: "Masa Aktif Diperbarui",
-        body: `Sisa ${prevRemDays} hari + ${days} hari = total ${totalDays} hari aktif (sampai ${formatClientExpiryDate(nextExpIso)}).`
+        body: `Sisa ${formatDotsNumber(prevRemDays)} hari + ${formatDotsNumber(days)} hari = total ${formatDotsNumber(totalDays)} hari aktif (sampai ${formatClientExpiryDate(nextExpIso)}).`
       });
       renderAllClientsControlTable();
       renderNotificationBadges();
@@ -4291,7 +4340,7 @@
     function addShiftExpense() {
       if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
       const note = (document.getElementById("expenseNoteInput")?.value || "").trim() || "Pengeluaran Kas";
-      const amount = Math.round(Number(document.getElementById("expenseAmountInput")?.value || 0));
+      const amount = Math.round(parseDotsNumber(document.getElementById("expenseAmountInput")?.value || 0));
       if (amount <= 0) return alert("Masukkan nominal kas keluar lebih dari 0.");
       const now = new Date();
       shiftExpenses.unshift({
@@ -4317,7 +4366,7 @@
         headers.map(escapeCsv).join(","),
         ...salesHistory.map(h => [
           h.receiptNo, h.dateStr, h.timeStr, h.customerName, h.paymentMethod, h.shift,
-          h.subtotal ?? h.total, h.tax ?? 0, h.total ?? 0, h.paid ?? h.total ?? 0, h.change ?? 0
+          formatDotsNumber(h.subtotal ?? h.total), formatDotsNumber(h.tax ?? 0), formatDotsNumber(h.total ?? 0), formatDotsNumber(h.paid ?? h.total ?? 0), formatDotsNumber(h.change ?? 0)
         ].map(escapeCsv).join(","))
       ];
       const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
@@ -4462,8 +4511,8 @@
         const curRemDays = !isMasterMode ? (getClientRemainingDays() ?? 0) : 0;
         const totalProjectedDays = curRemDays + Number(chosen.days || 30);
         hintEl.textContent = chosen.isAnnual && pHasDiscount(chosen)
-          ? `Promo Tahun Pertama: hemat ${rupiah(chosen.discount)} (diskon 10% dari ${rupiah(chosen.basePrice)}) • Sisa ${curRemDays} hari + ${chosen.days} hari = ${totalProjectedDays} hari.`
-          : `Paket ${chosen.title} (${chosen.days} hari) • Sisa ${curRemDays} hari + ${chosen.days} hari = ${totalProjectedDays} hari.`;
+          ? `Promo Tahun Pertama: hemat ${rupiah(chosen.discount)} (diskon 10% dari ${rupiah(chosen.basePrice)}) • Sisa ${formatDotsNumber(curRemDays)} hari + ${formatDotsNumber(chosen.days)} hari = ${formatDotsNumber(totalProjectedDays)} hari.`
+          : `Paket ${chosen.title} (${formatDotsNumber(chosen.days)} hari) • Sisa ${formatDotsNumber(curRemDays)} hari + ${formatDotsNumber(chosen.days)} hari = ${formatDotsNumber(totalProjectedDays)} hari.`;
       }
       renderClientRenewalStatusTable();
       renderNotificationBadges();
@@ -4585,14 +4634,14 @@
                 ? `<img src="${r.proof_photo}" alt="Bukti" style="width:34px;height:28px;object-fit:cover;border-radius:6px;border:1px solid #86efac;cursor:pointer;" onclick="openProofLightbox(this.src)" />`
                 : `<span style="font-size:10.5px;color:#6b7280;">-</span>`;
               const totalInfo = isOk && typeof r.total_days_after === "number"
-                ? `<div style="font-size:10px;color:#15803d;font-weight:700;">Total: ${r.total_days_after} hari</div>`
+                ? `<div style="font-size:10px;color:#15803d;font-weight:700;">Total: ${formatDotsNumber(r.total_days_after)} hari</div>`
                 : "";
               return `<tr>
                 <td><strong>${r.package_title}</strong>${totalInfo}</td>
                 <td>${r.channel}</td>
-                <td>${rupiah(r.amount_paid)}</td>
+                <td>${rupiah(r.amount)}</td>
                 <td>${proofHtml}</td>
-                <td><span class="${isOk ? "status-badge-success" : "status-badge-pending"}">${isOk ? "Sukses" : "Menunggu"}</span></td>
+                <td class="nowrap-cell">${isOk ? `<span class="status-badge-success">Disetujui • Aktif</span>` : `<span class="status-badge-pending">Menunggu</span>`}</td>
               </tr>`;
             }).join("")}
           </tbody>
@@ -4601,212 +4650,97 @@
     }
 
     async function submitTransferRenewal() {
-      await requestSystemNotificationPermission(false);
-      if (!renewalProofPhotoDataUrl) {
-        restoreProofDraftFromSession();
+      if (isMasterMode) {
+        return alert("Akun Induk tidak memerlukan perpanjangan masa aktif.");
       }
+      if (!isClientLoggedIn()) {
+        showClientAuthOverlayIfNeeded();
+        return alert("Masuk ke akun klien terlebih dahulu.");
+      }
+      if (!renewalProofPhotoDataUrl) {
+        return alert("Lampirkan foto bukti pembayaran terlebih dahulu (pilih dari Galeri atau Kamera).");
+      }
+
       const pkgs = getRenewalPackages();
       const chosen = pkgs.find(p => p.id === selectedRenewalPkgId) || pkgs[1];
-      const payMethod = "Transfer";
-      const acc = !isMasterMode ? getClientAccountById(activeClientId) : null;
-      const clientLabel = isMasterMode ? MASTER_ACCOUNT_NAME : (acc?.ownerName || clientName);
-      const cid = isMasterMode ? "MASTER" : (activeClientId || "klien-umum");
-      const tokoAvatar = accountPhotoUrl || acc?.accountPhoto || kasirAvatarDefault(storeName || clientLabel);
-      const prevRemDays = cid === "MASTER" ? 0 : (getClientRemainingDays() ?? 0);
+      const ch = PAYMENT_CHANNELS[selectedRenewalChannel] || PAYMENT_CHANNELS.SeaBank;
+      const cid = activeClientId;
+      const acc = getClientAccountById(cid);
+      const ownerLabel = acc?.ownerName || clientName || cid;
+      const storeLabel = storeName || acc?.storeName || "Gerai Klien";
+      const curRemDays = getClientRemainingDays() ?? 0;
+      const projectedTotalDays = curRemDays + Number(chosen.days || 30);
 
+      loadMasterQueues();
       const reqItem = {
-        id: "ren-" + Date.now(),
+        id: "ren-" + Date.now() + "-" + Math.random().toString(16).slice(2, 6),
         client_id: cid,
-        owner_name: clientLabel,
-        store_name: storeName,
-        account_photo: tokoAvatar,
-        proof_photo: renewalProofPhotoDataUrl || "",
+        owner_name: ownerLabel,
+        store_name: storeLabel,
         package_id: chosen.id,
         package_title: chosen.title,
-        months: chosen.months,
-        days_added: chosen.days,
-        prev_remaining_days: prevRemDays,
-        total_days_after: prevRemDays + chosen.days,
-        amount_paid: chosen.finalPrice,
-        discount_amount: chosen.discount,
+        days: chosen.days,
+        prev_remaining_days: curRemDays,
+        projected_total_days: projectedTotalDays,
         is_annual: chosen.isAnnual,
-        payment_method: payMethod,
         channel: selectedRenewalChannel,
-        status: "PENDING_MASTER_CONFIRMATION",
-        created_at: new Date().toISOString(),
-        approvedAt: null
+        account_no: ch.accountNo,
+        amount: chosen.finalPrice,
+        proof_photo: renewalProofPhotoDataUrl,
+        status: "PENDING",
+        createdAt: new Date().toISOString()
       };
-
       renewalRequests.unshift(reqItem);
       saveMasterQueues();
-      saveLocalBackup();
       clearRenewalProofPhoto();
       renderClientRenewalStatusTable();
       renderNotificationBadges();
-      if (canAccessMasterPanel()) renderPendingRenewalRequests();
-
-      broadcastAlertToClientsAndMaster({
-        targetClientId: "*",
-        soundType: "alert",
-        tag: "vw-renewal-request",
-        title: "Pengajuan Perpanjang Masa Aktif",
-        body: `${clientLabel} (${storeName}) mengajukan paket ${chosen.title} (${rupiah(chosen.finalPrice)}) via ${selectedRenewalChannel}.`
-      });
-
-      alert(`Pengajuan ${chosen.title} (${selectedRenewalChannel} • ${rupiah(chosen.finalPrice)}) untuk toko "${storeName}" tercatat.`);
-    }
-
-    async function approveRenewalRequest(reqId) {
-      if (!canAccessMasterPanel() || isApprovingRenewal) return;
-      const req = renewalRequests.find(r => r.id === reqId);
-      if (!req || req.status === "APPROVED") return;
-
-      isApprovingRenewal = true;
-      renderPendingRenewalRequests();
-
-      try {
-        const daysToAdd = Math.max(1, Number(req.days_added || 30));
-        if (req.is_annual && !hasUsedFirstYearDiscount) hasUsedFirstYearDiscount = true;
-
-        const targetCid = req.client_id || "MASTER";
-        let currentExpIso = null;
-
-        if (targetCid === "MASTER" && isMasterMode) {
-          currentExpIso = boothExpiresAt;
-        } else {
-          const reg = getClientRegistry();
-          if (reg[targetCid]?.expiresAt) currentExpIso = reg[targetCid].expiresAt;
-        }
-
-        const nowMs = Date.now();
-        const expMs = currentExpIso ? new Date(currentExpIso).getTime() : 0;
-        const baseMs = (!Number.isNaN(expMs) && expMs > nowMs) ? expMs : nowMs;
-        const prevRemDays = (!Number.isNaN(expMs) && expMs > nowMs) ? Math.ceil((expMs - nowMs) / DAY_MS) : 0;
-        const nextExpIso = new Date(baseMs + daysToAdd * DAY_MS).toISOString();
-        const totalActiveDays = prevRemDays + daysToAdd;
-
-        if (targetCid === "MASTER") {
-          boothExpiresAt = null;
-          boothLicenseActive = true;
-          renewalSuccessFlag = true;
-          setElValue("boothExpiresDisplay", "Tanpa Batas (Akun Induk)");
-          updateClientActiveDurationDetailUI();
-          updateLive24hCountdownUI();
-          applyBoothLockStateUI();
-          saveLocalBackup();
-        } else {
-          const reg = getClientRegistry();
-          if (reg[targetCid]) {
-            reg[targetCid].expiresAt = nextExpIso;
-            reg[targetCid].licenseActive = true;
-            reg[targetCid].renewalSuccess = true;
-            saveClientRegistry(reg, true);
-          }
-          try {
-            const cKey = `vw_digital_pos_state_v1__CLIENT__${targetCid}`;
-            const raw = localStorage.getItem(cKey);
-            const parsed = raw ? JSON.parse(raw) : {};
-            parsed.boothExpiresAt = nextExpIso;
-            parsed.boothLicenseActive = true;
-            parsed.renewalSuccessFlag = true;
-            parsed.updatedAtMs = Date.now();
-            localStorage.setItem(cKey, JSON.stringify(parsed));
-            pushSnapshotToSupabase("vw_pos_state", {
-              scope_key: cKey,
-              data: parsed,
-              updated_at: new Date().toISOString()
-            });
-          } catch (e) {}
-          if (!isMasterMode && activeClientId === targetCid) {
-            boothExpiresAt = nextExpIso;
-            boothLicenseActive = true;
-            renewalSuccessFlag = true;
-            setElValue("boothExpiresDisplay", formatClientExpiryDate(boothExpiresAt));
-            updateClientActiveDurationDetailUI();
-            updateLive24hCountdownUI();
-            renderExpirySuccessBadge();
-            applyBoothLockStateUI();
-          }
-        }
-
-        req.status = "APPROVED";
-        req.approvedAt = new Date().toISOString();
-        req.prev_remaining_days = prevRemDays;
-        req.total_days_after = totalActiveDays;
-        saveMasterQueues();
-        renderRenewalPackages();
+      if (canAccessMasterPanel()) {
         renderAllClientsControlTable();
         renderPendingRenewalRequests();
-        renderClientRenewalStatusTable();
-        renderNotificationBadges();
-
-        broadcastAlertToClientsAndMaster({
-          targetClientId: targetCid,
-          soundType: "approved",
-          tag: "vw-renewal-approved-" + req.id,
-          title: "Perpanjangan Masa Aktif Disetujui",
-          body: `Sisa ${prevRemDays} hari + perpanjangan ${daysToAdd} hari = total ${totalActiveDays} hari aktif (sampai ${formatClientExpiryDate(nextExpIso)}).`
-        });
-
-        setTimeout(() => {
-          purgeExpiredApprovedRenewals();
-          renderNotificationBadges();
-          if (canAccessMasterPanel()) renderPendingRenewalRequests();
-        }, APPROVED_HISTORY_TTL_MS + 500);
-
-        alert(`Sisa ${prevRemDays} hari + ${daysToAdd} hari = total ${totalActiveDays} hari aktif untuk "${req.owner_name || targetCid}".`);
-      } finally {
-        isApprovingRenewal = false;
-        renderPendingRenewalRequests();
-        renderNotificationBadges();
       }
+      broadcastAlertToClientsAndMaster({
+        targetClientId: "MASTER",
+        soundType: "alert",
+        tag: "vw-renewal-req-" + reqItem.id,
+        title: "Pengajuan Perpanjangan Masa Aktif",
+        body: `${ownerLabel} (${storeLabel}) mengajukan ${chosen.title} (${formatDotsNumber(chosen.days)} hari • total ${formatDotsNumber(projectedTotalDays)} hari) via ${selectedRenewalChannel} sebesar ${rupiah(chosen.finalPrice)}.`
+      });
+      alert("Konfirmasi transfer & bukti pembayaran terkirim. Menunggu persetujuan Akun Induk.");
     }
 
     function renderPendingRenewalRequests() {
       const box = document.getElementById("pendingRenewalRequestsList");
       if (!box || !canAccessMasterPanel()) return;
       purgeExpiredApprovedRenewals();
-      const q = normalizeSearchText(document.getElementById("masterClientSearchInput")?.value || "");
-      const filteredReqs = renewalRequests.filter(r => {
-        if (!q) return true;
-        return normalizeSearchText(`${r.owner_name || ""} ${r.store_name || ""} ${r.package_title || ""} ${r.channel || ""} ${r.status || ""} perpanjang`).includes(q);
-      });
-
-      if (!filteredReqs.length) {
-        box.innerHTML = `<div style="font-size:11px;color:#6b7280;margin-top:4px;">Belum ada pengajuan masa aktif aktif.</div>`;
+      if (!renewalRequests.length) {
+        box.innerHTML = `<div style="font-size:11px;color:#6b7280;margin-top:4px;">Belum ada pengajuan perpanjangan masa aktif.</div>`;
         return;
       }
       box.innerHTML = `
         <table class="data-table">
           <thead>
-            <tr><th>Profil Toko &amp; Akun</th><th>Bukti</th><th>Paket</th><th>Status &amp; Aksi</th></tr>
+            <tr><th>Klien &amp; Toko</th><th>Paket</th><th>Nominal</th><th>Bukti</th><th>Status &amp; Aksi</th></tr>
           </thead>
           <tbody>
-            ${filteredReqs.slice(0, 20).map(r => {
-              const approved = r.status === "APPROVED";
-              const reg = getClientRegistry();
-              const regPhoto = r.client_id && reg[r.client_id]?.accountPhoto;
-              const tokoFoto = r.account_photo || regPhoto || kasirAvatarDefault(r.store_name || r.owner_name || "T");
-              const tokoNama = r.store_name || (r.client_id && reg[r.client_id]?.storeName) || "-";
-              const proofThumb = r.proof_photo
-                ? `<img src="${r.proof_photo}" alt="Bukti" style="width:40px;height:32px;object-fit:cover;border-radius:6px;border:1px solid #86efac;cursor:pointer;" onclick="openProofLightbox(this.src)" title="Ketuk untuk perbesar" />`
-                : `<span style="font-size:10.5px;color:#6b7280;">Tanpa foto</span>`;
-              const daySummary = typeof r.total_days_after === "number"
-                ? `<div style="font-size:10px;color:#15803d;font-weight:700;">Sisa ${r.prev_remaining_days ?? 0}h + ${r.days_added ?? 30}h = ${r.total_days_after}h</div>`
-                : `<div style="font-size:10px;color:#5c6b62;">+${r.days_added ?? 30} hari</div>`;
+            ${renewalRequests.map(r => {
+              const isOk = r.status === "APPROVED";
+              const proofHtml = r.proof_photo
+                ? `<img src="${r.proof_photo}" alt="Bukti" style="width:42px;height:34px;object-fit:cover;border-radius:6px;border:1px solid #86efac;cursor:pointer;" onclick="openProofLightbox(this.src)" />`
+                : `<span style="font-size:10.5px;color:#6b7280;">-</span>`;
+              const daysSub = isOk && typeof r.total_days_after === "number"
+                ? `<div style="font-size:10px;color:#15803d;font-weight:700;">Sisa ${formatDotsNumber(r.prev_remaining_days ?? 0)} + ${formatDotsNumber(r.days)} = ${formatDotsNumber(r.total_days_after)} hari</div>`
+                : `<div style="font-size:10px;color:#5c6b62;">+${formatDotsNumber(r.days)} hari</div>`;
               return `<tr>
-                <td>
-                  <div style="display:flex;align-items:center;gap:7px;">
-                    <img src="${tokoFoto}" alt="Foto Toko" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid #86efac;flex-shrink:0;" />
-                    <div>
-                      <strong>${tokoNama}</strong>
-                      <div style="font-size:10.5px;color:#5c6b62;">Akun: ${r.owner_name || "-"}</div>
-                    </div>
-                  </div>
+                <td><strong>${r.owner_name || r.client_id}</strong><div style="font-size:10.5px;color:#5c6b62;">${r.store_name || "-"} • ${r.channel}</div></td>
+                <td><strong>${r.package_title}</strong>${daysSub}</td>
+                <td>${rupiah(r.amount)}</td>
+                <td>${proofHtml}</td>
+                <td style="white-space:nowrap;">
+                  ${isOk
+                    ? `<span class="status-badge-success">Disetujui</span>`
+                    : `<button type="button" class="client-link-btn" onclick="approveRenewalRequest('${r.id}')">Setujui</button>`}
                 </td>
-                <td>${proofThumb}</td>
-                <td><strong>${r.package_title}</strong> • ${rupiah(r.amount_paid)}${daySummary}</td>
-                <td>${approved ? `<span class="status-badge-success">Disetujui</span>` : `<button type="button" class="btn-confirm" style="padding:5px 10px;font-size:11px;" ${isApprovingRenewal ? "disabled" : ""} onclick="approveRenewalRequest('${r.id}')">Setujui</button>`}</td>
               </tr>`;
             }).join("")}
           </tbody>
@@ -4814,358 +4748,510 @@
       `;
     }
 
+    async function approveRenewalRequest(reqId) {
+      if (!canAccessMasterPanel()) return alert("Hanya Akun Induk yang dapat menyetujui perpanjangan.");
+      if (isApprovingRenewal) return;
+      isApprovingRenewal = true;
+      try {
+        loadMasterQueues();
+        const idx = renewalRequests.findIndex(r => r.id === reqId);
+        if (idx === -1) return;
+        const item = renewalRequests[idx];
+        const daysToAdd = Number(item.days || 30);
+
+        const reg = getClientRegistry();
+        const clientAcc = reg[item.client_id] || null;
+        const nowMs = Date.now();
+        const currentExpMs = clientAcc?.expiresAt ? new Date(clientAcc.expiresAt).getTime() : 0;
+        const prevRemDays = (!Number.isNaN(currentExpMs) && currentExpMs > nowMs)
+          ? Math.ceil((currentExpMs - nowMs) / DAY_MS)
+          : 0;
+        const baseMs = (!Number.isNaN(currentExpMs) && currentExpMs > nowMs) ? currentExpMs : nowMs;
+        const nextExpiryIso = new Date(baseMs + daysToAdd * DAY_MS).toISOString();
+        const totalDaysAfter = prevRemDays + daysToAdd;
+
+        renewalRequests[idx] = {
+          ...item,
+          status: "APPROVED",
+          approvedAt: new Date().toISOString(),
+          prev_remaining_days: prevRemDays,
+          total_days_after: totalDaysAfter,
+          expiresAtAfter: nextExpiryIso
+        };
+        saveMasterQueues();
+
+        if (reg[item.client_id]) {
+          reg[item.client_id].licenseActive = true;
+          reg[item.client_id].expiresAt = nextExpiryIso;
+          reg[item.client_id].renewalSuccess = true;
+          await saveClientRegistry(reg, true);
+        }
+
+        const clientStorageKey = `vw_digital_pos_state_v1__CLIENT__${item.client_id}`;
+        let existingClientState = {};
+        try {
+          const raw = localStorage.getItem(clientStorageKey);
+          if (raw) existingClientState = JSON.parse(raw) || {};
+        } catch (e) {}
+
+        const remoteClientState = await pullSnapshotFromSupabase("vw_pos_state", clientStorageKey);
+        if (remoteClientState?.data && typeof remoteClientState.data === "object") {
+          existingClientState = { ...existingClientState, ...remoteClientState.data };
+        }
+
+        const updatedClientState = {
+          ...existingClientState,
+          isMasterMode: false,
+          activeClientId: item.client_id,
+          boothLicenseActive: true,
+          boothExpiresAt: nextExpiryIso,
+          renewalSuccessFlag: true,
+          hasUsedFirstYearDiscount: item.is_annual ? true : Boolean(existingClientState.hasUsedFirstYearDiscount),
+          updatedAtMs: Date.now()
+        };
+        try { localStorage.setItem(clientStorageKey, JSON.stringify(updatedClientState)); } catch (e) {}
+        await pushSnapshotToSupabase("vw_pos_state", {
+          scope_key: clientStorageKey,
+          data: updatedClientState,
+          updated_at: new Date().toISOString()
+        });
+
+        if (!isMasterMode && activeClientId === item.client_id) {
+          boothLicenseActive = true;
+          boothExpiresAt = nextExpiryIso;
+          renewalSuccessFlag = true;
+          if (item.is_annual) hasUsedFirstYearDiscount = true;
+          applyBoothLockStateUI();
+          setElValue("boothExpiresDisplay", formatClientExpiryDate(boothExpiresAt));
+          updateClientActiveDurationDetailUI();
+          renderExpirySuccessBadge();
+          renderClientRenewalStatusTable();
+        }
+
+        renderAllClientsControlTable();
+        renderPendingRenewalRequests();
+        renderNotificationBadges();
+        broadcastAlertToClientsAndMaster({
+          targetClientId: item.client_id,
+          soundType: "approved",
+          tag: "vw-renewal-approved-" + item.id,
+          title: "Perpanjangan Masa Aktif Disetujui",
+          body: `Sisa ${formatDotsNumber(prevRemDays)} hari + ${formatDotsNumber(daysToAdd)} hari = total ${formatDotsNumber(totalDaysAfter)} hari aktif (sampai ${formatClientExpiryDate(nextExpiryIso)}).`
+        });
+        alert(`Perpanjangan disetujui. Sisa ${formatDotsNumber(prevRemDays)} hari + ${formatDotsNumber(daysToAdd)} hari = total ${formatDotsNumber(totalDaysAfter)} hari aktif.`);
+      } finally {
+        isApprovingRenewal = false;
+      }
+    }
+
     function renderClientAccountLinks() {
       const box = document.getElementById("clientAccountLinksList");
-      if (!box || !canAccessMasterPanel()) return;
-      const baseOrigin = window.location.origin && window.location.origin !== "null" ? window.location.origin : "";
+      if (!box) return;
+      const baseOrigin = window.location.origin && window.location.origin !== "null" ? window.location.origin : "https://vw-digital-pos.local";
       const clientLink = `${baseOrigin}/?app=klien`;
       const masterLink = `${baseOrigin}/?induk=1`;
       box.innerHTML = `
         <div class="client-link-item">
           <div>
-            <strong>Aplikasi Khusus Klien vW</strong>
-            <div style="font-size:10.5px;color:#4b5563;">${clientLink}</div>
+            <strong>Link Khusus Klien (wajib buat akun &amp; login):</strong>
+            <div style="font-size:11px;color:#15803d;word-break:break-all;">${clientLink}</div>
           </div>
-          <button type="button" class="client-link-btn" onclick="copyTextValue('${clientLink}')">Salin Link Klien</button>
+          <button type="button" class="client-link-btn" onclick="copyTextValue('${clientLink}', 'Link khusus klien disalin')">Salin Link Klien</button>
         </div>
         <div class="client-link-item">
           <div>
-            <strong>Akun Induk vW Digital Pos</strong>
-            <div style="font-size:10.5px;color:#4b5563;">${masterLink}</div>
+            <strong>Link Akun Induk (vW Digital Pos):</strong>
+            <div style="font-size:11px;color:#15803d;word-break:break-all;">${masterLink}</div>
           </div>
-          <button type="button" class="client-link-btn" onclick="copyTextValue('${masterLink}')">Salin Link Induk</button>
+          <button type="button" class="client-link-btn" onclick="copyTextValue('${masterLink}', 'Link akun induk disalin')">Salin Link Induk</button>
         </div>
       `;
     }
 
+    function copyTextValue(val, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(val).catch(() => {});
+      alert(msg);
+    }
+
     function renderStoreNameControls() {
-      const input = document.getElementById("inputStoreName");
+      const inputStore = document.getElementById("inputStoreName");
       const statusEl = document.getElementById("storeNameChangeStatus");
-      if (!input) return;
-      input.disabled = false;
-      input.value = storeName || "";
+      if (inputStore) {
+        inputStore.disabled = false;
+        inputStore.value = storeName;
+      }
       if (statusEl) {
         statusEl.textContent = isMasterMode
-          ? "Akun Induk: Nama toko tersimpan langsung."
-          : "Akun Klien: Perubahan nama toko tersimpan ke akun klien.";
+          ? "Akun Induk: Nama toko dapat diubah kapan saja."
+          : "Akun Klien: Nama toko dapat diubah kapan saja.";
       }
     }
 
-    function requestStoreNameUpdate() {
-      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
-      const input = document.getElementById("inputStoreName");
-      const nextName = (input?.value || "").trim();
-      if (!nextName) return alert("Nama toko tidak boleh kosong.");
-      storeName = nextName;
+    async function requestStoreNameUpdate() {
+      const inputStore = document.getElementById("inputStoreName");
+      const rawName = (inputStore?.value || "").trim();
+      if (!rawName) return alert("Nama toko tidak boleh kosong.");
+      storeName = rawName;
       if (!isMasterMode && activeClientId) {
         const reg = getClientRegistry();
         if (reg[activeClientId]) {
-          reg[activeClientId].storeName = nextName;
-          saveClientRegistry(reg, true);
+          reg[activeClientId].storeName = storeName;
+          await saveClientRegistry(reg, true);
         }
       }
       applyHeaderAndInputsFromState();
+      renderStoreNameControls();
       saveLocalBackup();
-      alert(`Nama toko "${nextName}" disimpan.`);
+      alert("Nama toko berhasil disimpan.");
     }
 
     function isBoothContractValid() {
       if (isMasterMode) return true;
-      ensureDefaultExpiryIfMissing();
-      if (boothLicenseActive === false) return false;
-      if (boothExpiresAt) {
-        const expTime = new Date(boothExpiresAt).getTime();
-        if (!Number.isNaN(expTime) && Date.now() > expTime) return false;
-      }
-      return true;
+      if (!boothLicenseActive) return false;
+      if (!boothExpiresAt) return true;
+      const expMs = new Date(boothExpiresAt).getTime();
+      if (Number.isNaN(expMs)) return true;
+      return Date.now() <= expMs;
     }
 
     function formatExpiryDate(isoStr) {
       if (!isoStr) return "-";
       const d = new Date(isoStr);
-      if (Number.isNaN(d.getTime())) return String(isoStr);
+      if (Number.isNaN(d.getTime())) return isoStr;
       return d.toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
     }
 
     function formatClientExpiryDate(isoStr) {
       if (!isoStr) return "30 Hari Sejak Daftar";
       const d = new Date(isoStr);
-      if (Number.isNaN(d.getTime())) return String(isoStr);
-      return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) + " " + d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      if (Number.isNaN(d.getTime())) return isoStr;
+      const tgl = d.toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
+      const jam = d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      return `${tgl} pukul ${jam}`;
     }
 
     function applyBoothLockStateUI() {
+      ensureDefaultExpiryIfMissing();
       const valid = isBoothContractValid();
+      const banner = document.getElementById("licenseExpiredBanner");
       const warnBanner = document.getElementById("licenseWarningBanner");
-      const warnTextEl = document.getElementById("licenseWarningText");
-      const expBanner = document.getElementById("licenseExpiredBanner");
-      const expTextEl = document.getElementById("licenseExpiredText");
       const lockOverlay = document.getElementById("expiredLockOverlay");
       const dbBadge = document.getElementById("dbStatusBadge");
-      const payBtn = document.getElementById("btnOpenPayModal");
-      const confirmPayBtn = document.getElementById("btnConfirmPay");
-      const outletModalOpen = document.getElementById("outletModal")?.classList.contains("open");
-      const accountModalOpen = document.getElementById("accountModal")?.classList.contains("open");
+      const btnPay = document.getElementById("btnOpenPayModal");
+      const selLicense = document.getElementById("selectBoothLicense");
+      const expDisp = document.getElementById("boothExpiresDisplay");
+
+      if (selLicense) selLicense.value = valid ? "true" : "false";
+      if (expDisp) expDisp.value = isMasterMode ? "Tanpa Batas (Akun Induk)" : formatClientExpiryDate(boothExpiresAt);
+      updateClientActiveDurationDetailUI();
+      updateLive24hCountdownUI();
+      renderExpirySuccessBadge();
 
       if (isMasterMode) {
-        warnBanner?.classList.remove("active");
-        expBanner?.classList.remove("active");
-        lockOverlay?.classList.remove("active");
-        payBtn?.classList.remove("locked-btn");
-        if (confirmPayBtn) confirmPayBtn.disabled = false;
+        if (banner) banner.classList.remove("active");
+        if (warnBanner) warnBanner.classList.remove("active");
+        if (lockOverlay) lockOverlay.classList.remove("active");
+        if (btnPay) btnPay.classList.remove("locked-btn");
+        if (dbBadge) {
+          dbBadge.textContent = "DB: Akun Induk";
+          dbBadge.classList.remove("locked");
+          dbBadge.classList.add("connected");
+        }
         return;
       }
 
-      const remDays = getClientRemainingDays();
-      const showWarn = valid && remDays !== null && remDays > 0 && remDays <= 5;
-      if (warnBanner) {
-        warnBanner.classList.toggle("active", showWarn);
-        if (showWarn && warnTextEl) {
-          warnTextEl.textContent = `Masa aktif akun "${storeName}" tersisa ${remDays} hari lagi (${formatClientExpiryDate(boothExpiresAt)}). Segera perpanjang.`;
-        }
-      }
-
       if (!valid) {
-        const expLabel = boothExpiresAt ? formatExpiryDate(boothExpiresAt) : "masa aktif berakhir";
-        if (expTextEl) expTextEl.textContent = `Masa aktif akun berakhir. Perpanjang sekarang. (${expLabel})`;
-        expBanner?.classList.add("active");
-        if (lockOverlay) {
-          lockOverlay.classList.toggle("active", !outletModalOpen && !accountModalOpen);
-          setElText("expiredLockBoothTag", `${storeName.toUpperCase()} • NONAKTIF`);
-          setElText("expiredLockDetail", `Masa aktif "${storeName}" telah berakhir (${expLabel}). Perpanjang masa aktif untuk melanjutkan.`);
+        if (warnBanner) warnBanner.classList.remove("active");
+        if (banner) {
+          banner.classList.add("active");
+          setElText("licenseExpiredText", "Masa aktif akun berakhir. Perpanjang sekarang.");
         }
-        payBtn?.classList.add("locked-btn");
-        if (confirmPayBtn) confirmPayBtn.disabled = true;
-        if (dbBadge) { dbBadge.textContent = "DB: Terkunci"; dbBadge.classList.remove("connected"); dbBadge.classList.add("locked"); }
+        const outletOpen = document.getElementById("outletModal")?.classList.contains("open");
+        if (lockOverlay) {
+          if (outletOpen) {
+            lockOverlay.classList.remove("active");
+          } else {
+            lockOverlay.classList.add("active");
+            setElText("expiredLockBoothTag", `${storeName} • NONAKTIF`);
+            setElText("expiredLockDetail", "Masa aktif akun telah berakhir. Perpanjang masa aktif untuk melanjutkan transaksi.");
+          }
+        }
+        if (btnPay) btnPay.classList.add("locked-btn");
+        if (dbBadge) {
+          dbBadge.textContent = "DB: Terkunci";
+          dbBadge.classList.remove("connected");
+          dbBadge.classList.add("locked");
+        }
       } else {
-        expBanner?.classList.remove("active");
-        lockOverlay?.classList.remove("active");
-        payBtn?.classList.remove("locked-btn");
-        if (confirmPayBtn) confirmPayBtn.disabled = false;
-        if (dbBadge && supabaseClient) {
+        if (banner) banner.classList.remove("active");
+        if (lockOverlay) lockOverlay.classList.remove("active");
+        if (btnPay) btnPay.classList.remove("locked-btn");
+
+        const remDays = getClientRemainingDays();
+        if (warnBanner) {
+          if (remDays !== null && remDays > 0 && remDays <= 5) {
+            warnBanner.classList.add("active");
+            setElText("licenseWarningText", `Masa aktif "${storeName}" tersisa ${formatDotsNumber(remDays)} hari lagi (${formatClientExpiryDate(boothExpiresAt)}). Segera perpanjang.`);
+          } else {
+            warnBanner.classList.remove("active");
+          }
+        }
+
+        if (dbBadge) {
           dbBadge.textContent = "DB: Akun Klien";
-          dbBadge.classList.remove("locked"); dbBadge.classList.add("connected");
+          dbBadge.classList.remove("locked");
+          dbBadge.classList.add("connected");
         }
       }
-      renderExpirySuccessBadge();
-      updateClientActiveDurationDetailUI();
+      renderNotificationBadges();
     }
 
     function pruneOldRecords30Days() {
       const cutoff = Date.now() - RETENTION_30_DAYS_MS;
-      salesHistory = salesHistory.filter(h => (h.timestamp || 0) >= cutoff);
-      attendanceRecords = attendanceRecords.filter(a => (a.timestamp || 0) >= cutoff);
-      shiftCashHistory = shiftCashHistory.filter(s => (s.timestamp || 0) >= cutoff);
-      shiftExpenses = shiftExpenses.filter(e => (e.timestamp || 0) >= cutoff);
+      salesHistory = salesHistory.filter(item => (item.timestamp || 0) >= cutoff);
+      shiftCashHistory = shiftCashHistory.filter(item => (item.timestamp || 0) >= cutoff);
+      attendanceRecords = attendanceRecords.filter(item => (item.timestamp || 0) >= cutoff);
+      shiftExpenses = shiftExpenses.filter(item => (item.timestamp || 0) >= cutoff);
     }
 
     function saveLocalBackup() {
+      syncIdentityState();
+      if (isMasterMode) savePersistedMasterAvatar(accountPhotoUrl);
+      pruneOldRecords30Days();
+      const payload = buildExportableStateObj();
       try {
-        syncIdentityState();
-        if (isMasterMode) savePersistedMasterAvatar(accountPhotoUrl);
-        pruneOldRecords30Days();
-        const payload = buildExportableStateObj();
         localStorage.setItem(getCurrentStorageKey(), JSON.stringify(payload));
-        if (!isMasterMode && activeClientId) {
-          const reg = getClientRegistry();
-          if (reg[activeClientId]) {
-            reg[activeClientId].storeName = storeName;
-            reg[activeClientId].accountPhoto = accountPhotoUrl;
-            reg[activeClientId].licenseActive = boothLicenseActive;
-            reg[activeClientId].expiresAt = boothExpiresAt;
-            reg[activeClientId].renewalSuccess = renewalSuccessFlag;
-            reg[activeClientId].lastAutoRefreshAt = lastAutoRefreshAt;
-            saveClientRegistry(reg, false);
-          }
-        }
-        pushSnapshotToSupabase("vw_pos_state", {
-          scope_key: getCurrentStorageKey(),
-          data: payload,
-          updated_at: new Date().toISOString()
-        });
       } catch (e) {}
+      if (!isMasterMode && activeClientId && isLocalClientSessionStillValid()) {
+        const reg = getClientRegistry();
+        if (reg[activeClientId]) {
+          reg[activeClientId].storeName = storeName;
+          reg[activeClientId].accountPhoto = accountPhotoUrl;
+          reg[activeClientId].licenseActive = boothLicenseActive;
+          reg[activeClientId].expiresAt = boothExpiresAt;
+          reg[activeClientId].renewalSuccess = renewalSuccessFlag;
+          reg[activeClientId].lastAutoRefreshAt = lastAutoRefreshAt;
+          saveClientRegistry(reg, false);
+        }
+      }
+      pushSnapshotToSupabase("vw_pos_state", {
+        scope_key: getCurrentStorageKey(),
+        data: payload,
+        updated_at: new Date().toISOString()
+      });
     }
 
     function loadLocalBackup() {
       try {
         const raw = localStorage.getItem(getCurrentStorageKey());
-        if (!raw) return false;
-        const d = JSON.parse(raw);
-        if (!d || typeof d !== "object") return false;
-        applyStateObject(d);
+        if (raw) applyStateObject(JSON.parse(raw));
         syncIdentityState();
         pruneOldRecords30Days();
-        return true;
-      } catch (e) { return false; }
+      } catch (e) {}
     }
 
-    async function syncSupabaseInitial(showAlertOnError = false) {
+    function setDbBadge(connected, labelText, isLocked = false) {
+      const badge = document.getElementById("dbStatusBadge");
+      if (!badge) return;
+      badge.classList.remove("connected", "locked");
+      if (isLocked) { badge.classList.add("locked"); badge.textContent = labelText || "DB: Terkunci"; return; }
+      if (connected) { badge.classList.add("connected"); badge.textContent = labelText || "DB: Terhubung"; }
+      else badge.textContent = labelText || "DB: Lokal";
+    }
+
+    async function syncSupabaseInitial(showAlertIfFail = false) {
       updateNetworkBadge();
-      if (!isMasterMode && !activeClientId) {
-        const savedCid = getSavedActiveClientId();
-        if (savedCid) activeClientId = savedCid;
-      }
       if (!isMasterMode && activeClientId) {
-        refresh24HourClientSessionWindow(activeClientId);
+        const validSess = await enforceSingleActiveClientSession();
+        if (!validSess) {
+          hideSplashScreenSoon();
+          return;
+        }
+      }
+      if (!supabaseClient) {
+        setDbBadge(false, "DB: Lokal");
+        applyBoothLockStateUI();
+        renderNotificationBadges();
+        hideSplashScreenSoon();
+        if (showAlertIfFail) alert("Mode lokal aktif.");
+        return;
       }
 
-      await hydrateClientRegistryFromCloud();
-      loadLocalBackup();
-      loadMasterQueues();
-      purgeExpiredApprovedRenewals();
-      ensureDefaultExpiryIfMissing();
+      if (!isMasterMode && !activeClientId) {
+        await hydrateClientRegistryFromCloud();
+        applyBoothLockStateUI();
+        renderNotificationBadges();
+        hideSplashScreenSoon();
+        return;
+      }
 
-      if (supabaseClient) {
+      try {
+        await hydrateClientRegistryFromCloud();
+
+        const remoteQueue = await pullSnapshotFromSupabase("vw_pos_queues", getMasterQueueKey());
+        if (remoteQueue && remoteQueue.data && Array.isArray(remoteQueue.data.renewalRequests)) {
+          const localById = new Map((renewalRequests || []).map(r => [r.id, r]));
+          const mergedReqs = [...remoteQueue.data.renewalRequests];
+          mergedReqs.forEach((r, idx) => {
+            const loc = localById.get(r.id);
+            if (loc && loc.status === "APPROVED" && r.status !== "APPROVED") {
+              mergedReqs[idx] = loc;
+            }
+          });
+          localById.forEach((loc, id) => {
+            if (!mergedReqs.some(r => r.id === id)) mergedReqs.unshift(loc);
+          });
+          renewalRequests = mergedReqs;
+          purgeExpiredApprovedRenewals();
+        }
+
         const remoteState = await pullSnapshotFromSupabase("vw_pos_state", getCurrentStorageKey());
         if (remoteState && remoteState.data && typeof remoteState.data === "object") {
           const localRaw = localStorage.getItem(getCurrentStorageKey());
           const localParsed = localRaw ? JSON.parse(localRaw) : null;
           const localUpdated = Number(localParsed?.updatedAtMs || 0);
           const remoteUpdated = Number(remoteState.data?.updatedAtMs || 0);
+
           if (!localParsed || remoteUpdated >= localUpdated) {
             localStorage.setItem(getCurrentStorageKey(), JSON.stringify(remoteState.data));
             applyStateObject(remoteState.data);
             syncIdentityState();
             pruneOldRecords30Days();
+            applyHeaderAndInputsFromState();
+            renderAccountVariantsUI();
+            renderCategories();
+            renderProducts();
+            renderOrderTicket();
+            refreshSecondaryTables();
           }
         }
 
-        const remoteQueue = await pullSnapshotFromSupabase("vw_pos_queues", getMasterQueueKey());
-        if (remoteQueue && remoteQueue.data && Array.isArray(remoteQueue.data.renewalRequests)) {
-          const localQueueRaw = localStorage.getItem(getMasterQueueKey());
-          const localQueue = localQueueRaw ? JSON.parse(localQueueRaw) : { renewalRequests: [] };
-          const localReqs = Array.isArray(localQueue.renewalRequests) ? localQueue.renewalRequests : [];
-          const mergedMap = new Map();
-          [...remoteQueue.data.renewalRequests, ...localReqs].forEach(item => {
-            if (!item || !item.id) return;
-            const prev = mergedMap.get(item.id);
-            if (!prev || item.status === "APPROVED") mergedMap.set(item.id, item);
-          });
-          renewalRequests = Array.from(mergedMap.values()).sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
-          purgeExpiredApprovedRenewals();
-          localStorage.setItem(getMasterQueueKey(), JSON.stringify({ renewalRequests: renewalRequests.slice(0, 100) }));
+        if (!isMasterMode && activeClientId) {
+          const reg = getClientRegistry();
+          const acc = reg[activeClientId];
+          if (acc) {
+            if (acc.expiresAt) {
+              const regExpMs = new Date(acc.expiresAt).getTime();
+              const curExpMs = boothExpiresAt ? new Date(boothExpiresAt).getTime() : 0;
+              if (!Number.isNaN(regExpMs) && regExpMs > curExpMs) boothExpiresAt = acc.expiresAt;
+            }
+            if (typeof acc.licenseActive === "boolean") boothLicenseActive = acc.licenseActive;
+            if (typeof acc.renewalSuccess === "boolean" && acc.renewalSuccess) renewalSuccessFlag = true;
+          }
         }
-      }
 
-      if (!isMasterMode && activeClientId && isClientLoggedIn()) {
-        await claimClientSessionOnCloud(activeClientId);
-        const sessionOk = await enforceSingleActiveClientSession();
-        if (!sessionOk) {
-          hideSplashScreenSoon();
-          return;
+        const { data: ingData, error: ingErr } = await supabaseClient.from("ingredients").select("*");
+        if (!ingErr && Array.isArray(ingData)) dbIngredients = ingData;
+        const { data: recData, error: recErr } = await supabaseClient.from("product_recipes").select("*");
+        if (!recErr && Array.isArray(recData)) dbRecipes = recData;
+
+        setDbBadge(true, isMasterMode ? "DB: Akun Induk" : "DB: Akun Klien");
+        applyBoothLockStateUI();
+        renderNotificationBadges();
+        if (canAccessMasterPanel()) {
+          renderAllClientsControlTable();
+          renderPendingRenewalRequests();
         }
+        hideSplashScreenSoon();
+      } catch (err) {
+        setDbBadge(false, "DB: Lokal");
+        applyBoothLockStateUI();
+        renderNotificationBadges();
+        hideSplashScreenSoon();
+        if (showAlertIfFail) alert("Sinkronisasi lokal aktif.");
       }
-
-      runAutoRefresh31DaysIfDue(false);
-      applyHeaderAndInputsFromState();
-      renderAccountVariantsUI();
-      renderCategories();
-      renderProducts();
-      renderOrderTicket();
-      refreshSecondaryTables();
-      renderNotificationBadges();
-      checkStoredNotificationSignal();
-      checkRenewalReminderNotification(false);
-
-      if (supabaseClient) {
-        setDbBadge(true, isMasterMode ? "DB: Akun Induk" : "DB: Akun Klien", false);
-      } else {
-        setDbBadge(false, "DB: Lokal", false);
-        if (showAlertOnError) alert("Mode penyimpanan lokal aktif.");
-      }
-
-      showClientAuthOverlayIfNeeded();
-      hideSplashScreenSoon();
     }
+
+    async function handleRefreshAction() {
+      if (!isMasterMode && activeClientId) {
+        const validSess = await enforceSingleActiveClientSession();
+        if (!validSess) return;
+      }
+      runAutoRefresh31DaysIfDue(true);
+      await syncSupabaseInitial(true);
+    }
+
+    function rupiah(n) { return "Rp " + Math.round(Number(n) || 0).toLocaleString("id-ID"); }
 
     function applyHeaderAndInputsFromState() {
       syncIdentityState();
+      if (isMasterMode) savePersistedMasterAvatar(accountPhotoUrl);
+      const avatarSrc = accountPhotoUrl || kasirAvatarDefault(storeName || clientName);
       setElText("accountClientName", clientName);
       setElText("accountRoleLabel", clientRole);
-      setElText("shiftKasirName", kasirNama);
-      setElText("activeStoreLabelAbsensi", storeName);
-      setElText("activeShiftDisplay", kasirShift);
-      setElText("lockedOpeningCashLabel", rupiah(lockedOpeningCash));
-      setElText("lapOutletName", storeName);
+      const accImg = document.getElementById("accountAvatarImg");
+      if (accImg) accImg.src = avatarSrc;
+      const accPrev = document.getElementById("accountProfilePhotoPreview");
+      if (accPrev) accPrev.src = avatarSrc;
 
       setElValue("inputClientName", clientName);
       setElValue("inputAccountStorePreview", storeName);
       setElValue("inputClientRole", clientRole);
       setElValue("inputStoreName", storeName);
-      setElValue("inputTaxRate", taxRate);
+      setElValue("inputTaxRate", formatDotsNumber(taxRate));
       setElValue("inputCustomerName", customerName);
-      setElValue("inputKasirNama", kasirNama);
-      setElValue("selectShiftKasir", kasirShift);
-      setElValue("inputOpeningCash", lockedOpeningCash);
+      setElText("customerLabel", customerName);
+      setElText("lapOutletName", storeName);
+      setElText("activeStoreLabelAbsensi", storeName);
 
-      const topAvatar = document.getElementById("accountAvatarImg");
-      if (topAvatar) topAvatar.src = accountPhotoUrl || kasirAvatarDefault(storeName || clientName);
+      const sessionInfo = document.getElementById("clientAccountSessionInfo");
+      if (sessionInfo) {
+        if (!isMasterMode && activeClientId) {
+          const acc = getClientAccountById(activeClientId);
+          sessionInfo.style.display = "block";
+          setElText("activeClientOwnerLabel", `${acc?.ownerName || clientName} (${storeName})`);
+        } else {
+          sessionInfo.style.display = "none";
+        }
+      }
 
-      const accPreviewAvatar = document.getElementById("accountProfilePhotoPreview");
-      if (accPreviewAvatar) accPreviewAvatar.src = accountPhotoUrl || kasirAvatarDefault(storeName || clientName);
-
+      setElText("shiftKasirName", kasirNama || clientName);
+      setElValue("inputKasirNama", kasirNama || clientName);
       const kImg = document.getElementById("kasirPhotoImg");
-      if (kImg) kImg.src = kasirFotoUrl || kasirAvatarDefault(kasirNama || storeName);
+      if (kImg) kImg.src = kasirFotoUrl || kasirAvatarDefault(kasirNama || clientName);
 
-      const sessInfo = document.getElementById("clientAccountSessionInfo");
-      if (sessInfo) sessInfo.style.display = isMasterMode ? "none" : "block";
-      setElText("activeClientOwnerLabel", clientName);
+      setElValue("selectShiftKasir", kasirShift);
+      setElText("activeShiftDisplay", kasirShift);
+      setElValue("inputOpeningCash", formatDotsNumber(lockedOpeningCash));
+      setElText("lockedOpeningCashLabel", rupiah(lockedOpeningCash));
 
-      ensureDefaultExpiryIfMissing();
-      setElValue("boothExpiresDisplay", isMasterMode ? "Tanpa Batas (Akun Induk)" : formatClientExpiryDate(boothExpiresAt));
+      setElText("diningModeText", DINING_MODES[diningIndex] || DINING_MODES[0]);
+      updateNotifStatusLabels();
       updateClientActiveDurationDetailUI();
       updateLive24hCountdownUI();
-      renderExpirySuccessBadge();
-      renderStoreNameControls();
-      updateNotifStatusLabels();
-      renderNotificationBadges();
       applyBoothLockStateUI();
       syncMasterPanelVisibility();
-    }
-
-    function setDbBadge(connected, label, isError) {
-      const b = document.getElementById("dbStatusBadge");
-      if (!b) return;
-      b.textContent = label;
-      b.classList.remove("connected", "locked");
-      if (connected) b.classList.add("connected");
-      else if (isError) b.classList.add("locked");
-    }
-
-    function rupiah(n) { return "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID"); }
-    function escapeHtml(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
-    function getItemTotal(it) {
-      const addSum = (it.addons || []).reduce((s, a) => s + Number(a.price || 0), 0);
-      return Math.max(0, (Number(it.unitPrice || 0) + addSum) * Number(it.qty || 1) - Number(it.discount || 0));
-    }
-    function calcTotals() {
-      const subtotal = orderItems.reduce((s, it) => s + getItemTotal(it), 0);
-      const pb1 = Math.round(subtotal * (Number(taxRate || 0) / 100));
-      return { subtotal, pb1, grandTotal: subtotal + pb1 };
-    }
-
-    function scrollToOrderMobile() {
-      const el = document.getElementById("orderColumnSection");
-      if (!el) return;
-      if (window.innerWidth < 768) el.scrollIntoView({ behavior: "smooth", block: "start" });
-      else el.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    function scrollToCatalogMobile() {
-      const el = document.getElementById("catalogColumnSection");
-      if (!el) return;
-      if (window.innerWidth < 768) el.scrollIntoView({ behavior: "smooth", block: "start" });
-      else el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      renderNotificationBadges();
     }
 
     function toggleSidebar() { document.getElementById("workspaceGrid")?.classList.toggle("sidebar-collapsed"); }
-    function toggleSubMenu(subId, navId) {
-      document.getElementById(subId)?.classList.toggle("open");
-      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-      document.getElementById(navId)?.classList.add("active");
+
+    function toggleSubMenu(subId, modName) {
+      if (window.innerWidth < 768) {
+        if (modName === "pengaturan") {
+          switchModule("kasir");
+          openOutletModalWithRenewal();
+          return;
+        }
+        switchModule(modName);
+        return;
+      }
+      const sub = document.getElementById(subId);
+      const isOpen = sub?.classList.contains("open");
+      document.querySelectorAll(".sub-menu").forEach(m => m.classList.remove("open"));
+      if (!isOpen && sub) sub.classList.add("open");
+      if (modName === "pengaturan") openOutletModalWithRenewal();
+      else switchModule(modName);
     }
 
     function switchModule(mod) {
+      if (mod === "pengaturan") {
+        const catalogView = document.getElementById("posCatalogView");
+        if (catalogView) catalogView.style.display = "block";
+        document.querySelectorAll(".secondary-panel").forEach(p => p.classList.remove("active"));
+        openOutletModalWithRenewal();
+        return;
+      }
       document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
       document.getElementById("nav-" + mod)?.classList.add("active");
       const catalogView = document.getElementById("posCatalogView");
@@ -5173,33 +5259,60 @@
       if (mod === "kasir") { if (catalogView) catalogView.style.display = "block"; }
       else {
         if (catalogView) catalogView.style.display = "none";
-        document.getElementById("panel-" + mod)?.classList.add("active");
+        const targetPanel = document.getElementById("panel-" + mod);
+        if (targetPanel) targetPanel.classList.add("active");
         refreshSecondaryTables();
       }
       if (window.innerWidth < 768) scrollToCatalogMobile();
     }
 
+    function scrollToOrderMobile() {
+      const el = document.getElementById("orderColumnSection");
+      if (!el) return;
+      const topBarH = (document.querySelector(".topbar")?.offsetHeight || 58) + (document.querySelector(".sidebar")?.offsetHeight || 52) + 8;
+      const y = el.getBoundingClientRect().top + window.scrollY - topBarH;
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    }
+    function scrollToCatalogMobile() {
+      const el = document.getElementById("catalogColumnSection");
+      if (!el) return;
+      const topBarH = (document.querySelector(".topbar")?.offsetHeight || 58) + (document.querySelector(".sidebar")?.offsetHeight || 52) + 8;
+      const y = el.getBoundingClientRect().top + window.scrollY - topBarH;
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    }
+
     function openModal(id) {
       if (id === "accountModal") {
         applyHeaderAndInputsFromState();
-        updateNotifStatusLabels();
       }
       if (id === "outletModal") {
+        loadMasterQueues();
+        purgeExpiredApprovedRenewals();
         applyHeaderAndInputsFromState();
         restoreProofDraftFromSession();
         renderRenewalPackages();
         renderStoreNameControls();
         renderNotificationBadges();
-        updateNotifStatusLabels();
+        ensureDefaultExpiryIfMissing();
+        setElValue("boothExpiresDisplay", isMasterMode ? "Tanpa Batas (Akun Induk)" : formatClientExpiryDate(boothExpiresAt));
+        updateClientActiveDurationDetailUI();
+        updateLive24hCountdownUI();
+        renderExpirySuccessBadge();
+        syncMasterPanelVisibility();
       }
-      if (id === "variantModal") {
-        renderAccountVariantsUI();
+      if (id === "productModal") {
+        setElValue("newProdPrice", "");
+        setElValue("newProdStock", formatDotsNumber(25));
       }
       document.getElementById(id)?.classList.add("open");
     }
-    function closeModal(id) {
-      document.getElementById(id)?.classList.remove("open");
-      if (id === "outletModal" || id === "accountModal") applyBoothLockStateUI();
+    function closeModal(id) { document.getElementById(id)?.classList.remove("open"); }
+
+    function cycleDiningMode() {
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
+      diningIndex = (diningIndex + 1) % DINING_MODES.length;
+      setElText("diningModeText", DINING_MODES[diningIndex]);
+      saveLocalBackup();
     }
 
     function renderCategories() {
@@ -5209,7 +5322,7 @@
       CATEGORIES.forEach(cat => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "cat-pill" + (activeCategory === cat ? " active" : "");
+        btn.className = "cat-pill" + (cat === activeCategory ? " active" : "");
         btn.textContent = cat;
         btn.onclick = () => { activeCategory = cat; renderCategories(); renderProducts(); };
         bar.appendChild(btn);
@@ -5219,19 +5332,19 @@
     function renderProducts() {
       const grid = document.getElementById("productGrid");
       if (!grid) return;
-      const q = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+      const q = normalizeSearchText(document.getElementById("searchInput")?.value || "");
       grid.innerHTML = "";
 
       const filtered = products.filter(p => {
         const matchCat = activeCategory === "Semua" || p.cat === activeCategory;
-        const matchQ = !q || p.name.toLowerCase().includes(q) || (p.cat || "").toLowerCase().includes(q);
-        return matchCat && matchQ;
+        const matchQuery = !q || normalizeSearchText(`${p.name} ${p.cat} ${p.price} ${formatDotsNumber(p.price)}`).includes(q);
+        return matchCat && matchQuery;
       });
 
       filtered.forEach(p => {
         const card = document.createElement("div");
         card.className = "product-card";
-        card.onclick = () => onProductCardClick(p);
+        card.onclick = () => handleProductClick(p);
 
         const img = document.createElement("img");
         img.className = "product-img";
@@ -5246,13 +5359,13 @@
         priceEl.className = "product-price";
         priceEl.textContent = rupiah(p.price);
 
-        const stockNum = Number(p.stock ?? 0);
         const stockEl = document.createElement("div");
-        stockEl.className = "product-stock-tag" + (stockNum <= 5 ? " low-stock" : "");
-        stockEl.textContent = `Stok: ${stockNum}`;
+        const isLow = Number(p.stock || 0) <= 5;
+        stockEl.className = "product-stock-tag" + (isLow ? " low-stock" : "");
+        stockEl.textContent = `Stok: ${formatDotsNumber(p.stock ?? 0)}`;
 
-        const actionsRow = document.createElement("div");
-        actionsRow.className = "product-card-actions";
+        const actionsWrap = document.createElement("div");
+        actionsWrap.className = "product-card-actions";
 
         const editBtn = document.createElement("button");
         editBtn.type = "button";
@@ -5264,107 +5377,118 @@
         delBtn.type = "button";
         delBtn.className = "product-delete-icon-btn";
         delBtn.title = "Hapus Menu";
+        delBtn.setAttribute("aria-label", "Hapus Menu");
         delBtn.innerHTML = getTrashIconSvgMarkup();
         delBtn.onclick = (ev) => { ev.stopPropagation(); deleteProductById(p.id); };
 
-        actionsRow.appendChild(editBtn);
-        actionsRow.appendChild(delBtn);
+        actionsWrap.appendChild(editBtn);
+        actionsWrap.appendChild(delBtn);
 
-        card.appendChild(img); card.appendChild(nameEl); card.appendChild(priceEl); card.appendChild(stockEl); card.appendChild(actionsRow);
+        card.appendChild(img);
+        card.appendChild(nameEl);
+        card.appendChild(priceEl);
+        card.appendChild(stockEl);
+        card.appendChild(actionsWrap);
         grid.appendChild(card);
       });
 
       const addCard = document.createElement("div");
       addCard.className = "add-product-card";
       addCard.textContent = "+";
-      addCard.onclick = () => openModal("productModal");
+      addCard.onclick = () => {
+        if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
+        openModal("productModal");
+      };
       grid.appendChild(addCard);
     }
 
-    function deleteProductById(prodId) {
+    function handleProductClick(prod) {
       if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
-      const prod = products.find(p => p.id === prodId);
-      if (!prod) return;
-      if (!confirm(`Hapus menu "${prod.name}"?`)) return;
-      products = products.filter(p => p.id !== prodId);
-      saveLocalBackup();
-      renderProducts();
-      refreshSecondaryTables();
-    }
-
-    function deleteProductFromEditModal() {
-      const id = document.getElementById("editProdId")?.value;
-      if (!id) return;
-      closeModal("editProductModal");
-      deleteProductById(id);
-    }
-
-    function onProductCardClick(p) {
-      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
-      if (Number(p.stock ?? 0) <= 0) return alert(`Stok "${p.name}" habis.`);
-      pendingVariantProduct = p;
-      setElText("variantModalTitle", `Varian — ${p.name}`);
-      renderAccountVariantsUI();
-      setElValue("variantNoteInput", "");
-      openModal("variantModal");
+      if (Number(prod.stock || 0) <= 0) return alert(`Stok "${prod.name}" habis.`);
+      if (prod.cat === "Minuman" || prod.cat === "Dessert") {
+        pendingVariantProduct = prod;
+        setElText("variantModalTitle", `Varian — ${prod.name}`);
+        renderAccountVariantsUI();
+        setElValue("variantNoteInput", "");
+        openModal("variantModal");
+      } else {
+        addItemToOrder(prod, [], "");
+      }
     }
 
     function confirmAddVariantItem() {
       if (!pendingVariantProduct) return;
       const selVal = document.getElementById("variantOptionSelect")?.value || "Reguler|0";
       const [label, priceStr] = selVal.split("|");
-      const addonPrice = Number(priceStr || 0);
+      const addonPrice = Number(priceStr) || 0;
       const note = (document.getElementById("variantNoteInput")?.value || "").trim();
-      const p = pendingVariantProduct;
-      const existing = orderItems.find(it => it.productId === p.id && (it.addons?.[0]?.label || "") === label && (it.note || "") === note);
-      if (existing) existing.qty += 1;
-      else orderItems.push({ id: "oi-" + Date.now() + "-" + Math.random().toString(16).slice(2, 5), productId: p.id, name: p.name, qty: 1, unitPrice: Number(p.price || 0), discount: 0, addons: [{ label, price: addonPrice }], note });
+      const addons = addonPrice > 0 ? [{ label, price: addonPrice }] : [{ label, price: 0 }];
+      addItemToOrder(pendingVariantProduct, addons, note);
       pendingVariantProduct = null;
       closeModal("variantModal");
+    }
+
+    function addItemToOrder(prod, addons, note) {
+      const existing = orderItems.find(item => item.productId === prod.id && JSON.stringify(item.addons || []) === JSON.stringify(addons || []) && (item.note || "") === (note || ""));
+      if (existing) existing.qty += 1;
+      else orderItems.push({ id: "oi-" + Date.now() + "-" + Math.random().toString(16).slice(2, 5), productId: prod.id, name: prod.name, qty: 1, unitPrice: prod.price, discount: 0, addons: addons || [], note: note || "" });
       renderOrderTicket();
       saveLocalBackup();
     }
 
-    function removeOrderItem(orderItemId) {
-      orderItems = orderItems.filter(it => it.id !== orderItemId);
+    function removeOrderItem(idx) {
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
+      if (idx < 0 || idx >= orderItems.length) return;
+      orderItems.splice(idx, 1);
       renderOrderTicket();
       saveLocalBackup();
     }
 
-    function renderOrderTicket() {
-      const container = document.getElementById("orderLinesContainer");
-      if (!container) return;
-      container.innerHTML = "";
-      if (!orderItems.length) container.innerHTML = `<div style="font-size:12px;color:#9ca3af;padding:8px 2px;">Belum ada item pesanan.</div>`;
-      else {
-        orderItems.forEach(it => {
-          const line = document.createElement("div"); line.className = "order-line";
-          const main = document.createElement("div"); main.className = "order-line-main";
-          const title = document.createElement("span"); title.className = "order-line-title"; title.textContent = `${it.qty}x ${it.name}`;
-          title.onclick = () => { it.qty += 1; renderOrderTicket(); saveLocalBackup(); };
-          const right = document.createElement("div"); right.className = "order-line-right";
-          const price = document.createElement("span"); price.className = "order-line-price"; price.textContent = rupiah(getItemTotal(it));
-          const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "btn-remove-item"; delBtn.textContent = "×";
-          delBtn.onclick = (ev) => { ev.stopPropagation(); removeOrderItem(it.id); };
-          right.appendChild(price); right.appendChild(delBtn); main.appendChild(title); main.appendChild(right); line.appendChild(main);
-          (it.addons || []).forEach(ad => {
-            const sub = document.createElement("div"); sub.className = "order-line-sub";
-            sub.innerHTML = `<span>• ${escapeHtml(ad.label)}</span><span>${Number(ad.price || 0) > 0 ? rupiah(ad.price) : ""}</span>`;
-            line.appendChild(sub);
-          });
-          if (it.note) { const n = document.createElement("div"); n.className = "order-note-line"; n.textContent = `Catatan: ${it.note}`; line.appendChild(n); }
-          container.appendChild(line);
-        });
-      }
-      const { subtotal, pb1, grandTotal } = calcTotals();
-      const totalQty = orderItems.reduce((s, it) => s + Number(it.qty || 0), 0);
-      setElText("topTotalDisplay", rupiah(grandTotal));
-      setElText("summaryTotalHarga", rupiah(subtotal));
-      setElText("summaryPb1", rupiah(pb1));
-      setElText("summaryGrandTotal", rupiah(grandTotal));
-      setElText("mobileCartSummary", `${totalQty} Item • ${rupiah(grandTotal)}`);
-      setElText("diningModeText", DINING_MODES[diningIndex] || DINING_MODES[0]);
-      renderSavedOrdersBar();
+    function cancelActiveOrder() {
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
+      orderItems = [];
+      customerName = "Pelanggan Umum";
+      setElText("customerLabel", customerName);
+      setElValue("inputCustomerName", customerName);
+      renderOrderTicket();
+      saveLocalBackup();
+    }
+
+    function simpanPesanan() {
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
+      if (!orderItems.length) return alert("Belum ada item pesanan untuk disimpan.");
+      const totals = computeOrderTotals();
+      savedOrders.unshift({
+        id: "SAV-" + Date.now().toString().slice(-5),
+        customerName,
+        diningMode: DINING_MODES[diningIndex] || DINING_MODES[0],
+        items: JSON.parse(JSON.stringify(orderItems)),
+        grandTotal: totals.grandTotal,
+        savedAt: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+      });
+      if (savedOrders.length > 15) savedOrders = savedOrders.slice(0, 15);
+      orderItems = [];
+      customerName = "Pelanggan Umum";
+      setElText("customerLabel", customerName);
+      setElValue("inputCustomerName", customerName);
+      renderOrderTicket();
+      saveLocalBackup();
+      alert("Pesanan disimpan.");
+    }
+
+    function loadSavedOrder(idx) {
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
+      const item = savedOrders[idx];
+      if (!item) return;
+      orderItems = JSON.parse(JSON.stringify(item.items || []));
+      customerName = item.customerName || "Pelanggan Umum";
+      setElText("customerLabel", customerName);
+      setElValue("inputCustomerName", customerName);
+      const dIdx = DINING_MODES.indexOf(item.diningMode);
+      if (dIdx >= 0) { diningIndex = dIdx; setElText("diningModeText", DINING_MODES[diningIndex]); }
+      savedOrders.splice(idx, 1);
+      renderOrderTicket();
+      saveLocalBackup();
     }
 
     function renderSavedOrdersBar() {
@@ -5372,416 +5496,673 @@
       if (!bar) return;
       if (!savedOrders.length) { bar.classList.remove("has-items"); bar.innerHTML = ""; return; }
       bar.classList.add("has-items");
-      bar.innerHTML = `<div><strong>Pesanan Tersimpan (${savedOrders.length}):</strong></div>` + savedOrders.map((s, idx) => `<button type="button" class="saved-order-chip" onclick="restoreSavedOrder(${idx})">${escapeHtml(s.customerName)} (${rupiah(s.grandTotal)})</button>`).join("");
+      bar.innerHTML = `<div style="font-weight:800;">Pesanan Tersimpan (${formatDotsNumber(savedOrders.length)}):</div>` + savedOrders.map((s, idx) => `<button type="button" class="saved-order-chip" onclick="loadSavedOrder(${idx})">${s.customerName} • ${rupiah(s.grandTotal)} (${s.savedAt})</button>`).join("");
     }
 
-    function simpanPesanan() {
-      if (!orderItems.length) return alert("Keranjang masih kosong.");
-      const { grandTotal } = calcTotals();
-      savedOrders.unshift({ id: "ord-" + Date.now(), customerName, diningMode: DINING_MODES[diningIndex], items: JSON.parse(JSON.stringify(orderItems)), grandTotal });
-      orderItems = []; renderOrderTicket(); saveLocalBackup();
-      alert(`Pesanan atas nama "${customerName}" disimpan.`);
+    function computeOrderTotals() {
+      let subtotal = 0, totalQty = 0;
+      orderItems.forEach(item => {
+        const addonSum = (item.addons || []).reduce((a, b) => a + (b.price || 0), 0);
+        const lineTotal = Math.max(0, (item.unitPrice + addonSum) * item.qty - (item.discount || 0));
+        subtotal += lineTotal; totalQty += item.qty;
+      });
+      const pb1 = Math.round(subtotal * (taxRate / 100));
+      const grandTotal = subtotal + pb1;
+      return { subtotal, pb1, grandTotal, totalQty };
     }
 
-    function restoreSavedOrder(idx) {
-      const s = savedOrders[idx]; if (!s) return;
-      orderItems = JSON.parse(JSON.stringify(s.items || [])); customerName = s.customerName || "Pelanggan Umum";
-      setElText("customerLabel", customerName); setElValue("inputCustomerName", customerName);
-      savedOrders.splice(idx, 1); renderOrderTicket(); saveLocalBackup();
-    }
+    function renderOrderTicket() {
+      const container = document.getElementById("orderLinesContainer");
+      if (!container) return;
+      container.innerHTML = "";
+      if (!orderItems.length) container.innerHTML = `<div style="color:#9ca3af;font-size:12px;padding:12px 4px;text-align:center;">Belum ada pesanan</div>`;
 
-    function cancelActiveOrder() { orderItems = []; renderOrderTicket(); saveLocalBackup(); }
-    function cycleDiningMode() { diningIndex = (diningIndex + 1) % DINING_MODES.length; setElText("diningModeText", DINING_MODES[diningIndex]); saveLocalBackup(); }
-    function saveCustomerName() { customerName = (document.getElementById("inputCustomerName")?.value || "").trim() || "Pelanggan Umum"; setElText("customerLabel", customerName); closeModal("customerModal"); saveLocalBackup(); }
+      orderItems.forEach((item, idx) => {
+        const addonSum = (item.addons || []).reduce((a, b) => a + (b.price || 0), 0);
+        const lineTotal = Math.max(0, (item.unitPrice + addonSum) * item.qty - (item.discount || 0));
+        const row = document.createElement("div");
+        row.className = "order-line";
+        const main = document.createElement("div");
+        main.className = "order-line-main";
+
+        const title = document.createElement("span");
+        title.className = "order-line-title";
+        title.textContent = `${formatDotsNumber(item.qty)}x ${item.name}`;
+        title.onclick = () => { if (!isBoothContractValid()) { applyBoothLockStateUI(); return; } item.qty += 1; renderOrderTicket(); saveLocalBackup(); };
+
+        const rightBox = document.createElement("div");
+        rightBox.className = "order-line-right";
+
+        const price = document.createElement("span");
+        price.className = "order-line-price";
+        price.textContent = rupiah(lineTotal);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-remove-item";
+        delBtn.textContent = "×";
+        delBtn.onclick = (ev) => { ev.stopPropagation(); removeOrderItem(idx); };
+
+        rightBox.appendChild(price);
+        rightBox.appendChild(delBtn);
+        main.appendChild(title);
+        main.appendChild(rightBox);
+        row.appendChild(main);
+
+        if (item.addons && item.addons.length) {
+          item.addons.forEach(ad => {
+            const sub = document.createElement("div");
+            sub.className = "order-line-sub";
+            sub.innerHTML = `<span>+ ${ad.label}</span><span>${ad.price > 0 ? rupiah(ad.price * item.qty) : "Rp 0"}</span>`;
+            row.appendChild(sub);
+          });
+        }
+        if (item.note) {
+          const noteEl = document.createElement("div");
+          noteEl.className = "order-note-line";
+          noteEl.textContent = `Catatan: ${item.note}`;
+          row.appendChild(noteEl);
+        }
+        container.appendChild(row);
+      });
+
+      renderSavedOrdersBar();
+      const t = computeOrderTotals();
+      setElText("topTotalDisplay", rupiah(t.grandTotal));
+      setElText("summaryTotalHarga", rupiah(t.subtotal));
+      setElText("summaryPb1", rupiah(t.pb1));
+      setElText("summaryGrandTotal", rupiah(t.grandTotal));
+      setElText("mobileCartSummary", `${formatDotsNumber(t.totalQty)} Item • ${rupiah(t.grandTotal)}`);
+    }
 
     function openPaymentModal() {
       if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
-      const { grandTotal } = calcTotals();
-      if (!orderItems.length || grandTotal <= 0) return alert("Pilih menu terlebih dahulu.");
-      setElValue("payModalTotal", rupiah(grandTotal));
+      const t = computeOrderTotals();
+      if (t.grandTotal <= 0) return alert("Pesanan masih kosong.");
+      setElValue("payModalTotal", rupiah(t.grandTotal));
       setElValue("payCashInput", "");
       setElValue("payModalChange", rupiah(0));
       openModal("paymentModal");
     }
 
-    function updatePayChange() {
-      const { grandTotal } = calcTotals();
-      const cash = Number(document.getElementById("payCashInput")?.value || 0);
-      setElValue("payModalChange", rupiah(Math.max(0, cash - grandTotal)));
-    }
-
-    function setQuickCashExact() { const { grandTotal } = calcTotals(); setElValue("payCashInput", grandTotal); updatePayChange(); }
+    function setQuickCashExact() { const t = computeOrderTotals(); setElValue("payCashInput", formatDotsNumber(t.grandTotal)); updatePayChange(); }
     function setQuickCashVal(delta) {
-      const { grandTotal } = calcTotals();
-      const cur = Number(document.getElementById("payCashInput")?.value || 0);
-      const base = cur > 0 ? cur : grandTotal;
-      setElValue("payCashInput", Math.max(0, base + delta));
+      const t = computeOrderTotals();
+      const cur = parseDotsNumber(document.getElementById("payCashInput")?.value || 0);
+      const base = cur === 0 && delta > 0 ? t.grandTotal : cur;
+      setElValue("payCashInput", formatDotsNumber(Math.max(0, base + delta)));
       updatePayChange();
     }
 
-    async function confirmPayment() {
-      if (isPaying) return;
-      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
-      const { subtotal, pb1, grandTotal } = calcTotals();
-      if (!orderItems.length || grandTotal <= 0) return alert("Tidak ada item pesanan.");
-      const method = document.getElementById("payMethodSelect")?.value || "Tunai (Cash)";
-      const rawCash = Number(document.getElementById("payCashInput")?.value || 0);
-      const paid = method === "Tunai (Cash)" ? (rawCash > 0 ? rawCash : grandTotal) : grandTotal;
-      if (method === "Tunai (Cash)" && paid < grandTotal) return alert("Nominal tunai kurang dari total tagihan.");
+    function updatePayChange() {
+      const t = computeOrderTotals();
+      const cash = parseDotsNumber(document.getElementById("payCashInput")?.value || 0);
+      const diff = cash - t.grandTotal;
+      setElValue("payModalChange", diff >= 0 ? rupiah(diff) : `Kurang ${rupiah(Math.abs(diff))}`);
+    }
 
+    async function confirmPayment() {
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
+      if (isPaying) return;
       isPaying = true;
       const btnPay = document.getElementById("btnConfirmPay");
       if (btnPay) btnPay.disabled = true;
 
       try {
-        const change = Math.max(0, paid - grandTotal);
+        const t = computeOrderTotals();
+        if (t.grandTotal <= 0) return alert("Pesanan kosong.");
+        const method = document.getElementById("payMethodSelect")?.value || "Tunai (Cash)";
+        let cash = parseDotsNumber(document.getElementById("payCashInput")?.value || 0);
+        if (method !== "Tunai (Cash)" && cash === 0) cash = t.grandTotal;
+        if (method === "Tunai (Cash)" && cash < t.grandTotal) return alert("Nominal tunai kurang dari total tagihan.");
+
+        const change = Math.max(0, cash - t.grandTotal);
         const now = new Date();
-        const receiptNo = "VW-" + now.getFullYear().toString().slice(-2) + String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0") + "-" + String(now.getHours()).padStart(2, "0") + String(now.getMinutes()).padStart(2, "0") + "-" + String(Math.floor(10 + Math.random() * 89));
-        const dateStr = now.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" });
-        const timeStr = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-
-        orderItems.forEach(it => {
-          const prod = products.find(p => p.id === it.productId);
-          if (prod) prod.stock = Math.max(0, Number(prod.stock ?? 0) - Number(it.qty || 1));
-        });
-
         const trx = {
-          receiptNo, dateStr, timeStr, timestamp: now.getTime(),
-          storeName, customerName, kasirNama, shift: kasirShift,
-          diningMode: DINING_MODES[diningIndex], paymentMethod: method,
-          items: JSON.parse(JSON.stringify(orderItems)), subtotal, pb1, total: grandTotal, paid, change
+          receiptNo: "VW-" + now.getFullYear().toString().slice(-2) + String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0") + "-" + Math.floor(1000 + Math.random() * 9000),
+          timestamp: now.getTime(),
+          dateStr: now.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" }),
+          timeStr: now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+          storeName,
+          customerName,
+          diningMode: DINING_MODES[diningIndex] || DINING_MODES[0],
+          paymentMethod: method,
+          shift: kasirShift,
+          kasirNama: kasirNama || clientName,
+          items: JSON.parse(JSON.stringify(orderItems)),
+          subtotal: t.subtotal,
+          tax: t.pb1,
+          total: t.grandTotal,
+          paid: cash,
+          change
         };
 
-        salesHistory.unshift(trx);
-        shiftCashHistory.unshift({
-          id: "cash-" + now.getTime(), receiptNo, dateStr, timeStr, timestamp: now.getTime(),
-          shift: kasirShift, paymentMethod: method, openingCash: lockedOpeningCash,
-          cashIn: method === "Tunai (Cash)" ? paid : 0, change: method === "Tunai (Cash)" ? change : 0, netCash: grandTotal
+        orderItems.forEach(oi => {
+          const prod = products.find(p => p.id === oi.productId);
+          if (prod) prod.stock = Math.max(0, Number(prod.stock || 0) - Number(oi.qty || 1));
         });
 
+        salesHistory.unshift(trx);
+        orderItems = [];
+        customerName = "Pelanggan Umum";
+        setElText("customerLabel", customerName);
+        setElValue("inputCustomerName", customerName);
+
+        renderOrderTicket();
+        renderProducts();
+        refreshSecondaryTables();
+        closeModal("paymentModal");
         latestReceiptTrx = trx;
-        orderItems = []; customerName = "Pelanggan Umum";
-        setElText("customerLabel", customerName); setElValue("inputCustomerName", customerName);
-        closeModal("paymentModal"); renderOrderTicket(); renderProducts(); refreshSecondaryTables(); saveLocalBackup(); openReceiptModal(trx);
+        renderReceiptModal(trx);
+        openModal("receiptModal");
+        saveLocalBackup();
       } finally {
         isPaying = false;
         if (btnPay) btnPay.disabled = false;
       }
     }
 
-    function buildReceiptQrPayload(trx) {
-      const compactItems = (trx.items || []).map(it => `${it.qty}x${it.name}`).join(",");
-      return `vW Digital Pos|Toko:${trx.storeName || storeName}|Struk:${trx.receiptNo}|Tgl:${trx.dateStr} ${trx.timeStr}|Kasir:${trx.kasirNama}|Pelanggan:${trx.customerName}|Bayar:${trx.paymentMethod}|Total:${trx.total}|Item:${compactItems}`;
-    }
-
-    function openReceiptModal(trx) {
-      if (!trx) return;
-      const qrDataUrl = generateLocalQrDataUrl(buildReceiptQrPayload(trx));
+    function renderReceiptModal(trx) {
+      const box = document.getElementById("receiptPaperContent");
+      if (!box || !trx) return;
+      const qrPayload = JSON.stringify({ app: "vW Digital Pos", store: trx.storeName, receipt: trx.receiptNo, total: trx.total });
+      const qrUrl = generateLocalQrDataUrl(qrPayload);
       const itemsHtml = (trx.items || []).map(it => {
-        const addonsTxt = (it.addons || []).map(a => a.label).join(", ");
-        const subParts = []; if (addonsTxt) subParts.push(addonsTxt); if (it.note) subParts.push(`Catatan: ${it.note}`);
-        return `<div><div class="receipt-item-line"><span>${it.qty}x ${escapeHtml(it.name)}</span><span>${rupiah(getItemTotal(it))}</span></div>${subParts.length ? `<div class="receipt-item-sub">${escapeHtml(subParts.join(" • "))}</div>` : ""}</div>`;
+        const addonSum = (it.addons || []).reduce((a, b) => a + (b.price || 0), 0);
+        const lineTot = Math.max(0, (it.unitPrice + addonSum) * it.qty - (it.discount || 0));
+        const addonTxt = (it.addons || []).map(a => a.label).join(", ");
+        return `<div><div class="receipt-item-line"><span>${formatDotsNumber(it.qty)}x ${it.name}</span><span>${rupiah(lineTot)}</span></div>${addonTxt ? `<div class="receipt-item-sub">Varian: ${addonTxt}</div>` : ""}${it.note ? `<div class="receipt-item-sub">Catatan: ${it.note}</div>` : ""}</div>`;
       }).join("");
-      document.getElementById("receiptPaperContent").innerHTML = `
+
+      box.innerHTML = `
         <div class="receipt-brand-header">
-          <div class="receipt-brand-row">${brandLogoSvgMarkup(26)}<span class="receipt-brand-name">vW Digital Pos</span></div>
-          <div class="receipt-outlet-sub">${escapeHtml(trx.storeName || storeName)}</div>
+          <div class="receipt-brand-row">${brandLogoSvgMarkup(24)}<span class="receipt-brand-name">vW Digital Pos</span></div>
+          <div class="receipt-outlet-sub">${trx.storeName}</div>
+          <div style="font-size:11px;color:#6b7280;margin-top:2px;">Kasir: ${trx.kasirNama || "-"} • Shift ${trx.shift || "Pagi"}</div>
         </div>
-        <div class="receipt-meta-row"><span>No. Struk</span><span>${escapeHtml(trx.receiptNo)}</span></div>
-        <div class="receipt-meta-row"><span>Tanggal / Jam</span><span>${escapeHtml(trx.dateStr)} • ${escapeHtml(trx.timeStr)}</span></div>
-        <div class="receipt-meta-row"><span>Kasir / Shift</span><span>${escapeHtml(trx.kasirNama)} (${escapeHtml(trx.shift)})</span></div>
-        <div class="receipt-meta-row"><span>Pelanggan</span><span>${escapeHtml(trx.customerName)} (${escapeHtml(trx.diningMode)})</span></div>
-        <div class="receipt-meta-row"><span>Metode</span><span>${escapeHtml(trx.paymentMethod)}</span></div>
+        <div class="receipt-meta-row"><span>No. Struk</span><span>${trx.receiptNo}</span></div>
+        <div class="receipt-meta-row"><span>Tanggal</span><span>${trx.dateStr} ${trx.timeStr}</span></div>
+        <div class="receipt-meta-row"><span>Pelanggan</span><span>${trx.customerName}</span></div>
+        <div class="receipt-meta-row"><span>Layanan</span><span>${trx.diningMode}</span></div>
         <div class="receipt-items-box">${itemsHtml}</div>
         <div class="receipt-total-row"><span>Subtotal</span><span>${rupiah(trx.subtotal)}</span></div>
-        <div class="receipt-total-row"><span>PB1</span><span>${rupiah(trx.pb1)}</span></div>
-        <div class="receipt-total-row grand"><span>TOTAL</span><span>${rupiah(trx.total)}</span></div>
-        <div class="receipt-total-row"><span>Dibayar</span><span>${rupiah(trx.paid)}</span></div>
+        <div class="receipt-total-row"><span>PB1</span><span>${rupiah(trx.tax)}</span></div>
+        <div class="receipt-total-row grand"><span>Total</span><span>${rupiah(trx.total)}</span></div>
+        <div class="receipt-total-row"><span>Metode</span><span>${trx.paymentMethod}</span></div>
+        <div class="receipt-total-row"><span>Bayar</span><span>${rupiah(trx.paid)}</span></div>
         <div class="receipt-total-row"><span>Kembalian</span><span>${rupiah(trx.change)}</span></div>
         <div class="receipt-qr-box">
-          <div class="qr-scan-title">Scan QR Struk Digital</div>
+          <div class="qr-scan-title">Scan QR untuk Struk Digital</div>
           <div class="qr-scan-sub">Simpan struk tanpa kertas</div>
-          <img class="receipt-qr-img" src="${qrDataUrl}" alt="QR Struk Digital" />
-          <div class="qr-bottom-caption">Struk sah ${escapeHtml(trx.storeName || storeName)} • vW Digital Pos</div>
-          <div class="receipt-hemat-sampah">Hemat sampah kertas &amp; jaga bumi tetap lestari</div>
+          <img class="receipt-qr-img" src="${qrUrl}" alt="QR Struk Digital" onclick="openProofLightbox(this.src)" title="Ketuk untuk perbesar QR" />
+          <div class="qr-bottom-caption">Struk Digital • ${trx.receiptNo}</div>
+          <div class="receipt-hemat-sampah">Hemat kertas, kurangi sampah struk</div>
         </div>
-        <div class="receipt-footer-note">Terima kasih atas kunjungan Anda</div>`;
+        <div class="receipt-footer-note">Terima kasih telah berbelanja di ${trx.storeName}</div>
+      `;
+    }
+
+    function openReceiptByNo(receiptNo) {
+      const found = salesHistory.find(h => h.receiptNo === receiptNo);
+      if (!found) return;
+      latestReceiptTrx = found;
+      renderReceiptModal(found);
       openModal("receiptModal");
     }
 
-    function openReceiptByNo(receiptNo) { const found = salesHistory.find(h => h.receiptNo === receiptNo); if (found) { latestReceiptTrx = found; openReceiptModal(found); } }
     function copyReceiptText() {
-      if (!latestReceiptTrx) return; const t = latestReceiptTrx;
-      const lines = ["vW Digital Pos", t.storeName || storeName, `No: ${t.receiptNo}`, `Tanggal: ${t.dateStr} ${t.timeStr}`, `Kasir: ${t.kasirNama} (${t.shift})`, `Pelanggan: ${t.customerName} (${t.diningMode})`, "--------------------------------", ...(t.items || []).map(it => `${it.qty}x ${it.name} = ${rupiah(getItemTotal(it))}`), "--------------------------------", `Subtotal: ${rupiah(t.subtotal)}`, `PB1: ${rupiah(t.pb1)}`, `Total: ${rupiah(t.total)}`, `Dibayar: ${rupiah(t.paid)}`, `Kembalian: ${rupiah(t.change)}`, "Hemat sampah kertas & jaga bumi tetap lestari", "Terima kasih atas kunjungan Anda"];
-      copyTextValue(lines.join("\n"));
-    }
-    function copyTextValue(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => alert("Tersalin.")).catch(() => fallbackCopy(text));
-      else fallbackCopy(text);
-    }
-    function fallbackCopy(text) {
-      const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); alert("Tersalin."); } catch (e) {} document.body.removeChild(ta);
+      if (!latestReceiptTrx) return;
+      const t = latestReceiptTrx;
+      const lines = [
+        `vW Digital Pos - ${t.storeName}`,
+        `No: ${t.receiptNo} | ${t.dateStr} ${t.timeStr}`,
+        `Pelanggan: ${t.customerName} (${t.diningMode})`,
+        "--------------------------------",
+        ...(t.items || []).map(i => `${formatDotsNumber(i.qty)}x ${i.name} - ${rupiah((i.unitPrice + (i.addons || []).reduce((a, b) => a + (b.price || 0), 0)) * i.qty)}`),
+        "--------------------------------",
+        `Subtotal: ${rupiah(t.subtotal)}`,
+        `PB1: ${rupiah(t.tax)}`,
+        `Total: ${rupiah(t.total)}`,
+        `Bayar (${t.paymentMethod}): ${rupiah(t.paid)}`,
+        `Kembalian: ${rupiah(t.change)}`,
+        "Terima kasih!"
+      ];
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lines.join("\n")).catch(() => {});
+      alert("Teks struk disalin.");
     }
 
-    function syncKasirNama() { kasirNama = (document.getElementById("inputKasirNama")?.value || "").trim() || storeName; setElText("shiftKasirName", kasirNama); saveLocalBackup(); }
-    function syncShiftPilihan() { kasirShift = document.getElementById("selectShiftKasir")?.value || "Pagi"; setElText("activeShiftDisplay", kasirShift); saveLocalBackup(); refreshSecondaryTables(); }
-
-    async function handleKasirPhotoChange(event) {
-      const file = event.target.files?.[0]; if (!file) return;
-      const compressed = await compressImageFile(file, 220, 0.72);
-      if (!compressed) return;
-      kasirFotoUrl = compressed;
-      const kImg = document.getElementById("kasirPhotoImg"); if (kImg) kImg.src = kasirFotoUrl;
+    function syncKasirNama() {
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
+      kasirNama = (document.getElementById("inputKasirNama")?.value || "").trim() || clientName;
+      setElText("shiftKasirName", kasirNama);
+      const kImg = document.getElementById("kasirPhotoImg");
+      if (kImg && (!kasirFotoUrl || kasirFotoUrl.startsWith("data:image/svg+xml"))) {
+        kasirFotoUrl = kasirAvatarDefault(kasirNama);
+        kImg.src = kasirFotoUrl;
+      }
       saveLocalBackup();
     }
 
-    async function handleAccountProfilePhotoChange(event) {
-      const file = event.target.files?.[0]; if (!file) return;
-      const compressed = await compressImageFile(file, 240, 0.75);
+    async function handleKasirPhotoChange(event) {
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const compressed = await compressImageFile(file, 220, 0.72);
       if (!compressed) return;
-      accountPhotoUrl = compressed;
-      if (isMasterMode) {
-        savePersistedMasterAvatar(compressed);
-      } else if (activeClientId) {
-        const reg = getClientRegistry();
-        if (reg[activeClientId]) {
-          reg[activeClientId].accountPhoto = compressed;
-          saveClientRegistry(reg, true);
-        }
-      }
-      const prev = document.getElementById("accountProfilePhotoPreview"); if (prev) prev.src = compressed;
-      const topAv = document.getElementById("accountAvatarImg"); if (topAv) topAv.src = compressed;
+      kasirFotoUrl = compressed;
+      const kImg = document.getElementById("kasirPhotoImg");
+      if (kImg) kImg.src = kasirFotoUrl;
+      saveLocalBackup();
+    }
+
+    function syncShiftPilihan() {
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
+      kasirShift = document.getElementById("selectShiftKasir")?.value || "Pagi";
+      setElText("activeShiftDisplay", kasirShift);
       saveLocalBackup();
     }
 
     function lockOpeningCashDirect() {
       if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
-      const val = Math.max(0, Number(document.getElementById("inputOpeningCash")?.value || 0));
-      lockedOpeningCash = val; setElText("lockedOpeningCashLabel", rupiah(lockedOpeningCash));
+      const cashVal = Math.max(0, parseDotsNumber(document.getElementById("inputOpeningCash")?.value || 0));
+      lockedOpeningCash = cashVal;
+      setElValue("inputOpeningCash", formatDotsNumber(lockedOpeningCash));
+      setElText("lockedOpeningCashLabel", rupiah(lockedOpeningCash));
       const now = new Date();
-      shiftCashHistory.unshift({ id: "lock-" + now.getTime(), receiptNo: "KAS-AWAL", dateStr: now.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" }), timeStr: now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }), timestamp: now.getTime(), shift: kasirShift, paymentMethod: "Kas Awal", openingCash: lockedOpeningCash, cashIn: 0, change: 0, netCash: 0 });
-      saveLocalBackup(); refreshSecondaryTables(); alert(`Kas awal shift ${kasirShift} dikunci: ${rupiah(lockedOpeningCash)}`);
+      shiftCashHistory.unshift({
+        id: "cash-" + now.getTime(),
+        kasirNama: kasirNama || clientName,
+        shift: kasirShift,
+        openingCash: lockedOpeningCash,
+        dateStr: now.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" }),
+        timeStr: now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+        timestamp: now.getTime()
+      });
+      saveLocalBackup();
+      refreshSecondaryTables();
+      alert(`Kas awal ${rupiah(lockedOpeningCash)} dikunci untuk shift ${kasirShift}.`);
     }
 
     function catatJamMasukKasir() {
       if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
-      syncKasirNama(); syncShiftPilihan();
+      const nama = (document.getElementById("inputKasirNama")?.value || "").trim() || kasirNama || clientName;
+      kasirNama = nama;
+      setElText("shiftKasirName", kasirNama);
       const now = new Date();
-      attendanceRecords.unshift({ id: "att-" + now.getTime(), name: kasirNama, shift: kasirShift, type: "Jam Masuk", timeStr: now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }), dateStr: now.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" }), timestamp: now.getTime() });
-      saveLocalBackup(); renderAttendanceLog();
+      attendanceRecords.unshift({
+        id: "att-" + now.getTime(),
+        nama,
+        shift: kasirShift,
+        status: "Jam Masuk",
+        dateStr: now.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" }),
+        timeStr: now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+        timestamp: now.getTime()
+      });
+      saveLocalBackup();
+      renderAttendanceLog();
     }
 
     function catatAbsensi() {
       if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
-      syncKasirNama(); syncShiftPilihan();
+      const nama = (document.getElementById("inputKasirNama")?.value || "").trim() || kasirNama || clientName;
+      kasirNama = nama;
+      setElText("shiftKasirName", kasirNama);
       const now = new Date();
-      attendanceRecords.unshift({ id: "att-" + now.getTime(), name: kasirNama, shift: kasirShift, type: "Istirahat / Izin", timeStr: now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }), dateStr: now.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" }), timestamp: now.getTime() });
-      saveLocalBackup(); renderAttendanceLog();
+      attendanceRecords.unshift({
+        id: "att-" + now.getTime(),
+        nama,
+        shift: kasirShift,
+        status: "Istirahat / Izin",
+        dateStr: now.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" }),
+        timeStr: now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+        timestamp: now.getTime()
+      });
+      saveLocalBackup();
+      renderAttendanceLog();
     }
 
     function catatJamPulang() {
       if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
-      syncKasirNama(); syncShiftPilihan();
+      const nama = (document.getElementById("inputKasirNama")?.value || "").trim() || kasirNama || clientName;
+      kasirNama = nama;
+      setElText("shiftKasirName", kasirNama);
       const now = new Date();
-      attendanceRecords.unshift({ id: "att-" + now.getTime(), name: kasirNama, shift: kasirShift, type: "Jam Pulang", timeStr: now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }), dateStr: now.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" }), timestamp: now.getTime() });
-      saveLocalBackup(); renderAttendanceLog();
+      attendanceRecords.unshift({
+        id: "att-" + now.getTime(),
+        nama,
+        shift: kasirShift,
+        status: "Jam Pulang",
+        dateStr: now.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" }),
+        timeStr: now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+        timestamp: now.getTime()
+      });
+      saveLocalBackup();
+      renderAttendanceLog();
     }
 
     function renderAttendanceLog() {
-      const box = document.getElementById("absensiLog");
-      if (!box) return;
+      const logBox = document.getElementById("absensiLog");
+      if (!logBox) return;
+      pruneOldRecords30Days();
       const q = normalizeSearchText(document.getElementById("absensiFilterInput")?.value || "");
-      const list = attendanceRecords.filter(r => {
+      const filtered = attendanceRecords.filter(r => {
         if (!q) return true;
-        return normalizeSearchText(`${r.name} ${r.shift} ${r.type} ${r.dateStr} ${r.timeStr}`).includes(q);
+        return normalizeSearchText(`${r.nama} ${r.shift} ${r.status} ${r.dateStr} ${r.timeStr}`).includes(q);
       });
 
-      if (!list.length) {
-        box.innerHTML = `<div style="color:#6b7280;padding:6px 2px;">Belum ada catatan absensi.</div>`;
+      if (!filtered.length) {
+        logBox.innerHTML = `<div style="color:#6b7280;">Belum ada catatan absensi (30 hari terakhir).</div>`;
         return;
       }
 
       if (logViewModes.absensi === "table") {
-        box.innerHTML = `<div class="table-scroll-modern"><table class="data-table"><thead><tr><th>Kasir</th><th>Shift</th><th>Status</th><th>Waktu</th></tr></thead><tbody>${list.slice(0, 25).map(r => `<tr><td><strong>${escapeHtml(r.name)}</strong></td><td class="nowrap-cell">${escapeHtml(r.shift)}</td><td class="nowrap-cell">${escapeHtml(r.type)}</td><td class="nowrap-cell">${escapeHtml(r.dateStr)} ${escapeHtml(r.timeStr)}</td></tr>`).join("")}</tbody></table></div>`;
+        logBox.innerHTML = `
+          <div class="table-scroll-modern">
+            <table class="data-table">
+              <thead><tr><th>Kasir</th><th>Shift</th><th>Status</th><th>Waktu</th></tr></thead>
+              <tbody>
+                ${filtered.slice(0, 40).map(r => `<tr>
+                  <td><strong>${r.nama}</strong></td>
+                  <td class="nowrap-cell">${r.shift}</td>
+                  <td class="nowrap-cell">${r.status}</td>
+                  <td class="nowrap-cell">${r.dateStr} ${r.timeStr}</td>
+                </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
       } else {
-        box.innerHTML = `<div class="modern-compact-cards active">${list.slice(0, 25).map(r => `<div class="modern-compact-card"><div class="modern-compact-main"><div class="modern-compact-title">${escapeHtml(r.name)} • ${escapeHtml(r.type)}</div><div class="modern-compact-sub">Shift ${escapeHtml(r.shift)} • ${escapeHtml(r.dateStr)} ${escapeHtml(r.timeStr)}</div></div><div class="modern-compact-right"><span class="status-badge-success">${escapeHtml(r.type)}</span></div></div>`).join("")}</div>`;
+        logBox.innerHTML = `<div class="modern-compact-cards active">` + filtered.slice(0, 40).map(r => `
+          <div class="modern-compact-card">
+            <div class="modern-compact-main">
+              <div class="modern-compact-title">${r.nama} • ${r.status}</div>
+              <div class="modern-compact-sub">Shift ${r.shift} • ${r.dateStr} ${r.timeStr}</div>
+            </div>
+            <div class="modern-compact-right">
+              <span class="status-badge-success">${r.shift}</span>
+            </div>
+          </div>
+        `).join("") + `</div>`;
       }
     }
 
     function refreshSecondaryTables() {
       pruneOldRecords30Days();
-      const q = normalizeSearchText(document.getElementById("riwayatFilterInput")?.value || "");
+      const qRiwayat = normalizeSearchText(document.getElementById("riwayatFilterInput")?.value || "");
       const filteredSales = salesHistory.filter(h => {
-        if (!q) return true;
-        return normalizeSearchText(`${h.receiptNo} ${h.customerName} ${h.paymentMethod} ${h.shift} ${h.dateStr} ${h.timeStr} ${h.total}`).includes(q);
+        if (!qRiwayat) return true;
+        return normalizeSearchText(`${h.receiptNo} ${h.customerName} ${h.paymentMethod} ${h.shift} ${h.total} ${formatDotsNumber(h.total)} ${h.dateStr} ${h.timeStr}`).includes(qRiwayat);
       });
 
-      const hb = document.getElementById("historyTableBody");
-      const hc = document.getElementById("historyCompactList");
-      if (hb) {
-        hb.innerHTML = filteredSales.length ? filteredSales.slice(0, 40).map(h => `<tr><td class="nowrap-cell"><strong>${escapeHtml(h.receiptNo)}</strong></td><td class="nowrap-cell">${escapeHtml(h.dateStr)} ${escapeHtml(h.timeStr)}</td><td>${escapeHtml(h.customerName)}</td><td class="nowrap-cell">${rupiah(h.total)}</td><td class="nowrap-cell"><button type="button" class="product-edit-btn" onclick="openReceiptByNo('${h.receiptNo}')">QR</button></td></tr>`).join("") : `<tr><td colspan="5" style="color:#6b7280;">Belum ada transaksi 30 hari terakhir.</td></tr>`;
-      }
-      if (hc) {
-        hc.innerHTML = filteredSales.length ? filteredSales.slice(0, 40).map(h => `<div class="modern-compact-card"><div class="modern-compact-main"><div class="modern-compact-title">${escapeHtml(h.receiptNo)} • ${escapeHtml(h.customerName)}</div><div class="modern-compact-sub">${escapeHtml(h.dateStr)} ${escapeHtml(h.timeStr)} • ${escapeHtml(h.paymentMethod)}</div></div><div class="modern-compact-right"><strong>${rupiah(h.total)}</strong><button type="button" class="product-edit-btn" onclick="openReceiptByNo('${h.receiptNo}')">QR</button></div></div>`).join("") : `<div style="color:#6b7280;font-size:12px;">Belum ada transaksi 30 hari terakhir.</div>`;
+      const compactList = document.getElementById("historyCompactList");
+      if (compactList) {
+        compactList.classList.toggle("active", logViewModes.riwayat === "compact");
+        if (!filteredSales.length) {
+          compactList.innerHTML = `<div style="color:#6b7280;font-size:12px;padding:8px;">Belum ada transaksi (30 hari terakhir).</div>`;
+        } else {
+          compactList.innerHTML = filteredSales.slice(0, 60).map(h => `
+            <div class="modern-compact-card">
+              <div class="modern-compact-main">
+                <div class="modern-compact-title">${h.receiptNo} • ${h.customerName}</div>
+                <div class="modern-compact-sub">${h.dateStr} ${h.timeStr} • ${h.paymentMethod} • Shift ${h.shift || "Pagi"}</div>
+              </div>
+              <div class="modern-compact-right">
+                <strong style="font-size:12px;color:#0f4c2c;">${rupiah(h.total)}</strong>
+                <button type="button" class="cat-pill" onclick="openReceiptByNo('${h.receiptNo}')">Struk &amp; QR</button>
+              </div>
+            </div>
+          `).join("");
+        }
       }
 
-      let pSum = 0, sSum = 0, mSum = 0;
-      salesHistory.forEach(h => { const amt = Number(h.total || 0); if (h.shift === "Siang") sSum += amt; else if (h.shift === "Malam") mSum += amt; else pSum += amt; });
-      const totalOmzet = pSum + sSum + mSum;
-      const totalExpense = shiftExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const totalCashIn = shiftCashHistory.reduce((s, x) => s + Number(x.cashIn || 0), 0);
-      const totalChange = shiftCashHistory.reduce((s, x) => s + Number(x.change || 0), 0);
-      const estKasAkhir = Number(lockedOpeningCash || 0) + totalCashIn - totalChange - totalExpense;
+      const hBody = document.getElementById("historyTableBody");
+      if (hBody) {
+        if (!filteredSales.length) hBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#6b7280;">Belum ada transaksi (30 hari terakhir)</td></tr>`;
+        else hBody.innerHTML = filteredSales.slice(0, 60).map(h => `<tr><td><strong>${h.receiptNo}</strong></td><td>${h.dateStr} ${h.timeStr}</td><td>${h.customerName}</td><td><strong>${rupiah(h.total)}</strong></td><td><button type="button" class="cat-pill" onclick="openReceiptByNo('${h.receiptNo}')">Struk &amp; QR</button></td></tr>`).join("");
+      }
 
-      setElText("omzetShiftPagi", rupiah(pSum)); setElText("omzetShiftSiang", rupiah(sSum)); setElText("omzetShiftMalam", rupiah(mSum));
+      let omzetPagi = 0, omzetSiang = 0, omzetMalam = 0, totalOmzet = 0, totalTunaiMasuk = 0, totalKembalian = 0;
+      salesHistory.forEach(h => {
+        const amt = Number(h.total || 0);
+        totalOmzet += amt;
+        if (h.paymentMethod === "Tunai (Cash)") { totalTunaiMasuk += Number(h.paid || amt); totalKembalian += Number(h.change || 0); }
+        if (h.shift === "Siang") omzetSiang += amt;
+        else if (h.shift === "Malam") omzetMalam += amt;
+        else omzetPagi += amt;
+      });
+      const totalKasKeluar = shiftExpenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      const estKasAkhir = lockedOpeningCash + totalTunaiMasuk - totalKembalian - totalKasKeluar;
+
       setElText("keuanganOmzet", rupiah(totalOmzet));
-      setElText("keuanganKasKeluar", rupiah(totalExpense));
+      setElText("keuanganKasKeluar", rupiah(totalKasKeluar));
       setElText("keuanganKasAkhir", rupiah(estKasAkhir));
-      setElText("keuanganCount", String(salesHistory.length));
+      setElText("keuanganCount", formatDotsNumber(salesHistory.length));
+      setElText("omzetShiftPagi", rupiah(omzetPagi));
+      setElText("omzetShiftSiang", rupiah(omzetSiang));
+      setElText("omzetShiftMalam", rupiah(omzetMalam));
 
-      const expBox = document.getElementById("expenseListCompact");
-      if (expBox) {
-        expBox.innerHTML = shiftExpenses.length
-          ? `<div class="modern-compact-cards active">${shiftExpenses.slice(0, 8).map(e => `<div class="modern-compact-card"><div class="modern-compact-main"><div class="modern-compact-title">${escapeHtml(e.note)}</div><div class="modern-compact-sub">${escapeHtml(e.dateStr)} ${escapeHtml(e.timeStr)} • Shift ${escapeHtml(e.shift)}</div></div><div class="modern-compact-right" style="color:#dc2626;font-weight:800;">-${rupiah(e.amount)}</div></div>`).join("")}</div>`
-          : `<div style="font-size:11px;color:#6b7280;">Belum ada kas keluar tercatat.</div>`;
+      const expListBox = document.getElementById("expenseListCompact");
+      if (expListBox) {
+        if (!shiftExpenses.length) {
+          expListBox.innerHTML = `<div style="font-size:11px;color:#6b7280;">Belum ada catatan kas keluar.</div>`;
+        } else {
+          expListBox.innerHTML = `<div class="modern-compact-cards active">` + shiftExpenses.slice(0, 20).map(e => `
+            <div class="modern-compact-card">
+              <div class="modern-compact-main">
+                <div class="modern-compact-title">${e.note}</div>
+                <div class="modern-compact-sub">Shift ${e.shift} • ${e.dateStr} ${e.timeStr}</div>
+              </div>
+              <div class="modern-compact-right">
+                <strong style="color:#dc2626;font-size:12px;">-${rupiah(e.amount)}</strong>
+              </div>
+            </div>
+          `).join("") + `</div>`;
+        }
       }
 
-      const stb = document.getElementById("stockTableBody");
-      if (stb) {
-        stb.innerHTML = products.map(p => {
+      const sBody = document.getElementById("stockTableBody");
+      if (sBody) {
+        sBody.innerHTML = products.map(p => {
           const st = Number(p.stock ?? 0);
-          return `<tr><td><strong>${escapeHtml(p.name)}</strong></td><td>${escapeHtml(p.cat)}</td><td class="nowrap-cell">${rupiah(p.price)}</td><td class="${st <= 5 ? "stock-low-text" : ""} nowrap-cell">${st}</td><td class="nowrap-cell"><button type="button" class="product-edit-btn" onclick="openEditProductModal('${p.id}')">Sunting</button> <button type="button" class="product-delete-icon-btn" title="Hapus Menu" onclick="deleteProductById('${p.id}')">${getTrashIconSvgMarkup()}</button></td></tr>`;
+          return `<tr><td><strong>${p.name}</strong></td><td>${p.cat}</td><td>${rupiah(p.price)}</td><td class="${st <= 5 ? "stock-low-text" : ""}">${formatDotsNumber(st)}</td><td style="white-space:nowrap;"><button type="button" class="cat-pill" onclick="adjustStock('${p.id}', 5)">+5</button> <button type="button" class="cat-pill" onclick="adjustStock('${p.id}', -1)">-1</button></td></tr>`;
         }).join("");
       }
 
       const ingBody = document.getElementById("ingredientStockBody");
       if (ingBody) {
-        ingBody.innerHTML = dbIngredients.length ? dbIngredients.map(i => `<tr><td><strong>${escapeHtml(i.name)}</strong></td><td>${Number(i.stock_qty || 0)} ${escapeHtml(i.unit || "")}</td><td>${Number(i.min_stock || 0)} ${escapeHtml(i.unit || "")}</td></tr>`).join("") : `<tr><td colspan="3" style="color:#6b7280;">Belum ada data bahan baku.</td></tr>`;
+        if (!dbIngredients.length) ingBody.innerHTML = `<tr><td colspan="3" style="color:#6b7280;">Belum ada data bahan baku</td></tr>`;
+        else ingBody.innerHTML = dbIngredients.map(i => { const cur = Number(i.stock_qty ?? 0), minQ = Number(i.min_stock_qty ?? 0); return `<tr><td><strong>${i.name}</strong></td><td class="${cur <= minQ ? "stock-low-text" : ""}">${formatDotsNumber(cur)} ${i.unit || ""}</td><td>${formatDotsNumber(minQ)} ${i.unit || ""}</td></tr>`; }).join("");
       }
 
       setElText("rekapanKasAwal", rupiah(lockedOpeningCash));
-      setElText("rekapanTunaiMasuk", rupiah(totalCashIn));
-      setElText("rekapanKembalian", rupiah(totalChange));
-      setElText("rekapanKasKeluar", rupiah(totalExpense));
+      setElText("rekapanTunaiMasuk", rupiah(totalTunaiMasuk));
+      setElText("rekapanKembalian", rupiah(totalKembalian));
+      setElText("rekapanKasKeluar", rupiah(totalKasKeluar));
       setElText("rekapanKasAkhir", rupiah(estKasAkhir));
-
-      renderAttendanceLog();
-      renderReportDetail();
+      renderReportPeriodDetail();
     }
 
     function selectReportPeriod(period) {
       activeReportPeriod = period;
       ["hari", "minggu", "bulan"].forEach(p => document.getElementById("tab-" + p)?.classList.toggle("active", p === period));
-      renderReportDetail();
+      renderReportPeriodDetail();
     }
 
-    function renderReportDetail() {
-      const box = document.getElementById("laporanDetailBox"); if (!box) return;
+    function renderReportPeriodDetail() {
+      const box = document.getElementById("laporanDetailBox");
+      if (!box) return;
+      pruneOldRecords30Days();
       const now = Date.now();
-      const days = activeReportPeriod === "hari" ? 1 : (activeReportPeriod === "minggu" ? 7 : 30);
-      const filtered = salesHistory.filter(h => (now - Number(h.timestamp || 0)) <= days * DAY_MS);
+      const daysWindow = activeReportPeriod === "hari" ? 1 : (activeReportPeriod === "minggu" ? 7 : 30);
+      const filtered = salesHistory.filter(h => (h.timestamp || 0) >= now - daysWindow * DAY_MS);
       const gross = filtered.reduce((s, h) => s + Number(h.total || 0), 0);
-      const tax = filtered.reduce((s, h) => s + Number(h.pb1 || 0), 0);
-      setElText("lapOutletName", storeName); setElText("lapGross", rupiah(gross)); setElText("lapTax", rupiah(tax));
-      const label = activeReportPeriod === "hari" ? "Hari Ini" : (activeReportPeriod === "minggu" ? "7 Hari Terakhir" : "30 Hari Terakhir");
-      box.innerHTML = `<div class="report-card-box"><div><strong>Periode:</strong> ${label}</div><div><strong>Jumlah Transaksi:</strong> ${filtered.length}</div><div><strong>Total Omzet:</strong> ${rupiah(gross)}</div><div><strong>Total PB1:</strong> ${rupiah(tax)}</div></div>`;
+      const tax = filtered.reduce((s, h) => s + Number(h.tax || 0), 0);
+      const titleMap = { hari: "Harian (24 Jam Terakhir)", minggu: "Mingguan (7 Hari Terakhir)", bulan: "Rekapan 30 Hari Terakhir" };
+      setElText("lapGross", rupiah(gross));
+      setElText("lapTax", rupiah(tax));
+      box.innerHTML = `<div class="report-card-box"><div><strong>${titleMap[activeReportPeriod]}</strong></div><div>Jumlah Transaksi: <strong>${formatDotsNumber(filtered.length)}</strong></div><div>Omzet: <strong>${rupiah(gross)}</strong> • PB1: <strong>${rupiah(tax)}</strong></div><div>Kas Awal Shift: <strong>${rupiah(lockedOpeningCash)}</strong> • Kas Keluar: <strong>${rupiah(shiftExpenses.reduce((a, b) => a + Number(b.amount || 0), 0))}</strong></div></div>`;
     }
 
-    function saveAccountSettings() {
-      const nextClient = (document.getElementById("inputClientName")?.value || "").trim();
-      const nextStore = (document.getElementById("inputAccountStorePreview")?.value || "").trim();
-      if (nextClient) clientName = nextClient;
-      if (nextStore) storeName = nextStore;
-      if (isMasterMode) {
-        clientName = MASTER_ACCOUNT_NAME;
-        clientRole = MASTER_ROLE_LABEL;
-        savePersistedMasterAvatar(accountPhotoUrl);
-      } else {
-        clientRole = "Akun Klien vW";
-        if (activeClientId) {
-          const reg = getClientRegistry();
-          if (reg[activeClientId]) {
-            reg[activeClientId].ownerName = clientName;
-            reg[activeClientId].storeName = storeName;
-            reg[activeClientId].accountPhoto = accountPhotoUrl;
-            saveClientRegistry(reg, true);
-          }
-        }
-      }
-      applyHeaderAndInputsFromState(); closeModal("accountModal"); saveLocalBackup();
-    }
-
-    function saveOutletSettings() {
+    function adjustStock(prodId, delta) {
       if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
-      const nextStore = (document.getElementById("inputStoreName")?.value || "").trim();
-      if (nextStore) {
-        storeName = nextStore;
-        if (!isMasterMode && activeClientId) {
-          const reg = getClientRegistry();
-          if (reg[activeClientId]) {
-            reg[activeClientId].storeName = nextStore;
-            saveClientRegistry(reg, true);
-          }
-        }
-      }
-      taxRate = Math.max(0, Math.min(30, Number(document.getElementById("inputTaxRate")?.value || 0)));
-      applyHeaderAndInputsFromState(); renderOrderTicket(); closeModal("outletModal"); saveLocalBackup();
+      const prod = products.find(p => p.id === prodId);
+      if (!prod) return;
+      prod.stock = Math.max(0, Number(prod.stock || 0) + delta);
+      renderProducts(); refreshSecondaryTables(); saveLocalBackup();
     }
 
-    let newProdPhotoData = "";
-    async function previewNewProductPhoto(event) {
-      const file = event.target.files?.[0]; if (!file) return;
+    function openEditProductModal(prodId) {
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
+      const prod = products.find(p => p.id === prodId);
+      if (!prod) return;
+      setElValue("editProdId", prod.id);
+      setElValue("editProdName", prod.name);
+      setElValue("editProdCat", prod.cat);
+      setElValue("editProdPrice", formatDotsNumber(prod.price));
+      setElValue("editProdStock", formatDotsNumber(prod.stock ?? 0));
+      const prev = document.getElementById("editProdPhotoPreview");
+      if (prev) prev.src = prod.img || svgThumb("#eefaf2", "#15803d", "MENU");
+      setElValue("editProdPhotoFile", "");
+      openModal("editProductModal");
+    }
+
+    async function previewEditProductPhoto(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
       const compressed = await compressImageFile(file, 220, 0.72);
       if (!compressed) return;
-      newProdPhotoData = compressed;
-      const img = document.getElementById("newProdPhotoPreview"); if (img) { img.src = newProdPhotoData; img.style.display = "block"; }
+      const prev = document.getElementById("editProdPhotoPreview");
+      if (prev) prev.src = compressed;
+    }
+
+    function saveEditedProduct() {
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
+      const id = document.getElementById("editProdId")?.value;
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+      const name = (document.getElementById("editProdName")?.value || "").trim();
+      const cat = document.getElementById("editProdCat")?.value || "Minuman";
+      const price = parseDotsNumber(document.getElementById("editProdPrice")?.value || 0);
+      const stock = Math.max(0, parseDotsNumber(document.getElementById("editProdStock")?.value || 0));
+      if (!name || price <= 0) return alert("Nama produk dan harga wajib diisi dengan benar.");
+      prod.name = name; prod.cat = cat; prod.price = price; prod.stock = stock;
+      const prevSrc = document.getElementById("editProdPhotoPreview")?.src;
+      if (prevSrc && prevSrc.startsWith("data:image/")) prod.img = prevSrc;
+      renderProducts(); refreshSecondaryTables(); closeModal("editProductModal"); saveLocalBackup();
+    }
+
+    function deleteProductById(prodId) {
+      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
+      const idx = products.findIndex(p => p.id === prodId);
+      if (idx === -1) return;
+      const target = products[idx];
+      if (!confirm(`Hapus menu "${target.name}" dari daftar produk?`)) return;
+      products.splice(idx, 1);
+      renderProducts();
+      refreshSecondaryTables();
+      saveLocalBackup();
+    }
+
+    function deleteProductFromEditModal() {
+      const id = document.getElementById("editProdId")?.value;
+      if (!id) return;
+      const beforeLen = products.length;
+      deleteProductById(id);
+      if (products.length < beforeLen) {
+        closeModal("editProductModal");
+      }
+    }
+
+    async function previewNewProductPhoto(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const compressed = await compressImageFile(file, 220, 0.72);
+      if (!compressed) return;
+      const prev = document.getElementById("newProdPhotoPreview");
+      if (prev) { prev.src = compressed; prev.style.display = "block"; }
     }
 
     function addNewProduct() {
       if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
       const name = (document.getElementById("newProdName")?.value || "").trim();
       const cat = document.getElementById("newProdCat")?.value || "Minuman";
-      const price = Number(document.getElementById("newProdPrice")?.value || 0);
-      const stock = Math.max(0, Number(document.getElementById("newProdStock")?.value ?? 25));
+      const price = parseDotsNumber(document.getElementById("newProdPrice")?.value || 0);
+      const stock = Math.max(0, parseDotsNumber(document.getElementById("newProdStock")?.value || 0));
       if (!name || price <= 0) return alert("Nama produk dan harga wajib diisi.");
-      const imgSrc = newProdPhotoData || svgThumb("#eefaf2", "#15803d", name.slice(0, 6).toUpperCase());
-      products.unshift({ id: "p-" + Date.now(), name, cat, price, stock, createdAt: Date.now(), img: imgSrc });
-      newProdPhotoData = ""; setElValue("newProdName", ""); setElValue("newProdPrice", ""); setElValue("newProdStock", "25"); setElValue("newProdPhotoFile", "");
-      const prev = document.getElementById("newProdPhotoPreview"); if (prev) { prev.src = ""; prev.style.display = "none"; }
-      closeModal("productModal"); renderProducts(); refreshSecondaryTables(); saveLocalBackup();
+      const prev = document.getElementById("newProdPhotoPreview");
+      const img = (prev && prev.style.display !== "none" && prev.src.startsWith("data:image/")) ? prev.src : svgThumb("#eefaf2", "#15803d", cat.slice(0, 6).toUpperCase());
+      products.push({ id: "p-" + Date.now(), name, cat, price, stock, createdAt: Date.now(), img });
+      setElValue("newProdName", ""); setElValue("newProdPrice", ""); setElValue("newProdStock", formatDotsNumber(25)); setElValue("newProdPhotoFile", "");
+      if (prev) { prev.src = ""; prev.style.display = "none"; }
+      activeCategory = "Semua";
+      renderCategories(); renderProducts(); refreshSecondaryTables(); closeModal("productModal"); saveLocalBackup();
     }
 
-    let editProdPhotoData = "";
-    function openEditProductModal(prodId) {
-      if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
-      const p = products.find(x => x.id === prodId); if (!p) return;
-      editProdPhotoData = p.img || "";
-      setElValue("editProdId", p.id); setElValue("editProdName", p.name); setElValue("editProdCat", p.cat || "Minuman");
-      setElValue("editProdPrice", p.price); setElValue("editProdStock", Number(p.stock ?? 0)); setElValue("editProdPhotoFile", "");
-      const prev = document.getElementById("editProdPhotoPreview"); if (prev) prev.src = editProdPhotoData;
-      openModal("editProductModal");
-    }
-
-    async function previewEditProductPhoto(event) {
-      const file = event.target.files?.[0]; if (!file) return;
+    async function handleAccountProfilePhotoChange(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
       const compressed = await compressImageFile(file, 220, 0.72);
       if (!compressed) return;
-      editProdPhotoData = compressed;
-      const img = document.getElementById("editProdPhotoPreview"); if (img) img.src = editProdPhotoData;
+      accountPhotoUrl = compressed;
+      if (isMasterMode) savePersistedMasterAvatar(compressed);
+      const accPrev = document.getElementById("accountProfilePhotoPreview");
+      if (accPrev) accPrev.src = compressed;
+      const accImg = document.getElementById("accountAvatarImg");
+      if (accImg) accImg.src = compressed;
+      if (!isMasterMode && activeClientId) {
+        const reg = getClientRegistry();
+        if (reg[activeClientId]) {
+          reg[activeClientId].accountPhoto = compressed;
+          await saveClientRegistry(reg, true);
+        }
+      }
+      saveLocalBackup();
     }
 
-    function saveEditedProduct() {
+    async function saveAccountSettings() {
+      const n = (document.getElementById("inputClientName")?.value || "").trim();
+      const sName = (document.getElementById("inputAccountStorePreview")?.value || "").trim();
+      if (n) clientName = n;
+      if (sName) storeName = sName;
+      if (isMasterMode) savePersistedMasterAvatar(accountPhotoUrl);
+      if (!isMasterMode && activeClientId) {
+        const reg = getClientRegistry();
+        if (reg[activeClientId]) {
+          reg[activeClientId].ownerName = clientName;
+          reg[activeClientId].storeName = storeName;
+          reg[activeClientId].accountPhoto = accountPhotoUrl;
+          await saveClientRegistry(reg, true);
+        }
+      }
+      applyHeaderAndInputsFromState();
+      closeModal("accountModal");
+      saveLocalBackup();
+    }
+
+    function saveCustomerName() {
       if (!isBoothContractValid()) { applyBoothLockStateUI(); return; }
-      const id = document.getElementById("editProdId")?.value;
-      const p = products.find(x => x.id === id); if (!p) return;
-      const name = (document.getElementById("editProdName")?.value || "").trim();
-      const cat = document.getElementById("editProdCat")?.value || "Minuman";
-      const price = Number(document.getElementById("editProdPrice")?.value || 0);
-      const stock = Math.max(0, Number(document.getElementById("editProdStock")?.value ?? 0));
-      if (!name || price <= 0) return alert("Nama produk dan harga wajib diisi.");
-      p.name = name; p.cat = cat; p.price = price; p.stock = stock; if (editProdPhotoData) p.img = editProdPhotoData;
-      closeModal("editProductModal"); renderProducts(); refreshSecondaryTables(); saveLocalBackup();
+      customerName = (document.getElementById("inputCustomerName")?.value || "").trim() || "Pelanggan Umum";
+      setElText("customerLabel", customerName);
+      closeModal("customerModal"); saveLocalBackup();
+    }
+
+    async function saveOutletSettings() {
+      const sName = (document.getElementById("inputStoreName")?.value || "").trim();
+      if (sName) {
+        storeName = sName;
+        if (!isMasterMode && activeClientId) {
+          const reg = getClientRegistry();
+          if (reg[activeClientId]) {
+            reg[activeClientId].storeName = storeName;
+            await saveClientRegistry(reg, true);
+          }
+        }
+      }
+      taxRate = Math.min(30, Math.max(0, parseDotsNumber(document.getElementById("inputTaxRate")?.value || 0)));
+      applyHeaderAndInputsFromState();
+      renderOrderTicket();
+      closeModal("outletModal");
+      saveLocalBackup();
     }
 
     async function confirmCloseOutlet() {
@@ -5789,6 +6170,9 @@
       customerName = "Pelanggan Umum";
       setElText("customerLabel", customerName);
       setElValue("inputCustomerName", customerName);
+      renderOrderTicket();
+      closeModal("closeOutletModal");
+      switchModule("kasir");
 
       if (!isMasterMode && activeClientId) {
         const reg = getClientRegistry();
@@ -5802,29 +6186,57 @@
         }
         activeClientId = "";
         setSavedActiveClientId("");
+        showClientAuthOverlayIfNeeded();
+      } else {
+        saveLocalBackup();
       }
-
-      closeModal("closeOutletModal");
-      renderOrderTicket();
-      switchModule("kasir");
-      showClientAuthOverlayIfNeeded();
-    }
-
-    function handleRefreshAction() {
-      runAutoRefresh31DaysIfDue(true);
-      syncSupabaseInitial(false);
     }
 
     applyVwLogoToSlots();
-    applyModernEyeIcons();
     injectAppManifestAndIcons();
     applyWalletLogos();
+    applyModernEyeIcons();
+    updateNotifStatusLabels();
+    updateNetworkBadge();
+
+    if (!isMasterMode) {
+      activeClientId = getSavedActiveClientId();
+      if (activeClientId) {
+        refresh24HourClientSessionWindow(activeClientId);
+      }
+    }
+
+    loadLocalBackup();
+    loadMasterQueues();
+    purgeExpiredApprovedRenewals();
+    runAutoRefresh31DaysIfDue(false);
+    applyHeaderAndInputsFromState();
     renderAccountVariantsUI();
     renderCategories();
     renderProducts();
     renderOrderTicket();
-    applyHeaderAndInputsFromState();
-    syncSupabaseInitial(false);
+    renderRenewalPackages();
+    renderNotificationBadges();
+    showClientAuthOverlayIfNeeded();
+    checkStoredNotificationSignal();
+    checkRenewalReminderNotification(false);
+
+    (async function bootAppWithCloud() {
+      if (!isMasterMode && activeClientId && isClientLoggedIn()) {
+        await claimClientSessionOnCloud(activeClientId);
+        const stillSameDevice = await enforceSingleActiveClientSession();
+        if (!stillSameDevice) {
+          hideSplashScreenSoon();
+          return;
+        }
+      }
+      await syncSupabaseInitial(false);
+      if (!isMasterMode && activeClientId && isClientLoggedIn()) {
+        await claimClientSessionOnCloud(activeClientId);
+      }
+      checkRenewalReminderNotification(false);
+      hideSplashScreenSoon();
+    })();
   </script>
 </body>
 </html>
