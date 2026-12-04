@@ -6827,4 +6827,112 @@
         boothLicenseActive = true;
         boothExpiresAt = null;
       } else if (activeClientId) {
-        const acc = getClientAccountById
+        const acc = getClientAccountById(activeClientId);
+        if (acc) {
+          if (acc.expiresAt) boothExpiresAt = acc.expiresAt;
+          if (typeof acc.licenseActive === "boolean") boothLicenseActive = acc.licenseActive;
+          if (typeof acc.renewalSuccess === "boolean") renewalSuccessFlag = acc.renewalSuccess;
+        }
+      }
+
+      const payload = buildExportableStateObj();
+      const scopeKey = getCurrentStorageKey();
+      const remote = await pullSnapshotFromSupabase("vw_pos_state", scopeKey);
+      if (remote && remote.data && typeof remote.data === "object") {
+        const localUpdated = Number(payload.updatedAtMs || 0);
+        const remoteUpdated = Number(remote.data?.updatedAtMs || 0);
+        if (remoteUpdated > localUpdated) {
+          localStorage.setItem(scopeKey, JSON.stringify(remote.data));
+          applyStateObject(remote.data);
+          syncIdentityState();
+          pruneOldRecords30Days();
+          applyHeaderAndInputsFromState();
+          renderCategories();
+          renderProducts();
+          renderOrderTicket();
+          refreshSecondaryTables();
+        }
+      }
+
+      await pushSnapshotToSupabase("vw_pos_state", {
+        scope_key: scopeKey,
+        data: buildExportableStateObj(),
+        updated_at: new Date().toISOString()
+      });
+
+      if (!isMasterMode && activeClientId) {
+        await claimClientSessionOnCloud(activeClientId);
+        await enforceSingleActiveClientSession();
+      }
+      applyBoothLockStateUI();
+      checkRenewalReminderNotification(false);
+      if (showAlertIfDone) alert("Sinkronisasi data selesai.");
+    }
+
+    function handleRefreshAction() {
+      if (isMasterMode) {
+        boothLicenseActive = true;
+        boothExpiresAt = null;
+        applyBoothLockStateUI();
+        syncSupabaseInitial(true);
+        return;
+      }
+      if (!isClientLoggedIn()) {
+        showClientAuthOverlayIfNeeded("login");
+        return;
+      }
+      const now = Date.now();
+      const elapsed = now - Number(lastAutoRefreshAt || now);
+      if (elapsed >= AUTO_REFRESH_31_DAYS_MS) {
+        lastAutoRefreshAt = now;
+        pruneOldRecords30Days();
+        saveLocalBackup();
+      }
+      syncSupabaseInitial(true);
+    }
+
+    (function initPosApp() {
+      updateNetworkBadge();
+      applyVwLogoToSlots();
+      applyWalletLogos();
+      applyModernEyeIcons();
+      restoreProofDraftFromSession();
+      updateNotifStatusLabels();
+      injectAppManifestAndIcons();
+
+      if (!isMasterMode) {
+        const savedCid = getSavedActiveClientId();
+        if (savedCid) {
+          activeClientId = savedCid;
+          refresh24HourClientSessionWindow(savedCid);
+        }
+      }
+
+      loadLocalBackup();
+      applyHeaderAndInputsFromState();
+      renderCategories();
+      renderProducts();
+      renderOrderTicket();
+      refreshSecondaryTables();
+      applyBoothLockStateUI();
+      renderNotificationBadges();
+      checkStoredNotificationSignal();
+
+      if (!isMasterMode && !isClientLoggedIn()) {
+        showClientAuthOverlayIfNeeded("login");
+        setDbBadge(false, "DB: Lokal", false);
+      } else {
+        showClientAuthOverlayIfNeeded();
+      }
+
+      hideSplashScreenSoon();
+
+      setTimeout(() => {
+        syncSupabaseInitial(false).finally(() => {
+          hideSplashScreenSoon();
+        });
+      }, 60);
+    })();
+  </script>
+</body>
+</html>
